@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 
 from src import config
+from src.models.calibration import cargar_anclas
 
 
 def load_rows(path: Path) -> list[dict]:
@@ -126,6 +127,12 @@ def main() -> None:
         default=config.MODELS_DIR / "match_report.json",
         help="Ruta del reporte JSON.",
     )
+    parser.add_argument(
+        "--split",
+        choices=["all", "calibracion", "test"],
+        default="all",
+        help="Filtra los pares por la columna split (si existe).",
+    )
     args = parser.parse_args()
 
     if not args.archivo.exists():
@@ -133,10 +140,16 @@ def main() -> None:
         return
 
     rows = load_rows(args.archivo)
+    if args.split != "all":
+        if not any((row.get("split") or "").strip() for row in rows):
+            print("El CSV no tiene columna split: se evalúan todos los pares.")
+        else:
+            rows = [row for row in rows if (row.get("split") or "").strip() == args.split]
+            print(f"Split '{args.split}': {len(rows)} pares.")
     if args.max:
         rows = rows[: args.max]
 
-    print(f"Pares con nota humana: {len(rows)}")
+    print(f"Pares con nota humana: {len(rows)} (split: {args.split})")
     calificados = evaluar(rows, con_humano=True)
     if len(calificados) < 10:
         print("Hacen falta al menos 10 pares calificados para medir Spearman.")
@@ -203,8 +216,11 @@ def main() -> None:
     )
     print(f"\nFase 4: {'APROBADA' if aprobado else 'PENDIENTE'}")
 
+    anclas = cargar_anclas()
     reporte = {
         "objetivo_spearman": 0.85,
+        "split": args.split,
+        "calibracion": anclas.to_dict() if anclas else None,
         "spearman": float(rho),
         "spearman_ic95_por_cv": [ic_bajo, ic_alto],
         "p_value": float(p_valor),

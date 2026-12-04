@@ -285,6 +285,8 @@ async def analyze_cv(
         "nivel_match": resultado["nivel_match"],
         "requisitos": resultado["requisitos"],
         "seniority": resultado["seniority"],
+        "evidencia_skills": resultado["evidencia_skills"],
+        "alertas": resultado["alertas"],
         "metadatos": {
             "archivo": nombre,
             "paginas": len(leido["paginas"]),

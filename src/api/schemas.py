@@ -36,6 +36,14 @@ EJEMPLO_RESPUESTA = {
         "nivel_oferta": None,
         "ajuste": 1.0,
     },
+    "evidencia_skills": {
+        "en_experiencia": [".net", "sql"],
+        "en_resumen": [],
+        "en_educacion": ["sql"],
+        "solo_en_lista": ["asp.net", "database design"],
+        "confianza": "alta",
+    },
+    "alertas": ["POSIBLE_KEYWORD_STUFFING"],
     "metadatos": {
         "archivo": "cv.pdf",
         "paginas": 1,
@@ -68,6 +76,12 @@ EJEMPLO_RESPUESTA = {
             "crudo": 0.0623,
             "fuente": "texto_completo",
             "detalle": {"texto_completo": 38.9},
+            "calibracion": {
+                "a1": 0.0371,
+                "a2": 0.0467,
+                "a3": 0.16,
+                "split": "calibracion",
+            },
         },
     },
 }
@@ -122,6 +136,24 @@ class SimilitudOut(BaseModel):
             "Puntajes de apoyo: experiencia, habilidades, texto_completo y secciones "
             "cuando están disponibles"
         ),
+    )
+    calibracion: dict[str, float | str | int] | None = Field(
+        default=None,
+        description="Anclas usadas para convertir el coseno crudo en puntaje",
+    )
+
+
+class EvidenciaSkillsOut(BaseModel):
+    """Dónde aparece cada habilidad del CV (evidencia para el match)."""
+
+    en_experiencia: list[str] = Field(description="Skills que aparecen en la experiencia laboral")
+    en_resumen: list[str] = Field(description="Skills del resumen, proyectos u otras secciones")
+    en_educacion: list[str] = Field(description="Skills que solo aparecen en educación")
+    solo_en_lista: list[str] = Field(
+        description="Skills que solo están en la sección Habilidades, sin evidencia"
+    )
+    confianza: Literal["alta", "baja"] = Field(
+        description="Alta si se detectó Experiencia; baja si se usó el texto completo como respaldo"
     )
 
 
@@ -222,6 +254,11 @@ class DiagnosticoOut(BaseModel):
     )
     requisitos: RequisitosOut
     seniority: SeniorityOut
+    evidencia_skills: EvidenciaSkillsOut
+    alertas: list[str] = Field(
+        default_factory=list,
+        description="Avisos informativos, por ejemplo POSIBLE_KEYWORD_STUFFING",
+    )
     metadatos: MetadatosOut
     dimensiones: DimensionesOut
 

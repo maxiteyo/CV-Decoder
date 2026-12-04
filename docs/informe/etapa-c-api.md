@@ -45,32 +45,30 @@ persistencia, reescritura del PDF, scraping en vivo y OCR.
 
 1. Estar en la carpeta del repositorio:
    ```bash
-   cd /home/maximo/Escritorio/CV-Decoder
+   cd CV-Decoder   # o la ruta donde clonaste el repositorio
    ```
-2. Tener el entorno virtual creado y las dependencias instaladas:
+2. Instalar las dependencias (crea/actualiza `.venv`):
    ```bash
-   python -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
+   uv sync --extra dev
+   uv run python scripts/download_model.py
    ```
-   Si el entorno ya existía, alcanza con activarlo. Las dependencias nuevas de
-   esta etapa (`fastapi`, `uvicorn`, `python-multipart`, `pytest`, `httpx2`) ya
-   están fijadas en `requirements.txt`.
+   `uv run` funciona igual en Linux, macOS y Windows; no hace falta activar el
+   entorno. Si preferís `pip`, usá `requirements.txt`.
 3. Tener el modelo de entidades entrenado en `models/ner_dataturks_sm/`.
    Ese modelo **no se versiona** porque es un artefacto binario. Si falta, la API
    no arranca y muestra este mensaje:
    ```text
    No se encontró el modelo de entidades en .../models/ner_dataturks_sm.
-   Entrenalo con: .venv/bin/python scripts/train_ner.py (ver README).
+   Descargalo con: uv run python scripts/download_model.py (ver README).
    ```
-   En esta máquina ya está entrenado; en una copia nueva hay que correr
-   `build_ner_dataset.py` y `train_ner.py` (unos 10 minutos en CPU).
+   En un clon limpio, `download_model.py` lo baja del release y verifica el
+   SHA-256. Para reentrenarlo: `build_ner_dataset.py` y `train_ner.py` (unos 10
+   minutos en CPU).
 
 ### 2.2 Arrancar el servidor
 
 ```bash
-source .venv/bin/activate
-uvicorn src.api.main:app --reload
+uv run uvicorn src.api.main:app --reload
 ```
 
 Qué significa cada cosa:
@@ -275,7 +273,7 @@ estándar (no agrega dependencias). Requiere que el servidor esté corriendo.
 ### 4.1 Con un par de la planilla de calificación
 
 ```bash
-.venv/bin/python scripts/cliente_api.py \
+uv run python scripts/cliente_api.py \
   --pdf "data/benchmarks/pdfs_reales/cv (5).pdf" \
   --par par_005
 ```
@@ -283,7 +281,7 @@ estándar (no agrega dependencias). Requiere que el servidor esté corriendo.
 ### 4.2 Con una oferta escrita a mano
 
 ```bash
-.venv/bin/python scripts/cliente_api.py \
+uv run python scripts/cliente_api.py \
   --pdf "ruta/al/cv.pdf" \
   --oferta "We are looking for a Data Analyst with Python and SQL. Experience with Excel and dashboards is required."
 ```
@@ -291,7 +289,7 @@ estándar (no agrega dependencias). Requiere que el servidor esté corriendo.
 ### 4.3 Con la oferta en un archivo de texto
 
 ```bash
-.venv/bin/python scripts/cliente_api.py \
+uv run python scripts/cliente_api.py \
   --pdf "ruta/al/cv.pdf" \
   --oferta-archivo oferta.txt
 ```
@@ -434,11 +432,11 @@ Se suman `tests/test_quality.py` (4 pruebas de parseabilidad) y
 `tests/test_diagnostico.py` (15 pruebas del motor): **35 en total**.
 
 ```bash
-.venv/bin/python -m pytest -q       # resumen
-.venv/bin/python -m pytest -v       # nombre por nombre
+uv run python -m pytest -q       # resumen
+uv run python -m pytest -v       # nombre por nombre
 ```
 
-Resultado: **35 passed** en ~30 s (el modelo se carga una vez).
+Resultado: **67 passed** en ~15 s (el modelo se carga una vez).
 
 Qué cubren:
 
@@ -499,7 +497,7 @@ con el texto ya extraído tarda 0,05–0,20 s.
 
 ## 12. Checklist para la demo oral
 
-1. `source .venv/bin/activate && uvicorn src.api.main:app` (sin `--reload`).
+1. `uv run uvicorn src.api.main:app` (sin `--reload`).
 2. Esperar `Modelos cargados y calentados` y abrir `/docs`.
 3. Mostrar `GET /health` → `estado: ok`.
 4. `POST /api/v1/analyze-cv` con un CV bueno + oferta → mostrar el JSON y el
@@ -507,7 +505,7 @@ con el texto ya extraído tarda 0,05–0,20 s.
 5. Subir el CV escaneado → mostrar el **422** con `PDF_SIN_TEXTO` y la sugerencia.
 6. Poner una oferta de dos palabras → mostrar **422** `OFERTA_MUY_CORTA`.
 7. Mostrar la pestaña **Schemas** de Swagger: el contrato es público.
-8. Cerrar con `.venv/bin/python -m pytest -q` → **35 passed**.
+8. Cerrar con `uv run python -m pytest -q` → **67 passed**.
 9. (Opcional) Mostrar `scripts/cliente_api.py` para probar sin navegador.
 
 Frase para el jurado: *"La API no guarda el CV, no requiere login y rechaza con
@@ -573,8 +571,8 @@ está en [`docs/informe/guia-de-uso.md`](guia-de-uso.md). Resumen:
    ```
 5. Levantar la API y correr las pruebas:
    ```bash
-   uvicorn src.api.main:app --reload
-   .venv/bin/python -m pytest -q
+   uv run uvicorn src.api.main:app --reload
+   uv run python -m pytest -q
    ```
 
 Los PDFs reales del equipo no están en Git: son 221 archivos y 37 MB. La API

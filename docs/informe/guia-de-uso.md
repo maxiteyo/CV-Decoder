@@ -84,9 +84,9 @@ Usá este camino si el repositorio ya está en esta máquina y el entorno virtua
 ### A.1. Verificar que esté todo
 
 ```bash
-cd /home/maximo/Escritorio/CV-Decoder
-source .venv/bin/activate
-python --version
+cd CV-Decoder   # o la ruta donde clonaste el repositorio
+uv sync --extra dev
+uv run python --version
 test -d models/ner_dataturks_sm && echo "Modelo OK" || echo "FALTA el modelo"
 ```
 
@@ -130,8 +130,7 @@ Para detenerla, presioná `Ctrl+C` en esa terminal.
 Abrí otra terminal, activá el entorno y consultá el endpoint de salud:
 
 ```bash
-cd /home/maximo/Escritorio/CV-Decoder
-source .venv/bin/activate
+cd CV-Decoder   # o la ruta donde clonaste el repositorio
 curl -s http://127.0.0.1:8000/health
 ```
 
@@ -240,7 +239,7 @@ que no agrega dependencias. Con la API corriendo en otra terminal:
 
 ```bash
 # Oferta escrita a mano
-.venv/bin/python scripts/cliente_api.py \
+uv run python scripts/cliente_api.py \
   --pdf /tmp/cv_ejemplo.pdf \
   --oferta "We are looking for a Data Analyst with strong Python and SQL skills.
 You will build dashboards, clean data and communicate findings to the team.
@@ -248,7 +247,7 @@ Experience with Excel is required. Knowledge of Docker is a plus.
 Project management experience is valued."
 
 # O un par de la planilla del equipo (si tenés data/benchmarks/pares_para_calificar.csv)
-.venv/bin/python scripts/cliente_api.py \
+uv run python scripts/cliente_api.py \
   --pdf "data/benchmarks/pdfs_reales/cv (5).pdf" \
   --par par_005
 ```
@@ -287,14 +286,15 @@ archivo; `| python -m json.tool` ordena el JSON para leerlo mejor.
 Resultado esperado:
 
 ```text
-...................................                                      [100%]
-35 passed in 30.00s
+...................................................................      [100%]
+67 passed in 15.00s
 ```
 
-Son **35 pruebas**: 16 de la API (generan sus propios PDFs legibles, escaneados y
-rotos con `fpdf2` y `Pillow`) + 4 de parseabilidad + 15 del motor de diagnóstico.
-No dependen de `data/`. La primera corrida tarda unos 30 segundos por la carga
-del modelo; las siguientes son más rápidas.
+Son **67 pruebas**: 21 de reglas de scoring, 8 de calibración, 3 del léxico,
+16 de la API (generan sus propios PDFs legibles, escaneados y rotos con `fpdf2`
+y `Pillow`), 4 de parseabilidad y 15 del motor de diagnóstico. No dependen de
+`data/`. La primera corrida tarda unos 15 segundos por la carga del modelo y la
+descarga; las siguientes son más rápidas.
 
 ### A.9. Detener todo
 
@@ -329,22 +329,21 @@ cd CV-Decoder
 Requisitos: **Python 3.12** y `git`. Las versiones fijadas de `numpy` (2.5.4) y
 `pandas` (3.0.6) no instalan en Python 3.10/3.11.
 
-> Atajo recomendado con `uv` y `pyproject.toml`:
+> Atajo recomendado con `uv` y `pyproject.toml` (funciona igual en Linux,
+> macOS y Windows):
 >
 > ```bash
-> uv venv --python 3.12
-> source .venv/bin/activate
-> uv pip install -e ".[dev,notebooks]"
-> python -m spacy download en_core_web_sm
+> uv sync --extra dev --extra notebooks
+> uv run python scripts/download_model.py
 > ```
 >
-> El resto de la guía usa `pip` y `requirements.txt` como alternativa con
-> versiones fijadas.
+> No hace falta activar el entorno: `uv run` se encarga. El resto de la guía
+> usa `pip` y `requirements.txt` como alternativa con versiones fijadas.
 
 ```bash
 python3 --version          # tiene que decir 3.12.x
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate   # Linux/macOS; en Windows: .venv\Scripts\activate
 
 python -m pip install --upgrade pip
 
@@ -509,8 +508,8 @@ Para el camino mínimo, `DataTurks` y `Referencias` tienen que decir `OK`.
 ### B.4. Generar el dataset y entrenar el modelo
 
 ```bash
-python scripts/build_ner_dataset.py
-python scripts/train_ner.py --sources dataturks --schema fine --output ner_dataturks_sm
+uv run python scripts/build_ner_dataset.py
+uv run python scripts/train_ner.py --sources dataturks --schema fine --output ner_dataturks_sm
 ```
 
 Qué hace cada comando:
@@ -565,10 +564,10 @@ terminal:
 
 ```bash
 curl -s http://127.0.0.1:8000/health
-.venv/bin/python -m pytest -q
+uv run pytest -q
 ```
 
-Resultado esperado: `estado: "ok"` y **35 pruebas en verde**. Después seguí desde
+Resultado esperado: `estado: "ok"` y **67 pruebas en verde**. Después seguí desde
 [A.4](#a4-probar-desde-el-navegador-swagger) para probar el diagnóstico.
 
 ---
@@ -686,9 +685,9 @@ muy distintas.
 
 | Síntoma | Causa probable | Solución |
 |---|---|---|
-| `ModuleNotFoundError: No module named 'fastapi'` | El entorno virtual no está activado. | `source .venv/bin/activate` y verificá que aparezca `(.venv)` al inicio del prompt. |
-| `uvicorn: command not found` | Se instaló dentro del entorno pero no está activado. | `.venv/bin/uvicorn src.api.main:app --reload`. |
-| `No se encontró el modelo de entidades...` | Falta `models/ner_dataturks_sm/`. | Entrenalo con `python scripts/train_ner.py --sources dataturks --schema fine --output ner_dataturks_sm`. |
+| `ModuleNotFoundError: No module named 'fastapi'` | El entorno no tiene las dependencias. | `uv sync --extra dev` y después `uv run ...` (no hace falta activar nada). |
+| `uvicorn: command not found` | Se está llamando al `uvicorn` global. | `uv run uvicorn src.api.main:app --reload`. |
+| `No se encontró el modelo de entidades...` | Falta `models/ner_dataturks_sm/`. | `uv run python scripts/download_model.py` o reentrenalo con `uv run python scripts/train_ner.py --sources dataturks --schema fine --output ner_dataturks_sm`. |
 | La API arranca pero el modelo es otro | Se entrenó sin `--output ner_dataturks_sm`. | Volvé a entrenar con ese nombre o renombrá la carpeta `models/ner_cv` a `models/ner_dataturks_sm`. |
 | `Address already in use` | El puerto 8000 ya está ocupado (a veces por una API anterior). | Cerrá el otro proceso con `Ctrl+C`, o usá `uvicorn src.api.main:app --reload --port 8001` y cambiá la URL. |
 | `PDF_SIN_TEXTO` con un PDF que se ve bien | Es una imagen o un escaneo sin capa de texto. | Probalo con un PDF digital; el MVP no tiene OCR. |
@@ -698,9 +697,9 @@ muy distintas.
 | `FORMATO_NO_SOPORTADO` o `NO_ES_PDF` | El archivo no es un PDF real o no empieza con `%PDF`. | Convertilo a PDF desde el documento original. |
 | `PDF_MUY_GRANDE` | Supera los 5 MB. | Comprimí el PDF o reducí la calidad de las imágenes. |
 | `ERROR_INTERNO` (500) | Falló algo inesperado. | Mirá la terminal donde corre la API: el error completo queda en el log. |
-| `No existe .../pares_para_calificar.csv` | No está la planilla del equipo. | Generala con `python scripts/build_rating_pairs.py` (necesita `postings.csv`) o usá `--oferta` en lugar de `--par`. |
-| `No existe .../test.jsonl` | No se generó el dataset. | Corré primero `python scripts/build_ner_dataset.py`. |
-| `en_core_web_sm` no encontrado | Falta el modelo base de spaCy. | `python -m spacy download en_core_web_sm`. |
+| `No existe .../pares_para_calificar.csv` | No está la planilla del equipo. | Generala con `uv run python scripts/build_rating_pairs.py` (necesita `postings.csv`) o usá `--oferta` en lugar de `--par`. |
+| `No existe .../test.jsonl` | No se generó el dataset. | Corré primero `uv run python scripts/build_ner_dataset.py`. |
+| `en_core_web_sm` no encontrado | Falta el modelo base de spaCy. | `uv sync` (ya viene en `uv.lock`) o `uv run python -m spacy download en_core_web_sm`. |
 | Kaggle devuelve 401/403 | Falta el token o no aceptaste las condiciones del dataset. | Configurá `~/.kaggle/kaggle.json` y aceptá las reglas en la página del dataset. |
 | `torch` no se instala | Se está buscando en el índice equivocado. | Instalá primero con `--index-url https://download.pytorch.org/whl/cpu`. |
 | `Python 3.10` u `3.11` | Las versiones fijadas de `numpy`/`pandas` piden 3.12+. | Instalá Python 3.12 y recreá `.venv`. |
@@ -721,7 +720,7 @@ Los comandos de esta sección suponen que ya corriste
 ### 6.1. Detección de secciones (métrica oficial)
 
 ```bash
-python scripts/eval_sections.py
+uv run python scripts/eval_sections.py
 ```
 
 Salida esperada (puede variar en la última decimal si reentrenás):
@@ -741,8 +740,8 @@ la métrica oficial porque es la que usa el producto para puntuar las secciones.
 **PDFs sintéticos** (60 archivos: una columna, dos columnas y escaneados):
 
 ```bash
-python scripts/build_test_pdfs.py --n 20
-python scripts/eval_parseability.py
+uv run python scripts/build_test_pdfs.py --n 20
+uv run python scripts/eval_parseability.py
 ```
 
 Resultado esperado: **60/60** PDFs clasificados correctamente.
@@ -750,60 +749,59 @@ Resultado esperado: **60/60** PDFs clasificados correctamente.
 **PDFs reales** (sólo si tenés los 221 archivos del equipo):
 
 ```bash
-python scripts/build_pdf_labels.py
-python scripts/eval_parseability.py --reales
+uv run python scripts/build_pdf_labels.py
+uv run python scripts/eval_parseability.py --reales
 ```
 
 Resultado documentado: **210/210** PDFs únicos. Los 11 duplicados se excluyen de
 la métrica y los 26 escaneos se cuentan como “no parseables” (no hay OCR).
 
-### 6.3. Similitud contra notas humanas
+### 6.3. Similitud y match contra notas humanas
 
 Necesitás la planilla `data/benchmarks/pares_para_calificar.csv` con la columna
 `puntaje_humano` completa. Esa planilla es **dato del equipo** y no está en Git.
 
+Si el CSV trae una columna `split` (`calibracion` / `test`), el flujo correcto es:
+
 ```bash
-python scripts/eval_similarity.py --motor tfidf
-python scripts/eval_similarity.py --matriz
-python scripts/build_ceiling_pairs.py   # opcional: valida el techo con 10 pares
+# 1. Ajustar las anclas SOLO con calibración (nunca con test)
+uv run python scripts/fit_calibration.py \
+  --archivo data/benchmarks/pares_para_calificar.csv
+
+# 2. Medir el match en calibración y, al final, una sola vez en test
+uv run python scripts/eval_match.py --split calibracion
+uv run python scripts/eval_match.py --split test
 ```
 
-Resultado documentado:
+Si el CSV no tiene `split`, `fit_calibration.py` usa todos los pares y lo deja
+marcado como provisional en el JSON. Resultado documentado con los 50 pares
+actuales (sin split externo todavía):
 
 ```text
-Correlación de Spearman : 0.9521  (objetivo >= 0.75)
-Pearson (magnitud)      : 0.9404
+Spearman del match      : 0.9510  [IC 95%: 0.901–0.967]
+Spearman de similitud   : 0.9530
+Pearson del match       : 0.8028
+MAE / RMSE              : 3.91 / 9.43
+Otra área (humano < 20) : máximo 20.0 · 0 falsos positivos > 30
 ```
 
-Para evaluar el `puntaje_match` final (no solo la similitud):
-
-```bash
-python scripts/eval_match.py
-# Spearman 0,9511 · pares buenos 51,2–93,5 · 0 falsos positivos > 30
-```
-
-`--matriz` muestra por qué se eligió el “techo” de calibración de cada motor
-(TF-IDF 0,16; embeddings 0,60; fragmentos 0,70). El techo no cambia el orden de
-los CVs: sólo estira la escala para que el mejor par no saque 7/100.
-
-El techo 0,16 se validó con **10 pares nuevos del mismo oficio**: el máximo
-coseno fue **0,1174** (con el techo anterior 0,10 saturaba en 100). El script
-deja `data/benchmarks/pares_buenos.csv` con `puntaje_humano` vacío para que el
-equipo los revise y califique a mano.
+Las anclas quedan en `src/models/calibracion.json` con `a1`, `a2`, `a3`, el
+split, la cantidad de pares y la fecha. Si el archivo no existe, el sistema usa
+el techo lineal histórico (0,16) como respaldo para no romper los tests.
 
 Si no tenés la planilla, podés generar una **sin notas** y calificarla vos:
 
 ```bash
-python scripts/build_rating_pairs.py --n 50
+uv run python scripts/build_rating_pairs.py --n 50
 # Abrí el CSV, completá puntaje_humano (0 a 100) en cada fila y volvé a correr
-# eval_similarity.py. Con menos de 10 pares calificados no calcula Spearman.
+# fit_calibration.py y eval_match.py. Con menos de 10 pares no se calcula Spearman.
 ```
 
 ### 6.4. Otras mediciones
 
 ```bash
-python scripts/eval_skills_gazetteer.py   # calidad del diccionario de habilidades
-python scripts/eval_cv_reales.py          # extracción sobre CVs reales
+uv run python scripts/eval_skills_gazetteer.py   # calidad del diccionario de habilidades
+uv run python scripts/eval_cv_reales.py          # extracción sobre CVs reales
 ```
 
 Estos reportes se guardan en `models/*.json` para auditoría.
@@ -817,12 +815,13 @@ Estos reportes se guardan en `models/*.json` para auditoría.
 | Exactitud por sección | 0,9118 | `eval_sections.py` |
 | Parseabilidad sintética | 60/60 | `build_test_pdfs.py` + `eval_parseability.py` |
 | Parseabilidad real | 210/210 | requiere los 221 PDFs del equipo |
-| Spearman de similitud | 0,9521 | requiere las 50 notas humanas |
-| Spearman del match final | 0,9511 | `eval_match.py` (50 notas humanas) |
-| Pearson de similitud | 0,9404 | requiere las 50 notas humanas |
-| Techo TF-IDF validado | 0,16 (máx. 0,1174) | `build_ceiling_pairs.py` (10 pares) |
+| Spearman de similitud | 0,9530 | requiere las 50 notas humanas |
+| Spearman del match final | 0,9510 | `eval_match.py` (50 notas humanas) |
+| Pearson del match | 0,8028 | requiere las 50 notas humanas |
+| MAE del match | 3,91 | requiere las 50 notas humanas |
+| Anclas de calibración | a1=0,0400 · a2=0,0480 · a3=0,16 | `fit_calibration.py` (provisional) |
 | F1 de entidades (secundaria) | 0,4679 | `train_ner.py` (puede variar) |
-| Pruebas en total | 35/35 | `pytest -q` (16 API + 4 parseabilidad + 15 diagnóstico) |
+| Pruebas en total | 67/67 | `pytest -q` |
 
 ---
 
@@ -836,9 +835,9 @@ permite:
 | Entrenar el NER | **Sí** | DataTurks + los dos repos de referencia. |
 | F1 de secciones ≈ 0,95 | **Sí** | El conjunto de prueba sale de DataTurks; puede variar unas centésimas. |
 | Parseabilidad sintética 60/60 | **Sí** | Los PDFs se generan con `fpdf2` y `Pillow`. |
-| Las 35 pruebas (API + núcleo) | **Sí** | Generan sus propios PDFs; sólo necesitan el modelo. |
+| Las 67 pruebas (API + núcleo + scoring) | **Sí** | Generan sus propios PDFs; sólo necesitan el modelo. |
 | Parseabilidad real 210/210 | **No** | Requiere los 221 PDFs del equipo y sus etiquetas. |
-| Spearman 0,9521 | **No** | Requiere las 50 calificaciones humanas del equipo. |
+| Spearman 0,9530 | **No** | Requiere las 50 calificaciones humanas del equipo. |
 | Tiempos de respuesta exactos | **No** | Dependen del hardware. El orden de magnitud sí se reproduce. |
 
 Los datos que faltan **no son un error de instalación**: se excluyeron a propósito
@@ -983,7 +982,7 @@ PY
 Subilo desde Swagger o probalo con:
 
 ```bash
-.venv/bin/python scripts/cliente_api.py \
+uv run python scripts/cliente_api.py \
   --pdf /tmp/cv_escaneado.pdf \
   --oferta "We are looking for a Data Analyst with strong Python and SQL skills.
 You will build dashboards, clean data and communicate findings to the team.

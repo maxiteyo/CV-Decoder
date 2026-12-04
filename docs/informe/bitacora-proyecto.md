@@ -8,6 +8,12 @@ las decisiones (no solo del resultado).
 
 Última actualización: 2026-10-25 · Semilla de todo el proyecto: **42**.
 
+> **Nota de la entrega final.** Los números de este documento son los del cierre
+> de la etapa B y quedan como registro histórico. Después se cambiaron el orden
+> del bono/seniority, la evidencia de skills y la calibración de la similitud;
+> los valores vigentes y las métricas provisionales están en
+> [`mejoras-final.md`](mejoras-final.md).
+
 ---
 
 ## 1. El problema en una página

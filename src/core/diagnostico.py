@@ -22,6 +22,7 @@ from datetime import datetime
 
 from src.core.nlp_engine import get_nlp, get_skill_matcher
 from src.data_loader.cleaning import resolve_overlaps
+from src.models.calibration import Anclas, calibrar, get_anclas
 from src.models.similarity import get_similarity_model
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
@@ -423,6 +424,11 @@ def _ajuste_seniority(
     return round(max(0.5, ajuste), 3)
 
 
+def _puntaje_similitud(valor: float, modelo, anclas: Anclas | None) -> float:
+    """Convierte un coseno a 0..100 con anclas; sin anclas usa el techo viejo."""
+    return calibrar(valor, anclas) if anclas is not None else modelo.puntaje(valor)
+
+
 def _similitud_por_secciones(
     cv_texto: str,
     oferta_texto: str,
@@ -430,10 +436,21 @@ def _similitud_por_secciones(
     cv_secciones: dict[str, str],
     competencias: dict,
     similitud_texto_completo: float | None = None,
+    anclas: Anclas | None = None,
+    habilidades_filtradas: str | None = None,
 ) -> tuple[float, str, dict[str, float]]:
-    """Similitud experiencia↔responsabilidades y habilidades↔requisitos."""
+    """Similitud experiencia↔responsabilidades y habilidades↔requisitos.
+
+    La sección Habilidades se mantiene porque aporta vocabulario del dominio y
+    es lo que mejor ordena contra las notas humanas. Pero para el componente de
+    skills solo se usan las que tienen evidencia en experiencia, resumen o
+    educación: copiar la oferta en la lista no infla esa parte. El castigo
+    principal al "keyword stuffing" sigue siendo el cap por cobertura.
+    """
     cv_experiencia = cv_secciones.get("experiencia", "")
     cv_habilidades = cv_secciones.get("habilidades", "")
+    if habilidades_filtradas is not None:
+        cv_habilidades = habilidades_filtradas
     oferta_responsabilidades = competencias.get("texto_responsabilidades", "")
     oferta_requisitos = competencias.get("texto_requisitos_seccion", "")
 
@@ -447,8 +464,8 @@ def _similitud_por_secciones(
         sim_habilidades = modelo.similitud(cv_habilidades, oferta_requisitos)
         crudo = 0.60 * sim_experiencia + 0.40 * sim_habilidades
         detalle = {
-            "experiencia": modelo.puntaje(sim_experiencia),
-            "habilidades": modelo.puntaje(sim_habilidades),
+            "experiencia": _puntaje_similitud(sim_experiencia, modelo, anclas),
+            "habilidades": _puntaje_similitud(sim_habilidades, modelo, anclas),
         }
         return crudo, "secciones", detalle
 
@@ -470,6 +487,39 @@ def _habilidades_de_texto(texto: str, nlp) -> set[str]:
         return set()
     doc = nlp.make_doc(texto)
     return {normalizar_habilidad(h) for h in _habilidades_de_doc(doc, texto)}
+
+
+def _evidencia_habilidades(cv_secciones: dict[str, str], nlp) -> dict:
+    """Separa las skills por sección y decide cuáles son evidencia fuerte.
+
+    Evidencia fuerte = Experiencia + resumen/proyectos. La lista de Habilidades
+    por sí sola no alcanza: es la puerta que usó el caso de la contadora.
+    Educación tampoco cuenta como experiencia laboral.
+    """
+    en_experiencia = _habilidades_de_texto(cv_secciones.get("experiencia", ""), nlp)
+    en_resumen = _habilidades_de_texto(cv_secciones.get("otros", ""), nlp)
+    en_educacion = _habilidades_de_texto(cv_secciones.get("educacion", ""), nlp)
+    en_lista = _habilidades_de_texto(cv_secciones.get("habilidades", ""), nlp)
+
+    if cv_secciones.get("experiencia", "").strip():
+        fuertes = en_experiencia | en_resumen
+        confianza = "alta"
+    else:
+        # Sin sección de Experiencia no se puede distinguir la lista del resto.
+        # Se usa todo como respaldo, pero se declara la baja confianza.
+        fuertes = en_experiencia | en_resumen | en_educacion | en_lista
+        confianza = "baja"
+
+    return {
+        "en_experiencia": sorted(en_experiencia),
+        "en_resumen": sorted(en_resumen),
+        "en_educacion": sorted(en_educacion),
+        "solo_en_lista": sorted(
+            en_lista - (en_experiencia | en_resumen | en_educacion)
+        ),
+        "fuertes": fuertes,
+        "confianza": confianza,
+    }
 
 
 def _coincide_habilidad(habilidad: str, skills_cv: set[str]) -> bool:
@@ -699,19 +749,36 @@ def analizar(
 
     # El CV se procesa una sola vez y de ahí salen entidades, skills y secciones.
     perfil = procesar_cv(cv_texto)
-    skills_cv = {normalizar_habilidad(h) for h in perfil["habilidades"]}
     secciones = perfil["secciones"]
     faltantes_seccion = [s for s, presente in secciones.items() if not presente]
+
+    # Evidencia de skills: la lista de Habilidades por sí sola no cuenta.
+    cv_secciones = segmentar_cv(cv_texto)
+    evidencia_skills = _evidencia_habilidades(cv_secciones, nlp)
+    skills_fuertes = evidencia_skills.pop("fuertes")
+    skills_con_evidencia = (
+        set(evidencia_skills["en_experiencia"])
+        | set(evidencia_skills["en_resumen"])
+        | set(evidencia_skills["en_educacion"])
+    )
+    # Para la similitud de la sección Habilidades solo dejamos las que además
+    # están respaldadas por experiencia/resumen/educación.
+    habilidades_de_lista = _habilidades_de_texto(
+        cv_secciones.get("habilidades", ""), nlp
+    )
+    habilidades_filtradas = " ".join(
+        sorted(habilidades_de_lista & skills_con_evidencia)
+    )
 
     competencias = _competencias_de_oferta(oferta_texto, nlp)
     evaluacion = _evaluar_requisitos(
         competencias["obligatorios"],
         competencias["deseables"],
-        skills_cv,
+        skills_fuertes,
     )
 
-    cv_secciones = segmentar_cv(cv_texto)
     modelo = get_similarity_model(motor_similitud)
+    anclas = get_anclas()
     similitud_texto_completo = modelo.similitud(cv_texto, oferta_texto)
     similitud_valor, similitud_fuente, similitud_detalle = _similitud_por_secciones(
         cv_texto,
@@ -720,6 +787,8 @@ def analizar(
         cv_secciones,
         competencias,
         similitud_texto_completo=similitud_texto_completo,
+        anclas=anclas,
+        habilidades_filtradas=habilidades_filtradas,
     )
     if similitud_fuente == "secciones":
         similitud_match_valor = (
@@ -742,38 +811,50 @@ def analizar(
     dim_parseabilidad = puntaje_parseabilidad(cv_texto)
     dim_secciones = round(100 * sum(secciones.values()) / len(secciones), 1)
     dim_gap = evaluacion["cobertura_total"]
-    dim_similitud = modelo.puntaje(similitud_match_valor)
+    dim_similitud = _puntaje_similitud(similitud_match_valor, modelo, anclas)
     similitud_detalle = {
         **similitud_detalle,
-        "texto_completo": modelo.puntaje(similitud_texto_completo),
+        "texto_completo": _puntaje_similitud(similitud_texto_completo, modelo, anclas),
     }
     if similitud_fuente == "secciones":
-        similitud_detalle["secciones"] = modelo.puntaje(similitud_valor)
+        similitud_detalle["secciones"] = _puntaje_similitud(similitud_valor, modelo, anclas)
     bono_skills = bono_por_skills(len(evaluacion["coincidencias"]))
+
+    # Alerta de "keyword stuffing": muchas skills de la oferta aparecen solo en
+    # la lista y ninguna en la experiencia. No cambia el puntaje por sí sola:
+    # el cap por obligatorios faltantes ya se encarga de eso.
+    oferta_skills = competencias["obligatorios"] | competencias["deseables"]
+    compartidas_solo_lista = set(evidencia_skills["solo_en_lista"]) & oferta_skills
+    compartidas_experiencia = set(evidencia_skills["en_experiencia"]) & oferta_skills
+    alertas: list[str] = []
+    if oferta_skills and (
+        len(compartidas_solo_lista) >= 0.5 * len(oferta_skills)
+        or (len(compartidas_solo_lista) >= 8 and not compartidas_experiencia)
+    ):
+        alertas.append("POSIBLE_KEYWORD_STUFFING")
 
     puntaje_ats = round(
         PESOS_ATS["parseabilidad"] * dim_parseabilidad
         + PESOS_ATS["secciones"] * dim_secciones,
         1,
     )
-    puntaje_match_bruto = round(
-        min(
-            100.0,
-            (
-                pesos["similitud"] * dim_similitud
-                + pesos["keyword_gap"] * dim_gap
-                + pesos["secciones"] * dim_secciones
-                + pesos["parseabilidad"] * dim_parseabilidad
-            )
-            * ajuste_seniority
-            + bono_skills,
-        ),
-        1,
+    # Orden del match (Fase 5):
+    #   1. similitud + bono, sin pasar de 100;
+    #   2. recién ahí se aplica el ajuste por seniority, para que el déficit
+    #      también castigue el bono;
+    #   3. el cap por requisitos faltantes se aplica último y manda sobre todo.
+    # Antes el bono se sumaba después del ajuste y el min(100) lo tapaba.
+    base = (
+        pesos["similitud"] * dim_similitud
+        + pesos["keyword_gap"] * dim_gap
+        + pesos["secciones"] * dim_secciones
+        + pesos["parseabilidad"] * dim_parseabilidad
     )
+    con_bono = min(100.0, base + bono_skills)
+    ajustado = con_bono * ajuste_seniority
     cap = evaluacion["cap_match"]
-    puntaje_match = (
-        round(min(puntaje_match_bruto, cap), 1) if cap is not None else puntaje_match_bruto
-    )
+    puntaje_match = round(min(ajustado, cap), 1) if cap is not None else round(ajustado, 1)
+    puntaje_match = max(0.0, min(100.0, puntaje_match))
     # Alias de compatibilidad: la API existente sigue leyendo puntaje_global.
     puntaje_global = puntaje_match
 
@@ -782,6 +863,8 @@ def analizar(
         "puntaje_ats": puntaje_ats,
         "puntaje_match": puntaje_match,
         "nivel_match": nivel_match(puntaje_match),
+        "evidencia_skills": evidencia_skills,
+        "alertas": alertas,
         "requisitos": {
             "obligatorios_cumplidos": evaluacion["coincidencias_obligatorias"],
             "obligatorios_faltantes": evaluacion["faltantes_obligatorias"],
@@ -821,6 +904,7 @@ def analizar(
                 "crudo": round(similitud_match_valor, 4),
                 "fuente": similitud_fuente,
                 "detalle": similitud_detalle,
+                "calibracion": anclas.to_dict() if anclas is not None else None,
             },
         },
     }
