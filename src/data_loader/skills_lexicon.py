@@ -7,11 +7,27 @@ Se combinan tres fuentes (todas dentro de data/raw/referencias y data/raw):
 
 El diccionario sirve para LIMPIAR el dataset ruidoso de 5029 CVs: sólo se
 conservan como "habilidad" las marcas que estén en este diccionario.
+
+Reproducibilidad: las fuentes crudas no se versionan. Por eso hay un snapshot
+``lexicon_skills.json`` al lado de este archivo. Si las fuentes no están (clon
+limpio, CI), se usa el snapshot. Para regenerarlo después de cambiar las
+fuentes:
+
+    uv run python scripts/build_skill_lexicon.py
 """
 
 import json
 import re
 from pathlib import Path
+
+SNAPSHOT_PATH = Path(__file__).with_name("lexicon_skills.json")
+
+# Archivos mínimos que tienen que existir para construir desde las fuentes.
+FUENTES_REQUERIDAS = (
+    Path("ats_resume_keyword_dataset") / "keywords.json",
+    Path("ats_screener") / "skills-taxonomy.ts",
+    Path("ats_screener") / "synonyms.ts",
+)
 
 # Palabras genéricas que NO son habilidades. Se excluyen siempre.
 BLACKLIST: set[str] = {
@@ -97,11 +113,33 @@ def _load_job_skills(csv_path: Path, max_rows: int = 50_000) -> set[str]:
     return lexicon
 
 
+def _load_snapshot(path: Path = SNAPSHOT_PATH) -> set[str]:
+    """Carga el snapshot versionado del diccionario (para clones limpios/CI)."""
+    if not path.exists():
+        return set()
+    try:
+        datos = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    return {
+        str(item).strip().lower()
+        for item in datos
+        if isinstance(item, str) and len(item.strip()) >= 2
+    }
+
+
 def build_skill_lexicon(
     refs_dir: Path,
     job_skills_csv: Path | None = None,
     include_job_skills: bool = True,
 ) -> set[str]:
+    # Clon limpio o CI: no están las fuentes crudas, se usa el snapshot.
+    if not all((refs_dir / rel).exists() for rel in FUENTES_REQUERIDAS):
+        lexicon = _load_snapshot()
+        if include_job_skills and job_skills_csv is not None:
+            lexicon |= _load_job_skills(job_skills_csv)
+        return lexicon
+
     lexicon = set()
     lexicon |= _load_keyword_dataset(refs_dir)
     lexicon |= _load_screener(refs_dir)
