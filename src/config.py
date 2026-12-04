@@ -25,6 +25,9 @@ REFS_DIR = RAW_DIR / "referencias"
 # --- Salidas procesadas ---
 NER_DIR = PROCESSED_DIR / "ner"
 
+# Anclas de calibración de similitud (archivo chico y versionado).
+CALIBRATION_PATH = ROOT / "src" / "models" / "calibracion.json"
+
 # --- Benchmarks (PDFs de prueba y su texto esperado) ---
 PDFS_DIR = BENCHMARKS_DIR / "pdfs"
 # PDFs reales juntados por el equipo + etiquetas hechas a mano.

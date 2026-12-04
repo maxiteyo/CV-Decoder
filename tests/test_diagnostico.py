@@ -79,7 +79,7 @@ CV_QA = (
     "QA Engineer\n"
     "Email: ana@example.com\n"
     "Work Experience\n"
-    "QA testing for mobile apps, 2020-2024.\n"
+    "QA testing and communication for mobile apps, 2020-2024.\n"
     "Education\n"
     "BSc Computer Science, 2019.\n"
     "Skills\n"

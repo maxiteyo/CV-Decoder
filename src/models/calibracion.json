@@ -1,0 +1,12 @@
+{
+  "a0": 0.0,
+  "a1": 0.0371,
+  "a2": 0.0459,
+  "a3": 0.16,
+  "split": "todos (provisional, sin split externo)",
+  "n_aleatorios": 41,
+  "n_buenos": 9,
+  "fuente": "pares_para_calificar.csv",
+  "fecha": "2026-12-03",
+  "umbral_bueno": 20.0
+}
