@@ -208,7 +208,9 @@ limpio y el CI tengan el mismo diccionario, se versionó un snapshot:
 5. `uv run python scripts/download_model.py`;
 6. `uv run pytest -q`.
 
-No usa rutas absolutas ni `source .venv/bin/activate`.
+Se dispara en cada push a `main`, en cada pull request y también a mano
+(`workflow_dispatch`). La primera corrida verificada en ambos sistemas pasó
+completa. No usa rutas absolutas ni `source .venv/bin/activate`.
 
 ### 5.4. Higiene
 
