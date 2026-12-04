@@ -7,6 +7,7 @@
 [![Python](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/status-MVP-orange.svg)]()
+[![CI](https://github.com/maxiteyo/CV-Decoder/actions/workflows/ci.yml/badge.svg)](https://github.com/maxiteyo/CV-Decoder/actions/workflows/ci.yml)
 
 [Demo en vivo](https://maxiteyo.github.io/CV-Decoder/) · [Repositorio](https://github.com/maxiteyo/CV-Decoder) · [Reportar un bug](https://github.com/maxiteyo/CV-Decoder/issues)
 
@@ -135,7 +136,7 @@ También se midió la calidad de los PDFs: cantidad de páginas vacías, texto n
 
 ### Validación
 
-La calibración se hizo con 50 pares CV-oferta calificados a mano por el equipo, más 10 pares del mismo oficio usados como control. Se midió correlación de Spearman, Pearson, MAE, RMSE, sesgo, distribución de puntajes y falsos positivos. El detalle técnico está en [Resultados de la Etapa B](docs/informe/etapa-b-resultados.md) y en el [plan de mejoras](README-MEJORAS.md).
+La evaluación principal se hizo con 50 pares CV-oferta calificados a mano por el equipo (25 CVs, notas humanas de 1 a 47). Se midió correlación de Spearman, Pearson, MAE, RMSE, sesgo, distribución de puntajes y falsos positivos. Además se probaron 10 pares del mismo oficio como control del techo de similitud, todavía sin nota humana. El detalle técnico está en [Resultados de la Etapa B](docs/informe/etapa-b-resultados.md) y en [Mejoras de la entrega final](docs/informe/mejoras-final.md).
 
 ---
 
@@ -145,22 +146,29 @@ El motor final ordena los pares de forma muy cercana a las calificaciones humana
 
 | Métrica | Baseline | Modelo final |
 |---|---:|---:|
-| Spearman del match | 0,61 (fórmula inicial de cuatro dimensiones) | **0,9511** [IC 95%: 0,899–0,969] |
+| Spearman del match | 0,61 (fórmula inicial de cuatro dimensiones) | **0,9510** [IC 95%: 0,901–0,967] |
+| Spearman de similitud | No medido en la fórmula inicial | **0,9530** |
 | F1 de secciones | No medido en la fórmula inicial | **0,953** |
 | Parseabilidad correcta | No medido en la fórmula inicial | **100%** en 210 PDFs reales únicos y 60 sintéticos |
-| MAE del match | No aplica | **4,10** |
-| Pearson del match | No aplica | **0,9379** |
-| Pares buenos del benchmark | No aplica | **51,2–93,5** (mediana 72,4) |
-| Pares de otras áreas (humano < 20) | No aplica | máximo **23,2**; 0 falsos positivos > 30 |
+| MAE del match | No aplica | **3,91** |
+| Pearson del match | No aplica | **0,8028** |
+| Pares buenos del benchmark | No aplica | **Pendiente de ampliar** (falta `pares_buenos.csv`) |
+| Pares de otras áreas (humano < 20) | No aplica | máximo **20,0**; 0 falsos positivos > 30 |
+
+> Estas métricas son **provisionales**: se midieron sobre los 50 pares disponibles,
+> sin split externo todavía. La entrega final las recalcula sobre el split de
+> calibración y reserva un test que no se toca hasta el cierre. Ver
+> [`docs/informe/mejoras-final.md`](docs/informe/mejoras-final.md).
 
 ![Resultados de la evaluación](docs/img/resultados.png)
 
 Lectura crítica:
 
-- La muestra humana es chica: 50 pares sobre 25 CVs, con un intervalo de confianza amplio.
+- La muestra humana es chica: 50 pares sobre 25 CVs, con un intervalo de confianza amplio. Todavía no hay split de calibración/test ni calificador externo.
 - El NER está entrenado principalmente en inglés; el español se cubre con normalización y diccionario bilingüe, pero no con un modelo NER específico.
 - El score final es una calibración heurística explicable, no un clasificador entrenado con etiquetas masivas.
-- El bono por skills se calibró con este set; si se amplía la muestra hay que revisar el umbral y el tope.
+- Las anclas de calibración se ajustan con el split de calibración; el test no se usa para elegir parámetros.
+- Una skill que solo aparece en la lista de Habilidades no cuenta para cobertura ni bono: se exige evidencia en experiencia o proyectos. El caso queda marcado con `POSIBLE_KEYWORD_STUFFING`.
 - Los CVs reales no se redistribuyen, así que la reproducción completa requiere descargar los datos y volver a generar el benchmark.
 
 ---
@@ -171,6 +179,9 @@ Lectura crítica:
 .
 ├── README.md
 ├── README-MEJORAS.md        # Plan y cierre de las fases de scoring
+├── CHANGELOG.md             # Historial de cambios
+├── CONTRIBUTING.md          # Convenciones de commits y PRs
+├── .github/workflows/       # CI en Ubuntu y Windows
 ├── pyproject.toml           # Dependencias y configuración del paquete
 ├── uv.lock                  # Resolución reproducible de dependencias
 ├── requirements.txt         # Alternativa con versiones fijadas (pip)
@@ -179,8 +190,8 @@ Lectura crítica:
 ├── src/                     # Código fuente modular
 │   ├── api/                 # FastAPI y esquemas Pydantic
 │   ├── core/                # Motor de diagnóstico y carga de modelos
-│   ├── data_loader/         # Lectura y limpieza de datos
-│   ├── models/              # Similitud TF-IDF y embeddings
+│   ├── data_loader/         # Lectura, limpieza y snapshot del léxico
+│   ├── models/              # Similitud TF-IDF, embeddings y calibración
 │   ├── parsing/             # Lectura de PDFs y parseabilidad
 │   └── utils/               # Utilidades y semillas
 ├── scripts/                 # Scripts de datos, entrenamiento y evaluación
@@ -190,12 +201,12 @@ Lectura crítica:
 │   ├── raw/                 # Datasets originales (no versionados)
 │   ├── processed/           # Datos procesados (no versionados)
 │   └── benchmarks/          # PDFs y planillas de evaluación (no versionados)
-├── models/                  # Modelos entrenados (no versionados)
+├── models/                  # Modelos entrenados (no versionados; ver README)
 └── docs/
     ├── index.html           # Demo estática para GitHub Pages
     ├── assets/style.css
     ├── img/                 # Capturas y gráficos
-    └── informe/             # Documentación técnica detallada
+    └── informe/             # Documentación técnica y mejoras finales
 ```
 
 ---
@@ -215,30 +226,30 @@ Lectura crítica:
 git clone https://github.com/maxiteyo/CV-Decoder.git
 cd CV-Decoder
 
-# 2. Crear el entorno virtual
-uv venv --python 3.12
-source .venv/bin/activate
+# 2. Instalar el proyecto y las dependencias de desarrollo
+#    (crea .venv y respeta exactamente uv.lock)
+uv sync --extra dev --extra notebooks
 
-# 3. Instalar el proyecto y las dependencias de desarrollo
-uv pip install -e ".[dev,notebooks]"
-
-# 4. Descargar el modelo de spaCy usado por el pipeline
-python -m spacy download en_core_web_sm
+# 3. Descargar el modelo NER desde el release (verifica el SHA-256)
+uv run python scripts/download_model.py
 ```
+
+`uv run` funciona igual en Linux, macOS y Windows: no hace falta activar el
+entorno manualmente.
 
 Si se van a usar los motores de embeddings, instalar además:
 
 ```bash
-uv pip install torch --index-url https://download.pytorch.org/whl/cpu
-uv pip install -e ".[embeddings]"
+uv sync --extra dev --extra embeddings
 ```
 
 ### Datos y modelo
 
-Los datos pesados no están en Git. La descarga y regeneración está documentada en la [guía de uso](docs/informe/guia-de-uso.md). El modelo NER entrenado tampoco se versiona; si `models/ner_dataturks_sm/` no existe, generarlo con:
+Los datos pesados no están en Git. La descarga y regeneración está documentada en la [guía de uso](docs/informe/guia-de-uso.md). El modelo NER entrenado tampoco se versiona: se baja del release `v1.0.0-modelo` con `scripts/download_model.py`. Si preferís reentrenarlo:
 
 ```bash
-uv run python scripts/train_ner.py --sources dataturks --schema fine --output ner_dataturks_sm
+uv run python scripts/build_ner_dataset.py --sources dataturks --schema fine
+uv run python scripts/train_ner.py
 ```
 
 ---
@@ -308,7 +319,7 @@ uv run python scripts/cliente_api.py \
 uv run pytest -q
 ```
 
-Resultado esperado: **35 passed**.
+Resultado esperado: **67 passed** (incluye tests de scoring, calibración, API, calidad y léxico).
 
 La guía paso a paso, los errores frecuentes y los detalles de cada endpoint están en [docs/informe/guia-de-uso.md](docs/informe/guia-de-uso.md) y [docs/informe/etapa-c-api.md](docs/informe/etapa-c-api.md).
 

@@ -5,6 +5,10 @@ Fecha: 2026-10-25 · Semilla: **42** · Datos: 221 PDFs reales + 60 PDFs sintét
 Este documento reemplaza la versión parcial anterior. Todos los números salen de
 los reportes guardados en `models/` y se reproducen con los comandos del final.
 
+> **Nota de la entrega final.** Este informe es el cierre de la etapa B. La
+> fórmula del match y la calibración de la similitud cambiaron después; los
+> valores vigentes están en [`mejoras-final.md`](mejoras-final.md).
+
 ---
 
 ## 1. Parseabilidad (dimensión 1)

@@ -9,8 +9,9 @@ Cada script es ejecutable de forma independiente y reproducible (semilla 42).
 ## Requisitos
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv sync --extra dev
+# Alternativa con pip:
+# python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 ```
 
 Para el OCR opcional hay que instalar el binario del sistema:
