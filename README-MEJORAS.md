@@ -1,5 +1,9 @@
 # Plan de mejoras del scoring — CV-Decoder
 
+> **Estado:** este documento es el plan original. Lo que efectivamente se
+> implementó, con métricas y pendientes, está en
+> [`docs/informe/mejoras-final.md`](docs/informe/mejoras-final.md).
+
 Este documento describe **todas las fases** para que el puntaje del MVP sea más
 realista. La idea central es dejar de mezclar dos preguntas distintas:
 

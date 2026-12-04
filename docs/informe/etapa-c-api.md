@@ -432,8 +432,8 @@ Se suman `tests/test_quality.py` (4 pruebas de parseabilidad) y
 `tests/test_diagnostico.py` (15 pruebas del motor): **35 en total**.
 
 ```bash
-uv run python -m pytest -q       # resumen
-uv run python -m pytest -v       # nombre por nombre
+uv run pytest -q       # resumen
+uv run pytest -v       # nombre por nombre
 ```
 
 Resultado: **67 passed** en ~15 s (el modelo se carga una vez).
@@ -505,7 +505,7 @@ con el texto ya extraído tarda 0,05–0,20 s.
 5. Subir el CV escaneado → mostrar el **422** con `PDF_SIN_TEXTO` y la sugerencia.
 6. Poner una oferta de dos palabras → mostrar **422** `OFERTA_MUY_CORTA`.
 7. Mostrar la pestaña **Schemas** de Swagger: el contrato es público.
-8. Cerrar con `uv run python -m pytest -q` → **67 passed**.
+8. Cerrar con `uv run pytest -q` → **67 passed**.
 9. (Opcional) Mostrar `scripts/cliente_api.py` para probar sin navegador.
 
 Frase para el jurado: *"La API no guarda el CV, no requiere login y rechaza con
@@ -556,23 +556,23 @@ está en [`docs/informe/guia-de-uso.md`](guia-de-uso.md). Resumen:
    (las rutas exactas están en la guía, §B.3).
 3. Generar el dataset y entrenar el modelo de entidades:
    ```bash
-   python scripts/build_ner_dataset.py
-   python scripts/train_ner.py --sources dataturks --schema fine --output ner_dataturks_sm
+   uv run python scripts/build_ner_dataset.py
+   uv run python scripts/train_ner.py --sources dataturks --schema fine --output ner_dataturks_sm
    ```
    El nombre `ner_dataturks_sm` es el que espera la API; el valor por defecto de
    `--output` es otro y la API no lo encontraría.
 4. (Opcional) Reproducir métricas de las etapas A y B:
    ```bash
-   python scripts/build_test_pdfs.py
-   python scripts/build_pdf_labels.py
-   python scripts/eval_parseability.py --reales
-   python scripts/eval_sections.py
-   python scripts/eval_similarity.py --motor tfidf
+   uv run python scripts/build_test_pdfs.py
+   uv run python scripts/build_pdf_labels.py
+   uv run python scripts/eval_parseability.py --reales
+   uv run python scripts/eval_sections.py
+   uv run python scripts/eval_similarity.py --motor tfidf
    ```
 5. Levantar la API y correr las pruebas:
    ```bash
    uv run uvicorn src.api.main:app --reload
-   uv run python -m pytest -q
+   uv run pytest -q
    ```
 
 Los PDFs reales del equipo no están en Git: son 221 archivos y 37 MB. La API

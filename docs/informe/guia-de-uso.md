@@ -78,8 +78,9 @@ se borra. No hay base de datos, login ni historial.
 
 ## 2. Camino A: probarlo ya (5 minutos)
 
-Usá este camino si el repositorio ya está en esta máquina y el entorno virtual
-`.venv` ya tiene las dependencias instaladas.
+Usá este camino si el repositorio ya está en esta máquina. Alcanza con tener
+[`uv`](https://docs.astral.sh/uv/) instalado: los comandos crean y actualizan
+`.venv` solos, sin activar nada a mano.
 
 ### A.1. Verificar que esté todo
 
@@ -95,17 +96,17 @@ Qué deberías ver:
 - `Python 3.12.x` (el proyecto se probó con 3.12.3).
 - `Modelo OK`.
 
-Si aparece `FALTA el modelo`, andá al [Camino B](#3-camino-b-instalarlo-desde-cero)
-para generarlo. La API no puede arrancar sin él.
+Si aparece `FALTA el modelo`, bajalo del release con
+`uv run python scripts/download_model.py` (verifica el SHA-256). La API no puede
+arrancar sin él.
 
 > **Qué es `.venv`:** una carpeta con una copia aislada de Python y las librerías
-> del proyecto. Al activarla, los comandos `python` y `pip` usan esa copia y no
-> la del sistema.
+> del proyecto. `uv run` la usa automáticamente; no hace falta activarla.
 
 ### A.2. Levantar la API (terminal 1)
 
 ```bash
-uvicorn src.api.main:app --reload
+uv run uvicorn src.api.main:app --reload
 ```
 
 Dejá esa terminal abierta. La primera vez tarda unos **8 segundos** porque carga
@@ -122,12 +123,12 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 Para detenerla, presioná `Ctrl+C` en esa terminal.
 
-> Si el comando `uvicorn` no existe, probá con `.venv/bin/uvicorn
-> src.api.main:app --reload`.
+> Si el comando `uvicorn` no existe, usá `uv run uvicorn src.api.main:app --reload`
+> (o reinstalá con `uv sync --extra dev`).
 
 ### A.3. Comprobar que está viva (terminal 2)
 
-Abrí otra terminal, activá el entorno y consultá el endpoint de salud:
+Abrí otra terminal y consultá el endpoint de salud (no hace falta activar nada):
 
 ```bash
 cd CV-Decoder   # o la ruta donde clonaste el repositorio
@@ -271,7 +272,7 @@ Si preferís no usar el script:
 curl -s -X POST "http://127.0.0.1:8000/api/v1/analyze-cv" \
   -F "cv=@/tmp/cv_ejemplo.pdf" \
   -F "oferta=We are looking for a Data Analyst with strong Python and SQL skills. You will build dashboards, clean data and communicate findings to the team. Experience with Excel is required. Knowledge of Docker is a plus. Project management experience is valued." \
-  -F "motor=tfidf" | .venv/bin/python -m json.tool
+  -F "motor=tfidf" | uv run python -m json.tool
 ```
 
 `-F` arma el formulario `multipart/form-data`; `@` indica que el valor es un
@@ -280,7 +281,7 @@ archivo; `| python -m json.tool` ordena el JSON para leerlo mejor.
 ### A.8. Correr las pruebas automáticas
 
 ```bash
-.venv/bin/python -m pytest -q
+uv run pytest -q
 ```
 
 Resultado esperado:
@@ -354,7 +355,7 @@ pip install "torch==2.14.1+cpu" --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 
 # Modelo base de spaCy en inglés (se usa para entrenar el NER)
-python -m spacy download en_core_web_sm
+uv run python -m spacy download en_core_web_sm
 ```
 
 Qué hace cada paso:
@@ -487,7 +488,7 @@ kaggle datasets download -d asaniczka/1-3m-linkedin-jobs-and-skills-2024 \
 Este comando muestra qué encontró el proyecto y qué falta:
 
 ```bash
-.venv/bin/python - <<'PY'
+uv run python - <<'PY'
 from src import config
 
 rutas = {
@@ -689,7 +690,7 @@ muy distintas.
 | `uvicorn: command not found` | Se está llamando al `uvicorn` global. | `uv run uvicorn src.api.main:app --reload`. |
 | `No se encontró el modelo de entidades...` | Falta `models/ner_dataturks_sm/`. | `uv run python scripts/download_model.py` o reentrenalo con `uv run python scripts/train_ner.py --sources dataturks --schema fine --output ner_dataturks_sm`. |
 | La API arranca pero el modelo es otro | Se entrenó sin `--output ner_dataturks_sm`. | Volvé a entrenar con ese nombre o renombrá la carpeta `models/ner_cv` a `models/ner_dataturks_sm`. |
-| `Address already in use` | El puerto 8000 ya está ocupado (a veces por una API anterior). | Cerrá el otro proceso con `Ctrl+C`, o usá `uvicorn src.api.main:app --reload --port 8001` y cambiá la URL. |
+| `Address already in use` | El puerto 8000 ya está ocupado (a veces por una API anterior). | Cerrá el otro proceso con `Ctrl+C`, o usá `uv run uvicorn src.api.main:app --reload --port 8001` y cambiá la URL. |
 | `PDF_SIN_TEXTO` con un PDF que se ve bien | Es una imagen o un escaneo sin capa de texto. | Probalo con un PDF digital; el MVP no tiene OCR. |
 | `PDF_ILEGIBLE` | PDF dañado o protegido con contraseña. | Abrilo en un lector, quitá la contraseña y guardalo de nuevo. |
 | `OFERTA_MUY_CORTA` | La oferta tiene menos de 20 palabras. | Pegá la descripción completa, no solo el título. |
@@ -939,7 +940,7 @@ pdf.output("/tmp/cv_ejemplo.pdf")
 print("Creado: /tmp/cv_ejemplo.pdf")
 PY
 
-.venv/bin/python /tmp/crear_cv_ejemplo.py
+uv run python /tmp/crear_cv_ejemplo.py
 ```
 
 Después subilo desde Swagger con la oferta de ejemplo de
@@ -976,7 +977,7 @@ img.save("/tmp/cv_escaneado.pdf", "PDF")
 print("Creado: /tmp/cv_escaneado.pdf")
 PY
 
-.venv/bin/python /tmp/crear_pdf_escaneado.py
+uv run python /tmp/crear_pdf_escaneado.py
 ```
 
 Subilo desde Swagger o probalo con:

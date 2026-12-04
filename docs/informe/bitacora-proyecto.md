@@ -398,7 +398,7 @@ criterio es que superen 50, no que igualen una calificación inexistente.
   comparar, asumiendo la primera carga (~35 s).
 - **¿Cómo se prueba la API?**
   `uvicorn src.api.main:app`, abrir `http://127.0.0.1:8000/docs` y usar "Try it
-  out"; o `python scripts/cliente_api.py`; o `python -m pytest -q` (35 pruebas).
+  out"; o `uv run python scripts/cliente_api.py`; o `uv run pytest -q` (35 pruebas).
 
 ---
 
@@ -498,19 +498,19 @@ datasets y las rutas exactas, está en
 python -m venv .venv && source .venv/bin/activate
 pip install "torch==2.14.1+cpu" --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
-python -m spacy download en_core_web_sm
+uv run python -m spacy download en_core_web_sm
 
-python scripts/build_ner_dataset.py     # dataset de entidades
-python scripts/train_ner.py --sources dataturks --schema fine --output ner_dataturks_sm
-python scripts/build_test_pdfs.py       # 60 PDFs sintéticos
-python scripts/build_pdf_labels.py      # etiquetas de los PDFs reales
-python scripts/eval_parseability.py --reales
-python scripts/eval_sections.py
-python scripts/eval_similarity.py --motor tfidf
-python scripts/eval_similarity.py --matriz
-python scripts/eval_match.py             # calibración del match final
-python scripts/build_ceiling_pairs.py   # opcional: techo con 10 pares buenos
-python scripts/eval_cv_reales.py
+uv run python scripts/build_ner_dataset.py     # dataset de entidades
+uv run python scripts/train_ner.py --sources dataturks --schema fine --output ner_dataturks_sm
+uv run python scripts/build_test_pdfs.py       # 60 PDFs sintéticos
+uv run python scripts/build_pdf_labels.py      # etiquetas de los PDFs reales
+uv run python scripts/eval_parseability.py --reales
+uv run python scripts/eval_sections.py
+uv run python scripts/eval_similarity.py --motor tfidf
+uv run python scripts/eval_similarity.py --matriz
+uv run python scripts/eval_match.py             # calibración del match final
+uv run python scripts/build_ceiling_pairs.py   # opcional: techo con 10 pares buenos
+uv run python scripts/eval_cv_reales.py
 ```
 
 El nombre `ner_dataturks_sm` es el que busca la API; el valor por defecto de
@@ -521,7 +521,7 @@ Para la API (el modelo ya tiene que estar entrenado):
 
 ```bash
 uvicorn src.api.main:app --reload    # en una terminal; abrir /docs
-python -m pytest -q                  # en otra; 35 pruebas
+uv run pytest -q                  # en otra; 35 pruebas
 ```
 
 Los PDFs reales y la planilla de pares calificados son datos del equipo: no están

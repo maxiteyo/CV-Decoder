@@ -207,7 +207,7 @@ que son buenos y complete `puntaje_humano`.
 El match de `par_005` queda topado en 25 porque faltan requisitos centrales de
 la oferta (`.net`, `asp.net`, `database design`, `oop`, `problem-solving`).
 
-Reproducir: `.venv/bin/python scripts/demo_diagnostico.py --pdf "data/benchmarks/pdfs_reales/cv (5).pdf" --par par_005`.
+Reproducir: `uv run python scripts/demo_diagnostico.py --pdf "data/benchmarks/pdfs_reales/cv (5).pdf" --par par_005`.
 
 Tiempo del motor de diagnóstico (texto ya extraído): **0,05 s** de mediana con el
 equipo en reposo (0,20 s con otras aplicaciones abiertas).
@@ -263,28 +263,28 @@ bajo porque el diccionario es fuerte en tecnología y débil en oficios
 
 ```bash
 # 1. Etiquetar los PDFs reales (genera labels.csv con evidencia)
-.venv/bin/python scripts/build_pdf_labels.py
+uv run python scripts/build_pdf_labels.py
 
 # 2. Parseabilidad: sintéticos y reales
-.venv/bin/python scripts/eval_parseability.py
-.venv/bin/python scripts/eval_parseability.py --reales
+uv run python scripts/eval_parseability.py
+uv run python scripts/eval_parseability.py --reales
 
 # 3. Secciones y habilidades (Etapa A, con las mejoras de la Etapa B)
-.venv/bin/python scripts/eval_sections.py
-.venv/bin/python scripts/eval_skills_gazetteer.py
+uv run python scripts/eval_sections.py
+uv run python scripts/eval_skills_gazetteer.py
 
 # 4. Calidad de extracción sobre CVs reales (sin oferta)
-.venv/bin/python scripts/eval_cv_reales.py
+uv run python scripts/eval_cv_reales.py
 
 # 5. Similitud contra las notas humanas
-.venv/bin/python scripts/eval_similarity.py --motor tfidf
-.venv/bin/python scripts/eval_similarity.py --motor embeddings
-.venv/bin/python scripts/eval_similarity.py --motor embeddings_fragmentos
-.venv/bin/python scripts/eval_similarity.py --matriz   # justifica el techo 0-100
-.venv/bin/python scripts/build_ceiling_pairs.py        # opcional: 10 pares buenos
+uv run python scripts/eval_similarity.py --motor tfidf
+uv run python scripts/eval_similarity.py --motor embeddings
+uv run python scripts/eval_similarity.py --motor embeddings_fragmentos
+uv run python scripts/eval_similarity.py --matriz   # justifica el techo 0-100
+uv run python scripts/build_ceiling_pairs.py        # opcional: 10 pares buenos
 
 # 6. Demostración con un PDF real
-.venv/bin/python scripts/demo_diagnostico.py --pdf "data/benchmarks/pdfs_reales/cv (5).pdf" --par par_005
+uv run python scripts/demo_diagnostico.py --pdf "data/benchmarks/pdfs_reales/cv (5).pdf" --par par_005
 ```
 
 Reportes generados en `models/`: `parseability_report.json`,
