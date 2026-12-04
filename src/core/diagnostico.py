@@ -437,7 +437,7 @@ def _similitud_por_secciones(
     competencias: dict,
     similitud_texto_completo: float | None = None,
     anclas: Anclas | None = None,
-    skills_con_evidencia: set[str] | None = None,
+    habilidades_filtradas: str | None = None,
 ) -> tuple[float, str, dict[str, float]]:
     """Similitud experiencia↔responsabilidades y habilidades↔requisitos.
 
@@ -449,16 +449,19 @@ def _similitud_por_secciones(
     """
     cv_experiencia = cv_secciones.get("experiencia", "")
     cv_habilidades = cv_secciones.get("habilidades", "")
-    if skills_con_evidencia is not None:
-        cv_habilidades = " ".join(sorted(skills_con_evidencia))
+    if habilidades_filtradas is not None:
+        cv_habilidades = habilidades_filtradas
     oferta_responsabilidades = competencias.get("texto_responsabilidades", "")
     oferta_requisitos = competencias.get("texto_requisitos_seccion", "")
 
-    if cv_experiencia and oferta_responsabilidades and oferta_requisitos:
+    if (
+        cv_experiencia
+        and cv_habilidades
+        and oferta_responsabilidades
+        and oferta_requisitos
+    ):
         sim_experiencia = modelo.similitud(cv_experiencia, oferta_responsabilidades)
-        sim_habilidades = (
-            modelo.similitud(cv_habilidades, oferta_requisitos) if cv_habilidades else 0.0
-        )
+        sim_habilidades = modelo.similitud(cv_habilidades, oferta_requisitos)
         crudo = 0.60 * sim_experiencia + 0.40 * sim_habilidades
         detalle = {
             "experiencia": _puntaje_similitud(sim_experiencia, modelo, anclas),
@@ -758,6 +761,14 @@ def analizar(
         | set(evidencia_skills["en_resumen"])
         | set(evidencia_skills["en_educacion"])
     )
+    # Para la similitud de la sección Habilidades solo dejamos las que además
+    # están respaldadas por experiencia/resumen/educación.
+    habilidades_de_lista = _habilidades_de_texto(
+        cv_secciones.get("habilidades", ""), nlp
+    )
+    habilidades_filtradas = " ".join(
+        sorted(habilidades_de_lista & skills_con_evidencia)
+    )
 
     competencias = _competencias_de_oferta(oferta_texto, nlp)
     evaluacion = _evaluar_requisitos(
@@ -777,7 +788,7 @@ def analizar(
         competencias,
         similitud_texto_completo=similitud_texto_completo,
         anclas=anclas,
-        skills_con_evidencia=skills_con_evidencia,
+        habilidades_filtradas=habilidades_filtradas,
     )
     if similitud_fuente == "secciones":
         similitud_match_valor = (
