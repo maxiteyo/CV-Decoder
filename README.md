@@ -36,7 +36,7 @@
 
 ## Demo
 
-El MVP devuelve un diagnóstico estructurado en JSON a partir de un CV en PDF y el texto de una oferta laboral. La demostración pública es una página estática con el resumen del proyecto, las métricas principales y un ejemplo de salida; la interfaz interactiva queda para la etapa de trabajo final.
+El MVP devuelve un diagnóstico estructurado en JSON a partir de un CV en PDF y el texto de una oferta laboral. La demostración pública es una página estática con el resumen del proyecto, las métricas principales y un ejemplo de salida; la interfaz interactiva queda como mejora futura.
 
 ![Ejemplo de salida del diagnóstico](docs/img/demo.png)
 
@@ -54,7 +54,7 @@ El sistema extrae texto del PDF, mide su parseabilidad, detecta secciones, recon
 
 El enfoque prioriza explicabilidad y reproducibilidad: usa TF-IDF calibrado como motor principal de similitud, spaCy para entidades y reglas explícitas para requisitos, secciones, seniority y brecha de habilidades. Los embeddings multilingües se evaluaron, pero se descartaron porque ordenaban peor los pares calificados por personas.
 
-**Estado actual:** MVP funcional con API REST. El trabajo final incorporará una interfaz de presentación más completa y las mejoras pendientes del roadmap.
+**Estado actual:** MVP funcional con API REST. Después de la devolución se hicieron mejoras internas de scoring, evidencia de skills y reproducibilidad; están documentadas en [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md) y **no forman parte de la entrega final**. La entrega final se enfoca en otra mejora.
 
 ### Contexto académico
 
@@ -136,15 +136,15 @@ También se midió la calidad de los PDFs: cantidad de páginas vacías, texto n
 
 ### Validación
 
-La evaluación principal se hizo con 50 pares CV-oferta calificados a mano por el equipo (25 CVs, notas humanas de 1 a 47). Se midió correlación de Spearman, Pearson, MAE, RMSE, sesgo, distribución de puntajes y falsos positivos. Además se probaron 10 pares del mismo oficio como control del techo de similitud, todavía sin nota humana. El detalle técnico está en [Resultados de la Etapa B](docs/informe/etapa-b-resultados.md) y en [Mejoras de la entrega final](docs/informe/mejoras-final.md).
+La evaluación principal se hizo con 50 pares CV-oferta calificados a mano por el equipo (25 CVs, notas humanas de 1 a 47). Se midió correlación de Spearman, Pearson, MAE, RMSE, sesgo, distribución de puntajes y falsos positivos. Además se probaron 10 pares del mismo oficio como control del techo de similitud, todavía sin nota humana. El detalle técnico está en [Resultados de la Etapa B](docs/informe/etapa-b-resultados.md) y en [Mejoras internas del MVP](docs/informe/mejoras-mvp.md).
 
 ---
 
 ## Resultados
 
-El motor final ordena los pares de forma muy cercana a las calificaciones humanas y mantiene separados los CVs de otras áreas.
+El motor del MVP ordena los pares de forma muy cercana a las calificaciones humanas y mantiene separados los CVs de otras áreas.
 
-| Métrica | Baseline | Modelo final |
+| Métrica | Baseline | MVP mejorado |
 |---|---:|---:|
 | Spearman del match | 0,61 (fórmula inicial de cuatro dimensiones) | **0,9510** [IC 95%: 0,901–0,967] |
 | Spearman de similitud | No medido en la fórmula inicial | **0,9530** |
@@ -155,10 +155,11 @@ El motor final ordena los pares de forma muy cercana a las calificaciones humana
 | Pares buenos del benchmark | No aplica | **Pendiente de ampliar** (falta `pares_buenos.csv`) |
 | Pares de otras áreas (humano < 20) | No aplica | máximo **20,0**; 0 falsos positivos > 30 |
 
-> Estas métricas son **provisionales**: se midieron sobre los 50 pares disponibles,
-> sin split externo todavía. La entrega final las recalcula sobre el split de
-> calibración y reserva un test que no se toca hasta el cierre. Ver
-> [`docs/informe/mejoras-final.md`](docs/informe/mejoras-final.md).
+> Estas métricas son del **MVP con mejoras internas**, no de la entrega final.
+> Son **provisionales**: se midieron sobre los 50 pares disponibles, sin split
+> externo todavía. Si se retoman estas mejoras, se recalculan sobre calibración y
+> se reserva un test aparte. Ver
+> [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md).
 
 ![Resultados de la evaluación](docs/img/resultados.png)
 
@@ -166,8 +167,8 @@ Lectura crítica:
 
 - La muestra humana es chica: 50 pares sobre 25 CVs, con un intervalo de confianza amplio. Todavía no hay split de calibración/test ni calificador externo.
 - El NER está entrenado principalmente en inglés; el español se cubre con normalización y diccionario bilingüe, pero no con un modelo NER específico.
-- El score final es una calibración heurística explicable, no un clasificador entrenado con etiquetas masivas.
-- Las anclas de calibración se ajustan con el split de calibración; el test no se usa para elegir parámetros.
+- El score del MVP es una calibración heurística explicable, no un clasificador entrenado con etiquetas masivas.
+- Las anclas se ajustaron con los 50 pares disponibles. Si se retoman estas mejoras, se separan calibración y test, y el test no se usa para elegir parámetros.
 - Una skill que solo aparece en la lista de Habilidades no cuenta para cobertura ni bono: se exige evidencia en experiencia o proyectos. El caso queda marcado con `POSIBLE_KEYWORD_STUFFING`.
 - Los CVs reales no se redistribuyen, así que la reproducción completa requiere descargar los datos y volver a generar el benchmark.
 
@@ -206,7 +207,7 @@ Lectura crítica:
     ├── index.html           # Demo estática para GitHub Pages
     ├── assets/style.css
     ├── img/                 # Capturas y gráficos
-    └── informe/             # Documentación técnica y mejoras finales
+    └── informe/             # Documentación técnica y mejoras internas del MVP
 ```
 
 ---
@@ -327,7 +328,7 @@ La guía paso a paso, los errores frecuentes y los detalles de cada endpoint est
 
 ## Roadmap
 
-- [ ] Interfaz web o demo interactiva para el trabajo final.
+- [ ] Interfaz web o demo interactiva para una etapa posterior.
 - [ ] NER específico para español y mejor cobertura multilingüe.
 - [ ] Modelo de scoring entrenado con un set de pares más grande.
 - [ ] OCR para PDFs escaneados.

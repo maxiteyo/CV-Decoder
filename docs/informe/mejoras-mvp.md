@@ -1,17 +1,25 @@
-# Mejoras de la entrega final
+# Mejoras internas del MVP
 
-Este documento registra qué se cambió después de la devolución del MVP, cómo se
-verifica y qué queda pendiente. Está pensado para que cualquiera del equipo (o
-una IA que lea el repo) pueda continuar sin reconstruir el contexto.
+> **Alcance.** Estas mejoras se hicieron después de la devolución del MVP, pero
+> **no forman parte de la entrega final**. Quedan como base para seguir
+> mejorando el MVP en otra instancia. La entrega final se enfoca en otra mejora,
+> que se define aparte.
+
+Este documento registra qué se cambió, cómo se verifica y qué quedó pendiente.
+Está pensado para que cualquiera del equipo (o una IA que lea el repo) pueda
+continuar sin reconstruir el contexto.
 
 - **Fecha de esta revisión:** 2026-12-03
-- **Rama de trabajo:** `mejora/03-scoring`
-- **Métrica oficial:** F1 macro de detección de secciones = **0.9532**
+- **Estado:** integrado en `main`
+- **Métrica principal del MVP:** F1 macro de detección de secciones = **0.9532**
 - **Métrica secundaria:** F1 del NER = **0.4679** (no es la métrica del producto)
 
 ---
 
-## 1. Resumen de las 9 recomendaciones
+## 1. Resumen de las 9 recomendaciones del MVP
+
+Estas recomendaciones surgieron de la devolución del MVP. Se trabajaron como
+mejoras internas; no son el alcance de la entrega final.
 
 | # | Recomendación del profesor | Estado | Dónde está |
 |---|---|---|---|
@@ -21,8 +29,8 @@ una IA que lea el repo) pueda continuar sin reconstruir el contexto.
 | 4 | Tests de las reglas, no solo de las funciones | **Hecho** | `tests/test_reglas_scoring.py`, `tests/test_calibration.py` |
 | 5 | Reproducibilidad: modelo, léxico y datos | **Hecho en código**: release + snapshot + CI; los datos crudos siguen fuera de Git | `scripts/download_model.py`, `src/data_loader/lexicon_skills.json`, `.github/workflows/ci.yml` |
 | 6 | CI en Ubuntu y Windows | **Hecho** | `.github/workflows/ci.yml` |
-| 7 | Medir la dependencia del NER | **Pendiente** (Sofía): ablación con y sin NER | Plan en `PLAN-MEJORAS-ENTREGA-FINAL.md` |
-| 8 | Datos sintéticos / pares buenos | **Pendiente** (Sofía): benchmark de pares buenos | Plan en `PLAN-MEJORAS-ENTREGA-FINAL.md` |
+| 7 | Medir la dependencia del NER | **Pendiente** (Sofía): ablación con y sin NER | Plan en `PLAN-MEJORAS-MVP.md` |
+| 8 | Datos sintéticos / pares buenos | **Pendiente** (Sofía): benchmark de pares buenos | Plan en `PLAN-MEJORAS-MVP.md` |
 | 9 | Higiene: rutas, Windows, changelog, commits | **Hecho** | `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `.env.example` |
 
 ---
@@ -79,9 +87,9 @@ pares, fuente y fecha). Si el archivo no existe, el sistema usa el techo lineal
 histórico como fallback y los tests no se rompen.
 
 > **Estado de los datos:** las anclas actuales son **provisionales**. Se
-> calcularon con los 50 pares disponibles, sin split externo. Cuando Sofía
-> entregue el CSV con `split` y pares buenos, se vuelve a correr
-> `scripts/fit_calibration.py` y se congela el test.
+> calcularon con los 50 pares disponibles, sin split externo. Si se retoma el
+> plan y Sofía entrega el CSV con `split` y pares buenos, se vuelve a correr
+> `scripts/fit_calibration.py` y se reserva el test.
 
 ---
 
@@ -253,9 +261,12 @@ uv run python scripts/eval_match.py --split all
 
 ---
 
-## 7. Lo que falta y depende de Sofía
+## 7. Pendientes si se retoma el plan
 
-### 7.1. Datos que tiene que entregar
+Nada de esta sección bloquea la entrega final: son tareas que quedaron abiertas
+en el MVP y que se retomarían sólo si se decide continuar con estas mejoras.
+
+### 7.1. Datos que faltarían
 
 Un CSV (fuera de Git, por privacidad) con:
 
@@ -280,7 +291,7 @@ par_id,puntaje_humano,calificador,tipo
 
 Y Máximo hace el merge con los textos y arma el `split`.
 
-### 7.2. Qué hacer cuando llegue el CSV
+### 7.2. Qué hacer si llega el CSV
 
 1. Guardarlo como `data/benchmarks/pares_calificados.csv` (no commitear).
 2. Ajustar anclas **solo** con calibración:
@@ -300,7 +311,7 @@ Y Máximo hace el merge con los textos y arma el `split`.
    ```
 
 4. Actualizar `README.md`, `docs/index.html` y este documento con los números
-   finales.
+   de esa evaluación.
 5. No volver a tocar el test después de reportarlo.
 
 ### 7.3. Plan B si no llegan los datos
@@ -311,7 +322,7 @@ Y Máximo hace el merge con los textos y arma el `split`.
 - Reportar el Spearman en test y declararlo como limitación.
 - No inventar un calificador externo.
 
-### 7.4. Tareas de Sofía que no están hechas
+### 7.4. Tareas que quedarían pendientes
 
 - **#1:** conseguir el calificador externo y ampliar los pares buenos.
 - **#7:** ablación del NER (con NER vs. solo reglas/diccionario). Hoy el NER
@@ -319,7 +330,7 @@ Y Máximo hace el merge con los textos y arma el `split`.
 - **#8:** benchmark sintético de CVs/ofertas para estresar el scoring.
 
 Todo el detalle de esas tres tareas está en
-`PLAN-MEJORAS-ENTREGA-FINAL.md` (ignorado por Git, es interno).
+`PLAN-MEJORAS-MVP.md` (ignorado por Git, es interno).
 
 ---
 
@@ -347,7 +358,13 @@ Todo el detalle de esas tres tareas está en
 
 ---
 
-## 9. Cheat sheet para la defensa
+## 9. Cheat sheet para explicar estas mejoras
+
+**“¿Esto es la entrega final?”**
+
+> No. Son mejoras internas del MVP, hechas después de la devolución. La entrega
+> final se enfoca en otra mejora. Este documento queda como base para retomar el
+> MVP más adelante.
 
 **“¿Por qué el match no es la similitud?”**
 
@@ -374,7 +391,7 @@ Todo el detalle de esas tres tareas está en
 > Sí, porque se medía sobre los mismos 50 pares que se usaron para calibrar.
 > Por eso agregamos `split` al evaluador y separamos el ajuste de anclas. Hoy
 > los datos externos todavía no están; las métricas actuales son provisionales
-> y el test final se va a reportar una sola vez.
+> y el test reservado se reportaría una sola vez si se retoma el plan.
 
 **“¿Por qué no embeddings?”**
 

@@ -1,8 +1,9 @@
-# Plan de mejoras del scoring — CV-Decoder
+# Plan de mejoras internas del MVP — CV-Decoder
 
-> **Estado:** este documento es el plan original. Lo que efectivamente se
-> implementó, con métricas y pendientes, está en
-> [`docs/informe/mejoras-final.md`](docs/informe/mejoras-final.md).
+> **Estado:** este documento es el plan original de mejoras internas del MVP.
+> Lo que efectivamente se implementó, con métricas y pendientes, está en
+> [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md). Estas mejoras
+> **no forman parte de la entrega final**.
 
 Este documento describe **todas las fases** para que el puntaje del MVP sea más
 realista. La idea central es dejar de mezclar dos preguntas distintas:

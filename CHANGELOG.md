@@ -4,6 +4,11 @@ Todas las fechas están en formato `AAAA-MM-DD`. El proyecto sigue una versión
 simplificada de [SemVer](https://semver.org/lang/es/): mientras sea MVP, los
 cambios incompatibles suben el número del medio.
 
+> **Alcance:** los cambios de `[Sin publicar]` son mejoras internas del MVP
+> posteriores a la devolución. **No forman parte de la entrega final**; quedan
+> como base para seguir mejorando el producto. Ver
+> [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md).
+
 ## [Sin publicar]
 
 ### Agregado

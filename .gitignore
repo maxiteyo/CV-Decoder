@@ -1,6 +1,6 @@
 # --- Contexto interno (no se sube a Git) ---
 contexto.txt
-PLAN-MEJORAS-ENTREGA-FINAL.md
+PLAN-MEJORAS-MVP.md
 
 # --- Datos crudos y procesados (no se versionan) ---
 # Se conservan las carpetas vacías con .gitkeep para que el clon tenga la
