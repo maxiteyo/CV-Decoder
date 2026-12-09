@@ -3,10 +3,10 @@
   "a1": 0.04,
   "a2": 0.048,
   "a3": 0.16,
-  "split": "todos (provisional, sin split externo)",
-  "n_aleatorios": 41,
-  "n_buenos": 9,
-  "fuente": "pares_para_calificar.csv",
-  "fecha": "2026-12-03",
+  "split": "calibracion",
+  "n_aleatorios": 24,
+  "n_buenos": 6,
+  "fuente": "pares_calificados.csv",
+  "fecha": "2026-12-04",
   "umbral_bueno": 20.0
 }

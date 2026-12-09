@@ -683,37 +683,62 @@ def detectar_secciones(
     texto: str,
     etiquetas: set[str],
     habilidades: list[str] | None = None,
+    *,
+    usar_ner: bool = True,
+    usar_encabezados: bool = True,
+    usar_diccionario: bool = True,
+    usar_contacto_regex: bool = True,
 ) -> dict[str, bool]:
     """Decide qué secciones tiene el CV combinando tres señales.
 
     Señales: entidades del modelo, encabezados visibles y diccionario de
-    habilidades (+ email/teléfono para Contacto).
+    habilidades (+ email/teléfono para Contacto). Los flags existen para la
+    ablación del NER: el producto usa todos en ``True``.
     """
-    presentes = {seccion: bool(etiquetas & labels) for seccion, labels in SECCION_POR_ETIQUETA.items()}
-    for seccion, patron in SECCION_ENCABEZADOS.items():
-        if not presentes.get(seccion) and _tiene_encabezado(texto, patron):
-            presentes[seccion] = True
-    if EMAIL_RE.search(texto) or PHONE_RE.search(texto):
+    if usar_ner:
+        presentes = {
+            seccion: bool(etiquetas & labels)
+            for seccion, labels in SECCION_POR_ETIQUETA.items()
+        }
+    else:
+        presentes = {seccion: False for seccion in SECCION_POR_ETIQUETA}
+
+    if usar_encabezados:
+        for seccion, patron in SECCION_ENCABEZADOS.items():
+            if not presentes.get(seccion) and _tiene_encabezado(texto, patron):
+                presentes[seccion] = True
+    if usar_contacto_regex and (EMAIL_RE.search(texto) or PHONE_RE.search(texto)):
         presentes["Contacto"] = True
-    if habilidades is None:
-        habilidades = extraer_habilidades(texto)
-    presentes["Habilidades"] = presentes.get("Habilidades", False) or _tiene_bloque_habilidades(
-        texto, habilidades
-    )
+    if usar_diccionario:
+        if habilidades is None:
+            habilidades = extraer_habilidades(texto)
+        presentes["Habilidades"] = presentes.get(
+            "Habilidades", False
+        ) or _tiene_bloque_habilidades(texto, habilidades)
+    else:
+        presentes.setdefault("Habilidades", False)
     return presentes
 
 
-def procesar_cv(texto: str) -> dict:
+def procesar_cv(texto: str, *, usar_ner: bool = True) -> dict:
     """Saca entidades, habilidades y secciones procesando el texto UNA sola vez.
 
     El modelo de NLP es la parte más cara del diagnóstico; procesar el mismo CV
     tres veces (para entidades, habilidades y secciones) triplicaba ese costo.
+    ``usar_ner=False`` apaga solo las entidades; el diccionario y las reglas
+    siguen funcionando. Se usa en la ablación de la mejora #7.
     """
-    doc = get_nlp()(texto)
-    entidades = _entidades_de_doc(doc)
+    nlp = get_nlp()
+    doc = nlp(texto) if usar_ner else nlp.make_doc(texto)
+    entidades = _entidades_de_doc(doc) if usar_ner else []
     etiquetas = {e["etiqueta"] for e in entidades}
     habilidades = _habilidades_de_doc(doc, texto)
-    secciones = detectar_secciones(texto, etiquetas, habilidades=habilidades)
+    secciones = detectar_secciones(
+        texto,
+        etiquetas,
+        habilidades=habilidades,
+        usar_ner=usar_ner,
+    )
     return {
         "entidades": entidades,
         "etiquetas": etiquetas,
@@ -738,17 +763,20 @@ def analizar(
     oferta_texto: str,
     motor_similitud: str = "tfidf",
     pesos: dict[str, float] | None = None,
+    *,
+    usar_ner: bool = True,
 ) -> dict:
     """Devuelve el diagnóstico completo de un CV contra una oferta.
 
     ``pesos`` controla la fórmula del match (no la del ATS). El valor por
     defecto usa la similitud calibrada y suma el bono por skills compartidas.
+    ``usar_ner=False`` sirve para medir qué aporta el NER sin tocar el resto.
     """
     pesos = pesos or PESOS_POR_DEFECTO
     nlp = get_nlp()
 
     # El CV se procesa una sola vez y de ahí salen entidades, skills y secciones.
-    perfil = procesar_cv(cv_texto)
+    perfil = procesar_cv(cv_texto, usar_ner=usar_ner)
     secciones = perfil["secciones"]
     faltantes_seccion = [s for s, presente in secciones.items() if not presente]
 

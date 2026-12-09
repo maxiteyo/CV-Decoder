@@ -1,0 +1,14 @@
+Bruno Diaz
+bruno.diaz@example.com | +54 11 5555-0102 | Cordoba
+
+SUMMARY
+Desarrollador backend orientado a APIs, bases de datos y despliegues.
+
+WORK EXPERIENCE
+Backend Developer at Lumen Software, 2020-2024. Built REST APIs with Python, FastAPI, PostgreSQL, Docker and AWS; maintained CI pipelines.
+
+EDUCATION
+BSc in Computer Science, National University of Cordoba, 2019
+
+SKILLS
+Python, FastAPI, PostgreSQL, Docker, AWS, CI/CD, Git

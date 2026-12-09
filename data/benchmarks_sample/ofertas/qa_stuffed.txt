@@ -1,0 +1,14 @@
+QA Automation Analyst
+Helix Quality
+
+Responsibilities:
+Automate regression tests, validate APIs and maintain test data for mobile and web releases.
+
+Requirements:
+Python, Selenium, pytest, Postman, SQL and API testing
+
+Nice to have:
+Appium, performance testing and CI/CD
+
+Benefits:
+Flexible hours and certification budget
