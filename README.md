@@ -84,13 +84,15 @@ El proyecto combina datasets públicos de Kaggle con un benchmark interno constr
 | Campo | Detalle |
 |---|---|
 | Fuente | [DataTurks Resume NER](https://www.kaggle.com/datasets/dataturks/resume-entities-for-ner), [LinkedIn Job Postings](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings), [1.3M LinkedIn Jobs & Skills](https://www.kaggle.com/datasets/asaniczka/1-3m-linkedin-jobs-and-skills-2024) y benchmark interno del equipo. |
-| Registros | Aproximadamente 220 CVs anotados para NER; 221 PDFs reales y 60 PDFs sintéticos de control en el benchmark; ofertas y habilidades en archivos CSV. |
+| Registros | Aproximadamente 220 CVs anotados para NER; 221 PDFs reales y 60 PDFs sintéticos de control en el benchmark; 12 CVs, 12 ofertas y 36 pares sintéticos versionados en `data/benchmarks_sample/`; ofertas y habilidades en archivos CSV. |
 | Variables | Texto del CV, tokens y etiquetas NER, texto de la oferta, habilidades y puntaje humano de compatibilidad. |
 | Variable objetivo | Etiquetas de entidades para la extracción; puntaje de compatibilidad CV-oferta para el match. |
 | Período / cobertura | Los datasets públicos no declaran un período uniforme; el benchmark interno corresponde a 2026. |
 | Licencia del dataset | Cada dataset público se rige por los términos de su ficha de Kaggle. El benchmark interno es de uso académico y no se redistribuye porque contiene CVs reales. |
 
 Los PDFs reales del benchmark pueden contener datos personales. Por eso `data/raw/`, `data/processed/` y `data/benchmarks/` están ignorados en Git; el repositorio solo conserva la estructura de carpetas y las instrucciones de reproducción.
+
+Para que la evaluación se pueda repetir desde un clon, `data/benchmarks_sample/` sí está versionado: es 100 % sintético, sin PII, y se regenera con `scripts/make_synthetic_benchmark.py`. No reemplaza al benchmark real; sirve para CI y para reproducir el pipeline.
 
 ---
 
@@ -136,7 +138,7 @@ También se midió la calidad de los PDFs: cantidad de páginas vacías, texto n
 
 ### Validación
 
-La evaluación principal se hizo con 50 pares CV-oferta calificados a mano por el equipo (25 CVs, notas humanas de 1 a 47). Se midió correlación de Spearman, Pearson, MAE, RMSE, sesgo, distribución de puntajes y falsos positivos. Además se probaron 10 pares del mismo oficio como control del techo de similitud, todavía sin nota humana. El detalle técnico está en [Resultados de la Etapa B](docs/informe/etapa-b-resultados.md) y en [Mejoras internas del MVP](docs/informe/mejoras-mvp.md).
+La evaluación principal se hizo con 50 pares CV-oferta calificados a mano por el equipo (25 CVs, notas humanas de 1 a 47). Se separaron por CV en **30 pares de calibración / 20 de test**; las anclas se ajustaron solo con calibración y el test se midió una sola vez. Se midió correlación de Spearman, Pearson, MAE, RMSE, sesgo, distribución de puntajes y falsos positivos. Además se probaron 10 pares del mismo oficio como control del techo de similitud, todavía sin nota humana. El detalle técnico está en [Resultados de la Etapa B](docs/informe/etapa-b-resultados.md), en [Mejoras internas del MVP](docs/informe/mejoras-mvp.md) y en [Ablación del NER](docs/informe/ablacion-ner.md).
 
 ---
 
@@ -146,31 +148,51 @@ El motor del MVP ordena los pares de forma muy cercana a las calificaciones huma
 
 | Métrica | Baseline | MVP mejorado |
 |---|---:|---:|
-| Spearman del match | 0,61 (fórmula inicial de cuatro dimensiones) | **0,9510** [IC 95%: 0,901–0,967] |
+| Spearman del match (test reservado) | 0,61 (fórmula inicial de cuatro dimensiones) | **0,9052** [IC 95%: 0,679–0,956] |
+| Spearman del match (calibración) | No medido en la fórmula inicial | **0,9720** [IC 95%: 0,924–0,984] |
 | Spearman de similitud | No medido en la fórmula inicial | **0,9530** |
 | F1 de secciones | No medido en la fórmula inicial | **0,953** |
 | Parseabilidad correcta | No medido en la fórmula inicial | **100%** en 210 PDFs reales únicos y 60 sintéticos |
-| MAE del match | No aplica | **3,91** |
-| Pearson del match | No aplica | **0,8028** |
-| Pares buenos del benchmark | No aplica | **Pendiente de ampliar** (falta `pares_buenos.csv`) |
-| Pares de otras áreas (humano < 20) | No aplica | máximo **20,0**; 0 falsos positivos > 30 |
+| MAE del match (test) | No aplica | **3,92** |
+| Pearson del match (test) | No aplica | **0,8032** |
+| Pares buenos del benchmark | No aplica | mínimo **19,0**; **pendiente de ampliar** |
+| Pares de otras áreas (humano < 20) | No aplica | máximo **18,5**; 0 falsos positivos > 30 |
 
 > Estas métricas son del **MVP con mejoras internas**, no de la entrega final.
-> Son **provisionales**: se midieron sobre los 50 pares disponibles, sin split
-> externo todavía. Si se retoman estas mejoras, se recalculan sobre calibración y
-> se reserva un test aparte. Ver
-> [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md).
+> El test quedó **congelado** después de esta medición: 20 pares, 7 CVs. No hubo
+> calificador externo independiente y la muestra sigue siendo chica, por eso el
+> IC es ancho. Ver [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md).
+
+**Validación complementaria (2026-12-08).** Se calificaron a ciegas 30 pares
+(9 buenos y 21 controles) por un integrante del equipo con opinión externa; no es
+un calificador externo independiente. Las notas 1–10 se normalizaron a 0–100.
+Resultado: **Spearman 0.4931** [IC 95%: 0.128–0.747], MAE **19.58**, 2 falsos
+positivos > 30. No se usó para recalibrar ni se tocó el test congelado. Se
+reporta como validación complementaria y limitación, no como el número principal.
 
 ![Resultados de la evaluación](docs/img/resultados.png)
 
 Lectura crítica:
 
-- La muestra humana es chica: 50 pares sobre 25 CVs, con un intervalo de confianza amplio. Todavía no hay split de calibración/test ni calificador externo.
+- La muestra humana es chica: 50 pares sobre 25 CVs, separados en 30 de calibración y 20 de test. El test tiene 7 CVs y un IC amplio. No hubo calificador externo.
 - El NER está entrenado principalmente en inglés; el español se cubre con normalización y diccionario bilingüe, pero no con un modelo NER específico.
 - El score del MVP es una calibración heurística explicable, no un clasificador entrenado con etiquetas masivas.
-- Las anclas se ajustaron con los 50 pares disponibles. Si se retoman estas mejoras, se separan calibración y test, y el test no se usa para elegir parámetros.
+- Las anclas se ajustaron solo con los 30 pares de calibración. El test no se usa para elegir parámetros y no se vuelve a tocar después de reportarlo.
 - Una skill que solo aparece en la lista de Habilidades no cuenta para cobertura ni bono: se exige evidencia en experiencia o proyectos. El caso queda marcado con `POSIBLE_KEYWORD_STUFFING`.
 - Los CVs reales no se redistribuyen, así que la reproducción completa requiere descargar los datos y volver a generar el benchmark.
+
+### Dependencia del NER
+
+| Componente | Peso | NER | Diccionario | Reglas | TF-IDF |
+|---|---|---|---|---|---|
+| ATS parseabilidad | 50% del ATS | No | No | Umbrales | No |
+| ATS secciones | 50% del ATS | Parcial | Sí (Habilidades) | Encabezados, email/teléfono | No |
+| Match similitud | Base del match | No | No | Segmentación | Sí |
+| Match cobertura/cap | Compuerta | No | Sí | Segmentación | No |
+| Match bono | Hasta +40 | No | Sí | Evidencia en experiencia | No |
+| Match seniority | 0.5–1.0 | No | No | Regex | No |
+
+La ablación muestra que apagar el NER baja el ATS medio **8,12 puntos** en el test real, pero el match **no cambia** (15,66 → 15,66). El NER aporta entidades y secciones; el match se sostiene con TF-IDF, diccionario y reglas. Detalle en [`docs/informe/ablacion-ner.md`](docs/informe/ablacion-ner.md).
 
 ---
 
@@ -192,22 +214,24 @@ Lectura crítica:
 │   ├── api/                 # FastAPI y esquemas Pydantic
 │   ├── core/                # Motor de diagnóstico y carga de modelos
 │   ├── data_loader/         # Lectura, limpieza y snapshot del léxico
+│   ├── evaluation/          # Split calibración/test y métricas
 │   ├── models/              # Similitud TF-IDF, embeddings y calibración
 │   ├── parsing/             # Lectura de PDFs y parseabilidad
 │   └── utils/               # Utilidades y semillas
-├── scripts/                 # Scripts de datos, entrenamiento y evaluación
+├── scripts/                 # Datos, entrenamiento, bootstrap y evaluación
 ├── notebooks/               # Flujo completo reproducible
 ├── tests/                   # Pruebas automáticas con pytest
 ├── data/
 │   ├── raw/                 # Datasets originales (no versionados)
 │   ├── processed/           # Datos procesados (no versionados)
-│   └── benchmarks/          # PDFs y planillas de evaluación (no versionados)
+│   ├── benchmarks/          # PDFs y planillas reales (no versionados)
+│   └── benchmarks_sample/   # Set sintético versionado (sin PII)
 ├── models/                  # Modelos entrenados (no versionados; ver README)
 └── docs/
     ├── index.html           # Demo estática para GitHub Pages
     ├── assets/style.css
     ├── img/                 # Capturas y gráficos
-    └── informe/             # Documentación técnica y mejoras internas del MVP
+    └── informe/             # Documentación técnica, ablación y mejoras del MVP
 ```
 
 ---
@@ -222,21 +246,37 @@ Lectura crítica:
 
 ### Pasos
 
+La forma rápida, desde un clon limpio:
+
 ```bash
-# 1. Clonar el repositorio
 git clone https://github.com/maxiteyo/CV-Decoder.git
 cd CV-Decoder
+uv run python scripts/bootstrap.py
+```
 
-# 2. Instalar el proyecto y las dependencias de desarrollo
-#    (crea .venv y respeta exactamente uv.lock)
+`bootstrap.py` verifica Python 3.12 y `uv`, sincroniza dependencias
+(`uv sync --extra dev --frozen`), descarga el modelo NER, comprueba el
+diccionario y corre los tests. Opciones útiles:
+
+```bash
+uv run python scripts/bootstrap.py --check      # solo verifica
+uv run python scripts/bootstrap.py --sin-tests
+uv run python scripts/bootstrap.py --sin-modelo
+```
+
+Si preferís hacerlo a mano:
+
+```bash
+# 1. Instalar el proyecto y las dependencias de desarrollo
 uv sync --extra dev --extra notebooks
 
-# 3. Descargar el modelo NER desde el release (verifica el SHA-256)
+# 2. Descargar el modelo NER desde el release (verifica el SHA-256)
 uv run python scripts/download_model.py
 ```
 
 `uv run` funciona igual en Linux, macOS y Windows: no hace falta activar el
-entorno manualmente.
+entorno manualmente. `.env.example` documenta que la API y los tests no necesitan
+variables de entorno.
 
 Si se van a usar los motores de embeddings, instalar además:
 
@@ -320,9 +360,52 @@ uv run python scripts/cliente_api.py \
 uv run pytest -q
 ```
 
-Resultado esperado: **67 passed** (incluye tests de scoring, calibración, API, calidad y léxico).
+Resultado esperado: **todos los tests en verde** (scoring, calibración, split, set sintético, API, calidad y léxico).
 
-La guía paso a paso, los errores frecuentes y los detalles de cada endpoint están en [docs/informe/guia-de-uso.md](docs/informe/guia-de-uso.md) y [docs/informe/etapa-c-api.md](docs/informe/etapa-c-api.md).
+### Evaluación y reproducibilidad
+
+```bash
+# Split calibración/test (protege el test congelado)
+uv run python scripts/split_pairs.py
+
+# Ajustar anclas SOLO con calibración
+uv run python scripts/fit_calibration.py \
+  --archivo data/benchmarks/pares_calificados.csv --split calibracion
+
+# Medir calibración y test por separado
+uv run python scripts/eval_match.py \
+  --archivo data/benchmarks/pares_calificados.csv --split calibracion
+uv run python scripts/eval_match.py \
+  --archivo data/benchmarks/pares_calificados.csv --split test
+
+# Set sintético versionado (sin PII)
+uv run python scripts/make_synthetic_benchmark.py
+uv run python scripts/eval_match.py \
+  --archivo data/benchmarks_sample/pares_calificados.csv --split all
+
+# Ablación del NER y tabla de dependencias
+uv run python scripts/ablation_sections.py
+
+# Validación complementaria ciega (30 pares; en esta corrida 9 buenos + 21 controles)
+uv run python scripts/prepare_external_validation.py
+# Enviar solo data/benchmarks/externo/planilla_ciega.csv al calificador
+# Si usó escala 1–10, normalizar con --escala-max 10
+uv run python scripts/import_external_ratings.py \
+  --candidatos data/benchmarks/externo/candidatos.csv \
+  --entrada data/benchmarks/externo/planilla_ciega_completada.csv \
+  --escala-max 10 \
+  --calificador 'ciego_interno+opinion_externa'
+uv run python scripts/eval_match.py \
+  --archivo data/benchmarks/externo/pares_externos.csv \
+  --buenos /dev/null \
+  --split test --json models/match_report_externo.json
+```
+
+La guía paso a paso de la validación externa está en
+[README de validación externa](docs/informe/README-validacion-externa.md).
+La guía general, los errores frecuentes y los detalles de cada endpoint están en
+[docs/informe/guia-de-uso.md](docs/informe/guia-de-uso.md) y
+[docs/informe/etapa-c-api.md](docs/informe/etapa-c-api.md).
 
 ---
 

@@ -1,0 +1,14 @@
+Carla Mendez
+carla.mendez@example.com | +54 11 5555-0103 | Rosario
+
+SUMMARY
+Analista QA con experiencia en pruebas funcionales y automatización.
+
+WORK EXPERIENCE
+QA Analyst at Helix Quality, 2022-2024. Planned test cases, reported defects and coordinated releases with product teams.
+
+EDUCATION
+BSc in Information Systems, University of Rosario, 2021
+
+SKILLS
+Python, Selenium, pytest, Postman, SQL, Jira, API testing, regression

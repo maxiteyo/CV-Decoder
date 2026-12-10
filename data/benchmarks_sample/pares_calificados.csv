@@ -1,0 +1,1036 @@
+par_id,cv_id,oferta_id,oferta_titulo,cv_texto,oferta_texto,puntaje_humano,calificador,split,tipo,fecha,comentario
+sint_01_bueno,sint_cv_01,sint_of_01,Data Analyst,"Ana Torres
+ana.torres@example.com | +54 11 5555-0101 | Buenos Aires
+
+SUMMARY
+Analista de datos con foco en tableros, SQL y métricas de producto.
+
+WORK EXPERIENCE
+Data Analyst at Northwind Analytics, 2021-2024. Built dashboards in Power BI, wrote SQL queries and automated reports with Python and Excel.
+
+EDUCATION
+BSc in Statistics, University of Buenos Aires, 2020
+
+SKILLS
+Python, SQL, Power BI, Excel, Tableau, Statistics
+","Data Analyst
+Northwind Analytics
+
+Responsibilities:
+Build dashboards, maintain SQL reports and communicate findings to product and sales teams.
+
+Requirements:
+Python, SQL, Excel, Power BI and strong analytical skills
+
+Nice to have:
+Tableau, statistics and experience with A/B testing
+
+Benefits:
+Health insurance, learning budget and hybrid work
+",80.0,sintetico,test,bueno,2026-12-04,Par sintetico de consenso: mismo perfil y skills.
+sint_01_medio,sint_cv_01,sint_of_02,Backend Developer,"Ana Torres
+ana.torres@example.com | +54 11 5555-0101 | Buenos Aires
+
+SUMMARY
+Analista de datos con foco en tableros, SQL y métricas de producto.
+
+WORK EXPERIENCE
+Data Analyst at Northwind Analytics, 2021-2024. Built dashboards in Power BI, wrote SQL queries and automated reports with Python and Excel.
+
+EDUCATION
+BSc in Statistics, University of Buenos Aires, 2020
+
+SKILLS
+Python, SQL, Power BI, Excel, Tableau, Statistics
+","Backend Developer
+Lumen Software
+
+Responsibilities:
+Design and maintain REST APIs, optimize database queries and support production deployments.
+
+Requirements:
+Python, FastAPI, PostgreSQL, Docker and AWS
+
+Nice to have:
+Kubernetes, Terraform and event-driven architecture
+
+Benefits:
+Remote-friendly, training budget and stock options
+",35.0,sintetico,test,bueno,2026-12-04,Par sintetico de consenso: perfil cercano.
+sint_01_malo,sint_cv_01,sint_of_05,Administrative Assistant,"Ana Torres
+ana.torres@example.com | +54 11 5555-0101 | Buenos Aires
+
+SUMMARY
+Analista de datos con foco en tableros, SQL y métricas de producto.
+
+WORK EXPERIENCE
+Data Analyst at Northwind Analytics, 2021-2024. Built dashboards in Power BI, wrote SQL queries and automated reports with Python and Excel.
+
+EDUCATION
+BSc in Statistics, University of Buenos Aires, 2020
+
+SKILLS
+Python, SQL, Power BI, Excel, Tableau, Statistics
+","Administrative Assistant
+Pampa Services
+
+Responsibilities:
+Coordinate agendas, process purchase orders and respond to internal and external requests.
+
+Requirements:
+Excel, scheduling, customer service and invoice management
+
+Nice to have:
+SAP, English and event coordination
+
+Benefits:
+Meal vouchers and transportation allowance
+",10.0,sintetico,test,aleatorio,2026-12-04,Par sintetico de consenso: perfil de otra area.
+sint_02_bueno,sint_cv_02,sint_of_02,Backend Developer,"Bruno Diaz
+bruno.diaz@example.com | +54 11 5555-0102 | Cordoba
+
+SUMMARY
+Desarrollador backend orientado a APIs, bases de datos y despliegues.
+
+WORK EXPERIENCE
+Backend Developer at Lumen Software, 2020-2024. Built REST APIs with Python, FastAPI, PostgreSQL, Docker and AWS; maintained CI pipelines.
+
+EDUCATION
+BSc in Computer Science, National University of Cordoba, 2019
+
+SKILLS
+Python, FastAPI, PostgreSQL, Docker, AWS, CI/CD, Git
+","Backend Developer
+Lumen Software
+
+Responsibilities:
+Design and maintain REST APIs, optimize database queries and support production deployments.
+
+Requirements:
+Python, FastAPI, PostgreSQL, Docker and AWS
+
+Nice to have:
+Kubernetes, Terraform and event-driven architecture
+
+Benefits:
+Remote-friendly, training budget and stock options
+",80.0,sintetico,test,bueno,2026-12-04,Par sintetico de consenso: mismo perfil y skills.
+sint_02_medio,sint_cv_02,sint_of_03,QA Automation Analyst,"Bruno Diaz
+bruno.diaz@example.com | +54 11 5555-0102 | Cordoba
+
+SUMMARY
+Desarrollador backend orientado a APIs, bases de datos y despliegues.
+
+WORK EXPERIENCE
+Backend Developer at Lumen Software, 2020-2024. Built REST APIs with Python, FastAPI, PostgreSQL, Docker and AWS; maintained CI pipelines.
+
+EDUCATION
+BSc in Computer Science, National University of Cordoba, 2019
+
+SKILLS
+Python, FastAPI, PostgreSQL, Docker, AWS, CI/CD, Git
+","QA Automation Analyst
+Helix Quality
+
+Responsibilities:
+Automate regression tests, validate APIs and maintain test data for mobile and web releases.
+
+Requirements:
+Python, Selenium, pytest, Postman, SQL and API testing
+
+Nice to have:
+Appium, performance testing and CI/CD
+
+Benefits:
+Flexible hours and certification budget
+",35.0,sintetico,test,bueno,2026-12-04,Par sintetico de consenso: perfil cercano.
+sint_02_malo,sint_cv_02,sint_of_06,Registered Nurse,"Bruno Diaz
+bruno.diaz@example.com | +54 11 5555-0102 | Cordoba
+
+SUMMARY
+Desarrollador backend orientado a APIs, bases de datos y despliegues.
+
+WORK EXPERIENCE
+Backend Developer at Lumen Software, 2020-2024. Built REST APIs with Python, FastAPI, PostgreSQL, Docker and AWS; maintained CI pipelines.
+
+EDUCATION
+BSc in Computer Science, National University of Cordoba, 2019
+
+SKILLS
+Python, FastAPI, PostgreSQL, Docker, AWS, CI/CD, Git
+","Registered Nurse
+San Rafael Clinic
+
+Responsibilities:
+Provide direct patient care, monitor vital signs and document clinical observations during shifts.
+
+Requirements:
+Patient care, medication administration and triage
+
+Nice to have:
+Intensive care experience and bilingual communication
+
+Benefits:
+Health coverage and shift bonuses
+",10.0,sintetico,test,aleatorio,2026-12-04,Par sintetico de consenso: perfil de otra area.
+sint_03_bueno,sint_cv_03,sint_of_03,QA Automation Analyst,"Carla Mendez
+carla.mendez@example.com | +54 11 5555-0103 | Rosario
+
+SUMMARY
+Analista QA con experiencia en pruebas funcionales y automatización.
+
+WORK EXPERIENCE
+QA Analyst at Helix Quality, 2022-2024. Planned test cases, reported defects and coordinated releases with product teams.
+
+EDUCATION
+BSc in Information Systems, University of Rosario, 2021
+
+SKILLS
+Python, Selenium, pytest, Postman, SQL, Jira, API testing, regression
+","QA Automation Analyst
+Helix Quality
+
+Responsibilities:
+Automate regression tests, validate APIs and maintain test data for mobile and web releases.
+
+Requirements:
+Python, Selenium, pytest, Postman, SQL and API testing
+
+Nice to have:
+Appium, performance testing and CI/CD
+
+Benefits:
+Flexible hours and certification budget
+",60.0,sintetico,calibracion,bueno,2026-12-04,Par sintetico de consenso: mismo perfil y skills.
+sint_03_medio,sint_cv_03,sint_of_04,Accountant,"Carla Mendez
+carla.mendez@example.com | +54 11 5555-0103 | Rosario
+
+SUMMARY
+Analista QA con experiencia en pruebas funcionales y automatización.
+
+WORK EXPERIENCE
+QA Analyst at Helix Quality, 2022-2024. Planned test cases, reported defects and coordinated releases with product teams.
+
+EDUCATION
+BSc in Information Systems, University of Rosario, 2021
+
+SKILLS
+Python, Selenium, pytest, Postman, SQL, Jira, API testing, regression
+","Accountant
+Rios y Asociados
+
+Responsibilities:
+Prepare monthly closings, reconcile bank accounts and support external audits.
+
+Requirements:
+Accounting, Excel, tax filing, reconciliation and reporting
+
+Nice to have:
+SAP, payroll and IFRS knowledge
+
+Benefits:
+Annual bonus and professional development
+",35.0,sintetico,calibracion,bueno,2026-12-04,Par sintetico de consenso: perfil cercano.
+sint_03_malo,sint_cv_03,sint_of_07,Nursing Assistant,"Carla Mendez
+carla.mendez@example.com | +54 11 5555-0103 | Rosario
+
+SUMMARY
+Analista QA con experiencia en pruebas funcionales y automatización.
+
+WORK EXPERIENCE
+QA Analyst at Helix Quality, 2022-2024. Planned test cases, reported defects and coordinated releases with product teams.
+
+EDUCATION
+BSc in Information Systems, University of Rosario, 2021
+
+SKILLS
+Python, Selenium, pytest, Postman, SQL, Jira, API testing, regression
+","Nursing Assistant
+Santa Clara Home Care
+
+Responsibilities:
+Support daily patient care, mobility and hygiene while documenting changes.
+
+Requirements:
+Patient care, mobility support, vital signs and first aid
+
+Nice to have:
+Home care experience and driver license
+
+Benefits:
+Flexible shifts and training
+",10.0,sintetico,calibracion,aleatorio,2026-12-04,Par sintetico de consenso: perfil de otra area.
+sint_04_bueno,sint_cv_04,sint_of_04,Accountant,"Diego Fernandez
+diego.fernandez@example.com | +54 11 5555-0104 | Mendoza
+
+SUMMARY
+Contador con experiencia en impuestos, conciliaciones y cierres mensuales.
+
+WORK EXPERIENCE
+Accountant at Rios y Asociados, 2019-2024. Prepared tax filings, bank reconciliations and monthly closing reports with Excel and accounting software.
+
+EDUCATION
+Public Accountant, National University of Cuyo, 2018
+
+SKILLS
+Accounting, Excel, Tax filing, Reconciliation, SAP, Reporting
+","Accountant
+Rios y Asociados
+
+Responsibilities:
+Prepare monthly closings, reconcile bank accounts and support external audits.
+
+Requirements:
+Accounting, Excel, tax filing, reconciliation and reporting
+
+Nice to have:
+SAP, payroll and IFRS knowledge
+
+Benefits:
+Annual bonus and professional development
+",80.0,sintetico,calibracion,bueno,2026-12-04,Par sintetico de consenso: mismo perfil y skills.
+sint_04_medio,sint_cv_04,sint_of_05,Administrative Assistant,"Diego Fernandez
+diego.fernandez@example.com | +54 11 5555-0104 | Mendoza
+
+SUMMARY
+Contador con experiencia en impuestos, conciliaciones y cierres mensuales.
+
+WORK EXPERIENCE
+Accountant at Rios y Asociados, 2019-2024. Prepared tax filings, bank reconciliations and monthly closing reports with Excel and accounting software.
+
+EDUCATION
+Public Accountant, National University of Cuyo, 2018
+
+SKILLS
+Accounting, Excel, Tax filing, Reconciliation, SAP, Reporting
+","Administrative Assistant
+Pampa Services
+
+Responsibilities:
+Coordinate agendas, process purchase orders and respond to internal and external requests.
+
+Requirements:
+Excel, scheduling, customer service and invoice management
+
+Nice to have:
+SAP, English and event coordination
+
+Benefits:
+Meal vouchers and transportation allowance
+",35.0,sintetico,calibracion,bueno,2026-12-04,Par sintetico de consenso: perfil cercano.
+sint_04_malo,sint_cv_04,sint_of_08,Mathematics Teacher,"Diego Fernandez
+diego.fernandez@example.com | +54 11 5555-0104 | Mendoza
+
+SUMMARY
+Contador con experiencia en impuestos, conciliaciones y cierres mensuales.
+
+WORK EXPERIENCE
+Accountant at Rios y Asociados, 2019-2024. Prepared tax filings, bank reconciliations and monthly closing reports with Excel and accounting software.
+
+EDUCATION
+Public Accountant, National University of Cuyo, 2018
+
+SKILLS
+Accounting, Excel, Tax filing, Reconciliation, SAP, Reporting
+","Mathematics Teacher
+Colegio del Sol
+
+Responsibilities:
+Teach mathematics, prepare assessments and support students with different learning rhythms.
+
+Requirements:
+Mathematics teaching, lesson planning and student assessment
+
+Nice to have:
+STEM projects and digital classroom tools
+
+Benefits:
+School holidays and training days
+",10.0,sintetico,calibracion,aleatorio,2026-12-04,Par sintetico de consenso: perfil de otra area.
+sint_05_bueno,sint_cv_05,sint_of_05,Administrative Assistant,"Elena Suarez
+elena.suarez@example.com | +54 11 5555-0105 | La Plata
+
+SUMMARY
+Asistente administrativa con foco en agenda, compras y atención al cliente.
+
+WORK EXPERIENCE
+Administrative Assistant at Pampa Services, 2020-2024. Managed calendars, purchase orders, invoices and customer requests with Excel and Google Workspace.
+
+EDUCATION
+Associate Degree in Business Administration, 2019
+
+SKILLS
+Excel, Google Workspace, Customer service, Scheduling, Invoicing
+","Administrative Assistant
+Pampa Services
+
+Responsibilities:
+Coordinate agendas, process purchase orders and respond to internal and external requests.
+
+Requirements:
+Excel, scheduling, customer service and invoice management
+
+Nice to have:
+SAP, English and event coordination
+
+Benefits:
+Meal vouchers and transportation allowance
+",80.0,sintetico,calibracion,bueno,2026-12-04,Par sintetico de consenso: mismo perfil y skills.
+sint_05_medio,sint_cv_05,sint_of_06,Registered Nurse,"Elena Suarez
+elena.suarez@example.com | +54 11 5555-0105 | La Plata
+
+SUMMARY
+Asistente administrativa con foco en agenda, compras y atención al cliente.
+
+WORK EXPERIENCE
+Administrative Assistant at Pampa Services, 2020-2024. Managed calendars, purchase orders, invoices and customer requests with Excel and Google Workspace.
+
+EDUCATION
+Associate Degree in Business Administration, 2019
+
+SKILLS
+Excel, Google Workspace, Customer service, Scheduling, Invoicing
+","Registered Nurse
+San Rafael Clinic
+
+Responsibilities:
+Provide direct patient care, monitor vital signs and document clinical observations during shifts.
+
+Requirements:
+Patient care, medication administration and triage
+
+Nice to have:
+Intensive care experience and bilingual communication
+
+Benefits:
+Health coverage and shift bonuses
+",35.0,sintetico,calibracion,bueno,2026-12-04,Par sintetico de consenso: perfil cercano.
+sint_05_malo,sint_cv_05,sint_of_09,English Teacher,"Elena Suarez
+elena.suarez@example.com | +54 11 5555-0105 | La Plata
+
+SUMMARY
+Asistente administrativa con foco en agenda, compras y atención al cliente.
+
+WORK EXPERIENCE
+Administrative Assistant at Pampa Services, 2020-2024. Managed calendars, purchase orders, invoices and customer requests with Excel and Google Workspace.
+
+EDUCATION
+Associate Degree in Business Administration, 2019
+
+SKILLS
+Excel, Google Workspace, Customer service, Scheduling, Invoicing
+","English Teacher
+Bridge Language Institute
+
+Responsibilities:
+Deliver communicative English classes and prepare students for international exams.
+
+Requirements:
+English teaching, lesson planning and exam preparation
+
+Nice to have:
+CELTA, online teaching and business English
+
+Benefits:
+Flexible schedule and course discounts
+",10.0,sintetico,calibracion,aleatorio,2026-12-04,Par sintetico de consenso: perfil de otra area.
+sint_06_bueno,sint_cv_06,sint_of_06,Registered Nurse,"Florencia Lopez
+florencia.lopez@example.com | +54 11 5555-0106 | Salta
+
+SUMMARY
+Enfermera registrada con experiencia en internación y cuidado del paciente.
+
+WORK EXPERIENCE
+Registered Nurse at San Rafael Clinic, 2018-2024. Provided patient care, administered medication and coordinated with physicians in inpatient wards.
+
+EDUCATION
+Nursing Degree, National University of Salta, 2017
+","Registered Nurse
+San Rafael Clinic
+
+Responsibilities:
+Provide direct patient care, monitor vital signs and document clinical observations during shifts.
+
+Requirements:
+Patient care, medication administration and triage
+
+Nice to have:
+Intensive care experience and bilingual communication
+
+Benefits:
+Health coverage and shift bonuses
+",75.0,sintetico,test,bueno,2026-12-04,Par sintetico de consenso: mismo perfil y skills.
+sint_06_medio,sint_cv_06,sint_of_07,Nursing Assistant,"Florencia Lopez
+florencia.lopez@example.com | +54 11 5555-0106 | Salta
+
+SUMMARY
+Enfermera registrada con experiencia en internación y cuidado del paciente.
+
+WORK EXPERIENCE
+Registered Nurse at San Rafael Clinic, 2018-2024. Provided patient care, administered medication and coordinated with physicians in inpatient wards.
+
+EDUCATION
+Nursing Degree, National University of Salta, 2017
+","Nursing Assistant
+Santa Clara Home Care
+
+Responsibilities:
+Support daily patient care, mobility and hygiene while documenting changes.
+
+Requirements:
+Patient care, mobility support, vital signs and first aid
+
+Nice to have:
+Home care experience and driver license
+
+Benefits:
+Flexible shifts and training
+",35.0,sintetico,test,bueno,2026-12-04,Par sintetico de consenso: perfil cercano.
+sint_06_malo,sint_cv_06,sint_of_10,Electrician,"Florencia Lopez
+florencia.lopez@example.com | +54 11 5555-0106 | Salta
+
+SUMMARY
+Enfermera registrada con experiencia en internación y cuidado del paciente.
+
+WORK EXPERIENCE
+Registered Nurse at San Rafael Clinic, 2018-2024. Provided patient care, administered medication and coordinated with physicians in inpatient wards.
+
+EDUCATION
+Nursing Degree, National University of Salta, 2017
+","Electrician
+Volt Energy
+
+Responsibilities:
+Install and repair electrical systems, diagnose faults and follow safety procedures.
+
+Requirements:
+Electrical installation, maintenance, wiring and safety
+
+Nice to have:
+PLC basics and industrial automation
+
+Benefits:
+Safety equipment and overtime pay
+",10.0,sintetico,test,aleatorio,2026-12-04,Par sintetico de consenso: perfil de otra area.
+sint_07_bueno,sint_cv_07,sint_of_07,Nursing Assistant,"Gabriel Rojas
+gabriel.rojas@example.com | +54 11 5555-0107 | Tucuman
+
+SUMMARY
+Asistente de enfermería con experiencia en cuidado domiciliario y movilidad.
+
+WORK EXPERIENCE
+Nursing Assistant at Santa Clara Home Care, 2021-2024. Assisted patients with mobility, hygiene and medication reminders; recorded vital signs.
+
+EDUCATION
+Nursing Assistant Certificate, 2020
+
+SKILLS
+Patient care, Mobility support, Vital signs, Hygiene, First aid
+","Nursing Assistant
+Santa Clara Home Care
+
+Responsibilities:
+Support daily patient care, mobility and hygiene while documenting changes.
+
+Requirements:
+Patient care, mobility support, vital signs and first aid
+
+Nice to have:
+Home care experience and driver license
+
+Benefits:
+Flexible shifts and training
+",80.0,sintetico,test,bueno,2026-12-04,Par sintetico de consenso: mismo perfil y skills.
+sint_07_medio,sint_cv_07,sint_of_08,Mathematics Teacher,"Gabriel Rojas
+gabriel.rojas@example.com | +54 11 5555-0107 | Tucuman
+
+SUMMARY
+Asistente de enfermería con experiencia en cuidado domiciliario y movilidad.
+
+WORK EXPERIENCE
+Nursing Assistant at Santa Clara Home Care, 2021-2024. Assisted patients with mobility, hygiene and medication reminders; recorded vital signs.
+
+EDUCATION
+Nursing Assistant Certificate, 2020
+
+SKILLS
+Patient care, Mobility support, Vital signs, Hygiene, First aid
+","Mathematics Teacher
+Colegio del Sol
+
+Responsibilities:
+Teach mathematics, prepare assessments and support students with different learning rhythms.
+
+Requirements:
+Mathematics teaching, lesson planning and student assessment
+
+Nice to have:
+STEM projects and digital classroom tools
+
+Benefits:
+School holidays and training days
+",35.0,sintetico,test,bueno,2026-12-04,Par sintetico de consenso: perfil cercano.
+sint_07_malo,sint_cv_07,sint_of_11,Automotive Mechanic,"Gabriel Rojas
+gabriel.rojas@example.com | +54 11 5555-0107 | Tucuman
+
+SUMMARY
+Asistente de enfermería con experiencia en cuidado domiciliario y movilidad.
+
+WORK EXPERIENCE
+Nursing Assistant at Santa Clara Home Care, 2021-2024. Assisted patients with mobility, hygiene and medication reminders; recorded vital signs.
+
+EDUCATION
+Nursing Assistant Certificate, 2020
+
+SKILLS
+Patient care, Mobility support, Vital signs, Hygiene, First aid
+","Automotive Mechanic
+Taller Central
+
+Responsibilities:
+Diagnose mechanical issues, repair vehicles and explain maintenance needs to customers.
+
+Requirements:
+Engine diagnostics, brake repair and preventive maintenance
+
+Nice to have:
+Hybrid vehicles and air conditioning
+
+Benefits:
+Tools allowance and technical training
+",10.0,sintetico,test,aleatorio,2026-12-04,Par sintetico de consenso: perfil de otra area.
+sint_08_bueno,sint_cv_08,sint_of_08,Mathematics Teacher,"Helena Castro
+helena.castro@example.com | +54 11 5555-0108 | Santa Fe
+
+SUMMARY
+Profesora de matemática con experiencia en secundaria y planificación por competencias.
+
+WORK EXPERIENCE
+Mathematics Teacher at Colegio del Sol, 2019-2024. Designed lesson plans, assessed students and coordinated remedial workshops.
+
+EDUCATION
+Teaching Degree in Mathematics, National University of Litoral, 2018
+
+SKILLS
+Lesson planning, Mathematics, Assessment, Classroom management
+","Mathematics Teacher
+Colegio del Sol
+
+Responsibilities:
+Teach mathematics, prepare assessments and support students with different learning rhythms.
+
+Requirements:
+Mathematics teaching, lesson planning and student assessment
+
+Nice to have:
+STEM projects and digital classroom tools
+
+Benefits:
+School holidays and training days
+",80.0,sintetico,calibracion,bueno,2026-12-04,Par sintetico de consenso: mismo perfil y skills.
+sint_08_medio,sint_cv_08,sint_of_09,English Teacher,"Helena Castro
+helena.castro@example.com | +54 11 5555-0108 | Santa Fe
+
+SUMMARY
+Profesora de matemática con experiencia en secundaria y planificación por competencias.
+
+WORK EXPERIENCE
+Mathematics Teacher at Colegio del Sol, 2019-2024. Designed lesson plans, assessed students and coordinated remedial workshops.
+
+EDUCATION
+Teaching Degree in Mathematics, National University of Litoral, 2018
+
+SKILLS
+Lesson planning, Mathematics, Assessment, Classroom management
+","English Teacher
+Bridge Language Institute
+
+Responsibilities:
+Deliver communicative English classes and prepare students for international exams.
+
+Requirements:
+English teaching, lesson planning and exam preparation
+
+Nice to have:
+CELTA, online teaching and business English
+
+Benefits:
+Flexible schedule and course discounts
+",35.0,sintetico,calibracion,bueno,2026-12-04,Par sintetico de consenso: perfil cercano.
+sint_08_malo,sint_cv_08,sint_of_12,Project Coordinator,"Helena Castro
+helena.castro@example.com | +54 11 5555-0108 | Santa Fe
+
+SUMMARY
+Profesora de matemática con experiencia en secundaria y planificación por competencias.
+
+WORK EXPERIENCE
+Mathematics Teacher at Colegio del Sol, 2019-2024. Designed lesson plans, assessed students and coordinated remedial workshops.
+
+EDUCATION
+Teaching Degree in Mathematics, National University of Litoral, 2018
+
+SKILLS
+Lesson planning, Mathematics, Assessment, Classroom management
+","Project Coordinator
+Andes Consulting
+
+Responsibilities:
+Coordinate project timelines, track budgets and document decisions across teams.
+
+Requirements:
+Project coordination, Excel, stakeholder management and budget tracking
+
+Nice to have:
+Agile, Jira and bilingual communication
+
+Benefits:
+Hybrid work and learning budget
+",10.0,sintetico,calibracion,aleatorio,2026-12-04,Par sintetico de consenso: perfil de otra area.
+sint_09_bueno,sint_cv_09,sint_of_09,English Teacher,"Ivan Molina
+ivan.molina@example.com | +54 11 5555-0109 | Mar del Plata
+
+SUMMARY
+Profesor de inglés con experiencia en adultos y preparación de exámenes.
+
+WORK EXPERIENCE
+English Teacher at Bridge Language Institute, 2020-2024. Taught general English, prepared exam candidates and designed speaking activities.
+
+EDUCATION
+Teaching Degree in English, National University of Mar del Plata, 2019
+
+SKILLS
+English teaching, Lesson planning, Assessment, Public speaking
+","English Teacher
+Bridge Language Institute
+
+Responsibilities:
+Deliver communicative English classes and prepare students for international exams.
+
+Requirements:
+English teaching, lesson planning and exam preparation
+
+Nice to have:
+CELTA, online teaching and business English
+
+Benefits:
+Flexible schedule and course discounts
+",80.0,sintetico,test,bueno,2026-12-04,Par sintetico de consenso: mismo perfil y skills.
+sint_09_medio,sint_cv_09,sint_of_10,Electrician,"Ivan Molina
+ivan.molina@example.com | +54 11 5555-0109 | Mar del Plata
+
+SUMMARY
+Profesor de inglés con experiencia en adultos y preparación de exámenes.
+
+WORK EXPERIENCE
+English Teacher at Bridge Language Institute, 2020-2024. Taught general English, prepared exam candidates and designed speaking activities.
+
+EDUCATION
+Teaching Degree in English, National University of Mar del Plata, 2019
+
+SKILLS
+English teaching, Lesson planning, Assessment, Public speaking
+","Electrician
+Volt Energy
+
+Responsibilities:
+Install and repair electrical systems, diagnose faults and follow safety procedures.
+
+Requirements:
+Electrical installation, maintenance, wiring and safety
+
+Nice to have:
+PLC basics and industrial automation
+
+Benefits:
+Safety equipment and overtime pay
+",35.0,sintetico,test,bueno,2026-12-04,Par sintetico de consenso: perfil cercano.
+sint_09_malo,sint_cv_09,sint_of_01,Data Analyst,"Ivan Molina
+ivan.molina@example.com | +54 11 5555-0109 | Mar del Plata
+
+SUMMARY
+Profesor de inglés con experiencia en adultos y preparación de exámenes.
+
+WORK EXPERIENCE
+English Teacher at Bridge Language Institute, 2020-2024. Taught general English, prepared exam candidates and designed speaking activities.
+
+EDUCATION
+Teaching Degree in English, National University of Mar del Plata, 2019
+
+SKILLS
+English teaching, Lesson planning, Assessment, Public speaking
+","Data Analyst
+Northwind Analytics
+
+Responsibilities:
+Build dashboards, maintain SQL reports and communicate findings to product and sales teams.
+
+Requirements:
+Python, SQL, Excel, Power BI and strong analytical skills
+
+Nice to have:
+Tableau, statistics and experience with A/B testing
+
+Benefits:
+Health insurance, learning budget and hybrid work
+",10.0,sintetico,test,aleatorio,2026-12-04,Par sintetico de consenso: perfil de otra area.
+sint_10_bueno,sint_cv_10,sint_of_10,Electrician,"Jorge Benitez
+jorge.benitez@example.com | +54 11 5555-0110 | Bahia Blanca
+
+SUMMARY
+Electricista matriculado con experiencia en instalaciones industriales.
+
+WORK EXPERIENCE
+Electrician at Volt Energy, 2017-2024. Installed industrial wiring, diagnosed electrical faults and performed preventive maintenance.
+
+EDUCATION
+Electrical Technician Certificate, 2016
+
+SKILLS
+Electrical installation, Maintenance, Wiring, Safety, Troubleshooting
+","Electrician
+Volt Energy
+
+Responsibilities:
+Install and repair electrical systems, diagnose faults and follow safety procedures.
+
+Requirements:
+Electrical installation, maintenance, wiring and safety
+
+Nice to have:
+PLC basics and industrial automation
+
+Benefits:
+Safety equipment and overtime pay
+",80.0,sintetico,calibracion,bueno,2026-12-04,Par sintetico de consenso: mismo perfil y skills.
+sint_10_medio,sint_cv_10,sint_of_11,Automotive Mechanic,"Jorge Benitez
+jorge.benitez@example.com | +54 11 5555-0110 | Bahia Blanca
+
+SUMMARY
+Electricista matriculado con experiencia en instalaciones industriales.
+
+WORK EXPERIENCE
+Electrician at Volt Energy, 2017-2024. Installed industrial wiring, diagnosed electrical faults and performed preventive maintenance.
+
+EDUCATION
+Electrical Technician Certificate, 2016
+
+SKILLS
+Electrical installation, Maintenance, Wiring, Safety, Troubleshooting
+","Automotive Mechanic
+Taller Central
+
+Responsibilities:
+Diagnose mechanical issues, repair vehicles and explain maintenance needs to customers.
+
+Requirements:
+Engine diagnostics, brake repair and preventive maintenance
+
+Nice to have:
+Hybrid vehicles and air conditioning
+
+Benefits:
+Tools allowance and technical training
+",35.0,sintetico,calibracion,bueno,2026-12-04,Par sintetico de consenso: perfil cercano.
+sint_10_malo,sint_cv_10,sint_of_02,Backend Developer,"Jorge Benitez
+jorge.benitez@example.com | +54 11 5555-0110 | Bahia Blanca
+
+SUMMARY
+Electricista matriculado con experiencia en instalaciones industriales.
+
+WORK EXPERIENCE
+Electrician at Volt Energy, 2017-2024. Installed industrial wiring, diagnosed electrical faults and performed preventive maintenance.
+
+EDUCATION
+Electrical Technician Certificate, 2016
+
+SKILLS
+Electrical installation, Maintenance, Wiring, Safety, Troubleshooting
+","Backend Developer
+Lumen Software
+
+Responsibilities:
+Design and maintain REST APIs, optimize database queries and support production deployments.
+
+Requirements:
+Python, FastAPI, PostgreSQL, Docker and AWS
+
+Nice to have:
+Kubernetes, Terraform and event-driven architecture
+
+Benefits:
+Remote-friendly, training budget and stock options
+",10.0,sintetico,calibracion,aleatorio,2026-12-04,Par sintetico de consenso: perfil de otra area.
+sint_11_bueno,sint_cv_11,sint_of_11,Automotive Mechanic,"Karina Sosa
+karina.sosa@example.com | +54 11 5555-0111 | Neuquen
+
+SUMMARY
+Mecánica automotriz con experiencia en diagnóstico y mantenimiento preventivo.
+
+WORK EXPERIENCE
+Automotive Mechanic at Taller Central, 2018-2024. Performed engine diagnostics, brake repairs and scheduled maintenance on light vehicles.
+
+EDUCATION
+Automotive Technician Certificate, 2017
+
+SKILLS
+Engine diagnostics, Brake repair, Maintenance, Customer service
+","Automotive Mechanic
+Taller Central
+
+Responsibilities:
+Diagnose mechanical issues, repair vehicles and explain maintenance needs to customers.
+
+Requirements:
+Engine diagnostics, brake repair and preventive maintenance
+
+Nice to have:
+Hybrid vehicles and air conditioning
+
+Benefits:
+Tools allowance and technical training
+",80.0,sintetico,calibracion,bueno,2026-12-04,Par sintetico de consenso: mismo perfil y skills.
+sint_11_medio,sint_cv_11,sint_of_12,Project Coordinator,"Karina Sosa
+karina.sosa@example.com | +54 11 5555-0111 | Neuquen
+
+SUMMARY
+Mecánica automotriz con experiencia en diagnóstico y mantenimiento preventivo.
+
+WORK EXPERIENCE
+Automotive Mechanic at Taller Central, 2018-2024. Performed engine diagnostics, brake repairs and scheduled maintenance on light vehicles.
+
+EDUCATION
+Automotive Technician Certificate, 2017
+
+SKILLS
+Engine diagnostics, Brake repair, Maintenance, Customer service
+","Project Coordinator
+Andes Consulting
+
+Responsibilities:
+Coordinate project timelines, track budgets and document decisions across teams.
+
+Requirements:
+Project coordination, Excel, stakeholder management and budget tracking
+
+Nice to have:
+Agile, Jira and bilingual communication
+
+Benefits:
+Hybrid work and learning budget
+",35.0,sintetico,calibracion,bueno,2026-12-04,Par sintetico de consenso: perfil cercano.
+sint_11_malo,sint_cv_11,sint_of_03,QA Automation Analyst,"Karina Sosa
+karina.sosa@example.com | +54 11 5555-0111 | Neuquen
+
+SUMMARY
+Mecánica automotriz con experiencia en diagnóstico y mantenimiento preventivo.
+
+WORK EXPERIENCE
+Automotive Mechanic at Taller Central, 2018-2024. Performed engine diagnostics, brake repairs and scheduled maintenance on light vehicles.
+
+EDUCATION
+Automotive Technician Certificate, 2017
+
+SKILLS
+Engine diagnostics, Brake repair, Maintenance, Customer service
+","QA Automation Analyst
+Helix Quality
+
+Responsibilities:
+Automate regression tests, validate APIs and maintain test data for mobile and web releases.
+
+Requirements:
+Python, Selenium, pytest, Postman, SQL and API testing
+
+Nice to have:
+Appium, performance testing and CI/CD
+
+Benefits:
+Flexible hours and certification budget
+",10.0,sintetico,calibracion,aleatorio,2026-12-04,Par sintetico de consenso: perfil de otra area.
+sint_12_bueno,sint_cv_12,sint_of_12,Project Coordinator,"Lucia Herrera
+lucia.herrera@example.com | +54 11 5555-0112 | Buenos Aires
+
+SUMMARY
+Coordinadora de proyectos con experiencia en equipos multidisciplinarios.
+
+WORK EXPERIENCE
+Project Coordinator at Andes Consulting, 2020-2024. Coordinated schedules, tracked budgets and facilitated communication between technical and business teams.
+
+EDUCATION
+BSc in Business Administration, University of Buenos Aires, 2019
+
+SKILLS
+Project coordination, Excel, Stakeholder management, Budget tracking
+","Project Coordinator
+Andes Consulting
+
+Responsibilities:
+Coordinate project timelines, track budgets and document decisions across teams.
+
+Requirements:
+Project coordination, Excel, stakeholder management and budget tracking
+
+Nice to have:
+Agile, Jira and bilingual communication
+
+Benefits:
+Hybrid work and learning budget
+",80.0,sintetico,test,bueno,2026-12-04,Par sintetico de consenso: mismo perfil y skills.
+sint_12_medio,sint_cv_12,sint_of_01,Data Analyst,"Lucia Herrera
+lucia.herrera@example.com | +54 11 5555-0112 | Buenos Aires
+
+SUMMARY
+Coordinadora de proyectos con experiencia en equipos multidisciplinarios.
+
+WORK EXPERIENCE
+Project Coordinator at Andes Consulting, 2020-2024. Coordinated schedules, tracked budgets and facilitated communication between technical and business teams.
+
+EDUCATION
+BSc in Business Administration, University of Buenos Aires, 2019
+
+SKILLS
+Project coordination, Excel, Stakeholder management, Budget tracking
+","Data Analyst
+Northwind Analytics
+
+Responsibilities:
+Build dashboards, maintain SQL reports and communicate findings to product and sales teams.
+
+Requirements:
+Python, SQL, Excel, Power BI and strong analytical skills
+
+Nice to have:
+Tableau, statistics and experience with A/B testing
+
+Benefits:
+Health insurance, learning budget and hybrid work
+",35.0,sintetico,test,bueno,2026-12-04,Par sintetico de consenso: perfil cercano.
+sint_12_malo,sint_cv_12,sint_of_04,Accountant,"Lucia Herrera
+lucia.herrera@example.com | +54 11 5555-0112 | Buenos Aires
+
+SUMMARY
+Coordinadora de proyectos con experiencia en equipos multidisciplinarios.
+
+WORK EXPERIENCE
+Project Coordinator at Andes Consulting, 2020-2024. Coordinated schedules, tracked budgets and facilitated communication between technical and business teams.
+
+EDUCATION
+BSc in Business Administration, University of Buenos Aires, 2019
+
+SKILLS
+Project coordination, Excel, Stakeholder management, Budget tracking
+","Accountant
+Rios y Asociados
+
+Responsibilities:
+Prepare monthly closings, reconcile bank accounts and support external audits.
+
+Requirements:
+Accounting, Excel, tax filing, reconciliation and reporting
+
+Nice to have:
+SAP, payroll and IFRS knowledge
+
+Benefits:
+Annual bonus and professional development
+",10.0,sintetico,test,aleatorio,2026-12-04,Par sintetico de consenso: perfil de otra area.

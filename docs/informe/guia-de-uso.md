@@ -84,8 +84,23 @@ Usá este camino si el repositorio ya está en esta máquina. Alcanza con tener
 
 ### A.1. Verificar que esté todo
 
+La forma más rápida es el bootstrap, que instala, descarga el modelo y corre los
+tests:
+
 ```bash
 cd CV-Decoder   # o la ruta donde clonaste el repositorio
+uv run python scripts/bootstrap.py
+```
+
+Si querés verificar sin instalar nada:
+
+```bash
+uv run python scripts/bootstrap.py --check
+```
+
+O hacerlo a mano:
+
+```bash
 uv sync --extra dev
 uv run python --version
 test -d models/ner_dataturks_sm && echo "Modelo OK" || echo "FALTA el modelo"
@@ -288,14 +303,14 @@ Resultado esperado:
 
 ```text
 ...................................................................      [100%]
-67 passed in 15.00s
+98 passed in 9.00s
 ```
 
-Son **67 pruebas**: 21 de reglas de scoring, 8 de calibración, 3 del léxico,
-16 de la API (generan sus propios PDFs legibles, escaneados y rotos con `fpdf2`
-y `Pillow`), 4 de parseabilidad y 15 del motor de diagnóstico. No dependen de
-`data/`. La primera corrida tarda unos 15 segundos por la carga del modelo y la
-descarga; las siguientes son más rápidas.
+Son **98 pruebas**: reglas de scoring, calibración, léxico, API (genera sus
+propios PDFs legibles, escaneados y rotos con `fpdf2` y `Pillow`),
+parseabilidad, motor de diagnóstico, split, bootstrap, set sintético, flags de
+ablación y validación externa. No dependen de `data/`. La primera corrida tarda unos 15 segundos por
+la carga del modelo y la descarga; las siguientes son más rápidas.
 
 ### A.9. Detener todo
 
@@ -456,7 +471,7 @@ habilidades**.
 | [LinkedIn Job Postings](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings) | Ofertas reales para calibrar la similitud y armar pares. | No | `data/raw/vacantes/postings.csv` |
 | [1.3M LinkedIn Jobs & Skills](https://www.kaggle.com/datasets/asaniczka/1-3m-linkedin-jobs-and-skills-2024) | Frecuencias de habilidades para el diccionario. | No | `data/raw/habilidades/job_skills.csv` |
 | PDFs reales del equipo (221 archivos) | Medir parseabilidad real. | No | `data/benchmarks/pdfs_reales/` |
-| Planilla de pares calificados (50 pares) | Medir Spearman contra notas humanas. | No | `data/benchmarks/pares_para_calificar.csv` |
+| Planilla de pares calificados (50 pares, split 30/20) | Medir Spearman contra notas humanas. | No | `data/benchmarks/pares_para_calificar.csv` + `pares_calificados.csv` |
 
 Comandos de ejemplo para los opcionales:
 
@@ -568,7 +583,7 @@ curl -s http://127.0.0.1:8000/health
 uv run pytest -q
 ```
 
-Resultado esperado: `estado: "ok"` y **67 pruebas en verde**. Después seguí desde
+Resultado esperado: `estado: "ok"` y **98 pruebas en verde**. Después seguí desde
 [A.4](#a4-probar-desde-el-navegador-swagger) para probar el diagnóstico.
 
 ---
@@ -762,29 +777,39 @@ la métrica y los 26 escaneos se cuentan como “no parseables” (no hay OCR).
 Necesitás la planilla `data/benchmarks/pares_para_calificar.csv` con la columna
 `puntaje_humano` completa. Esa planilla es **dato del equipo** y no está en Git.
 
-Si el CSV trae una columna `split` (`calibracion` / `test`), el flujo correcto es:
+El flujo actual agrega el split al CSV y reserva el test:
 
 ```bash
-# 1. Ajustar las anclas SOLO con calibración (nunca con test)
-uv run python scripts/fit_calibration.py \
-  --archivo data/benchmarks/pares_para_calificar.csv
+# 1. Generar pares_calificados.csv con split 30/20 (no pisa un test congelado)
+uv run python scripts/split_pairs.py
 
-# 2. Medir el match en calibración y, al final, una sola vez en test
-uv run python scripts/eval_match.py --split calibracion
-uv run python scripts/eval_match.py --split test
+# 2. Ajustar las anclas SOLO con calibración (nunca con test)
+uv run python scripts/fit_calibration.py \
+  --archivo data/benchmarks/pares_calificados.csv --split calibracion
+
+# 3. Medir el match en calibración y, al final, una sola vez en test
+uv run python scripts/eval_match.py \
+  --archivo data/benchmarks/pares_calificados.csv --split calibracion
+uv run python scripts/eval_match.py \
+  --archivo data/benchmarks/pares_calificados.csv --split test
 ```
 
-Si el CSV no tiene `split`, `fit_calibration.py` usa todos los pares y lo deja
-marcado como provisional en el JSON. Resultado documentado con los 50 pares
-actuales (sin split externo todavía):
+`eval_match.py` falla con código 2 si pedís `--split test` y el CSV no tiene
+split o el test tiene menos de 10 pares. Los reportes quedan separados en
+`models/match_report_calibracion.json` y `models/match_report_test.json`.
+
+Resultado documentado con el split local (30 calibración / 20 test, sin
+calificador externo):
 
 ```text
-Spearman del match      : 0.9510  [IC 95%: 0.901–0.967]
-Spearman de similitud   : 0.9530
-Pearson del match       : 0.8028
-MAE / RMSE              : 3.91 / 9.43
-Otra área (humano < 20) : máximo 20.0 · 0 falsos positivos > 30
+Calibración (30 pares)  : Spearman 0.9720 [IC 95%: 0.924–0.984]
+Test reservado (20)     : Spearman 0.9052 [IC 95%: 0.679–0.956]
+Pearson del test        : 0.8032
+MAE / RMSE del test     : 3.92 / 8.03
+Otra área (humano < 20) : máximo 18.5 · 0 falsos positivos > 30
 ```
+
+El test no se vuelve a tocar después de reportar esos números.
 
 Las anclas quedan en `src/models/calibracion.json` con `a1`, `a2`, `a3`, el
 split, la cantidad de pares y la fecha. Si el archivo no existe, el sistema usa
@@ -803,6 +828,32 @@ uv run python scripts/build_rating_pairs.py --n 50
 ```bash
 uv run python scripts/eval_skills_gazetteer.py   # calidad del diccionario de habilidades
 uv run python scripts/eval_cv_reales.py          # extracción sobre CVs reales
+uv run python scripts/ablation_sections.py       # ablación NER + tabla de dependencias
+```
+
+Set sintético versionado (no requiere datos reales):
+
+```bash
+uv run python scripts/make_synthetic_benchmark.py
+uv run python scripts/eval_match.py \
+  --archivo data/benchmarks_sample/pares_calificados.csv --split all
+```
+
+Validación complementaria (30 pares anonimizados; en esta corrida 9 buenos y
+21 controles):
+
+```bash
+uv run python scripts/prepare_external_validation.py
+# Enviar solo data/benchmarks/externo/planilla_ciega.csv al calificador
+# Si usó escala 1–10, normalizar con --escala-max 10
+uv run python scripts/import_external_ratings.py \
+  --candidatos data/benchmarks/externo/candidatos.csv \
+  --entrada data/benchmarks/externo/planilla_ciega_completada.csv \
+  --escala-max 10
+uv run python scripts/eval_match.py \
+  --archivo data/benchmarks/externo/pares_externos.csv \
+  --buenos /dev/null \
+  --split test --json models/match_report_externo.json
 ```
 
 Estos reportes se guardan en `models/*.json` para auditoría.
@@ -817,12 +868,15 @@ Estos reportes se guardan en `models/*.json` para auditoría.
 | Parseabilidad sintética | 60/60 | `build_test_pdfs.py` + `eval_parseability.py` |
 | Parseabilidad real | 210/210 | requiere los 221 PDFs del equipo |
 | Spearman de similitud | 0,9530 | requiere las 50 notas humanas |
-| Spearman del match final | 0,9510 | `eval_match.py` (50 notas humanas) |
-| Pearson del match | 0,8028 | requiere las 50 notas humanas |
-| MAE del match | 3,91 | requiere las 50 notas humanas |
-| Anclas de calibración | a1=0,0400 · a2=0,0480 · a3=0,16 | `fit_calibration.py` (provisional) |
+| Spearman del match (calibración) | 0,9720 | `eval_match.py --split calibracion` |
+| Spearman del match (test congelado) | 0,9052 | `eval_match.py --split test` |
+| Pearson del match (test) | 0,8032 | requiere las notas humanas |
+| MAE del match (test) | 3,92 | requiere las notas humanas |
+| Anclas de calibración | a1=0,0400 · a2=0,0480 · a3=0,16 | `fit_calibration.py` (solo calibración) |
+| ATS con NER vs. sin NER (test) | 98,75 vs. 90,62 | `ablation_sections.py` |
+| Match con NER vs. sin NER (test) | 15,66 vs. 15,66 | `ablation_sections.py` |
 | F1 de entidades (secundaria) | 0,4679 | `train_ner.py` (puede variar) |
-| Pruebas en total | 67/67 | `pytest -q` |
+| Pruebas en total | todas en verde | `pytest -q` |
 
 ---
 
@@ -836,7 +890,7 @@ permite:
 | Entrenar el NER | **Sí** | DataTurks + los dos repos de referencia. |
 | F1 de secciones ≈ 0,95 | **Sí** | El conjunto de prueba sale de DataTurks; puede variar unas centésimas. |
 | Parseabilidad sintética 60/60 | **Sí** | Los PDFs se generan con `fpdf2` y `Pillow`. |
-| Las 67 pruebas (API + núcleo + scoring) | **Sí** | Generan sus propios PDFs; sólo necesitan el modelo. |
+| Las pruebas (API + núcleo + scoring + split + set sintético) | **Sí** | Generan sus propios PDFs; sólo necesitan el modelo. |
 | Parseabilidad real 210/210 | **No** | Requiere los 221 PDFs del equipo y sus etiquetas. |
 | Spearman 0,9530 | **No** | Requiere las 50 calificaciones humanas del equipo. |
 | Tiempos de respuesta exactos | **No** | Dependen del hardware. El orden de magnitud sí se reproduce. |

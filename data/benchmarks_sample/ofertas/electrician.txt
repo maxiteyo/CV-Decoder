@@ -1,0 +1,14 @@
+Electrician
+Volt Energy
+
+Responsibilities:
+Install and repair electrical systems, diagnose faults and follow safety procedures.
+
+Requirements:
+Electrical installation, maintenance, wiring and safety
+
+Nice to have:
+PLC basics and industrial automation
+
+Benefits:
+Safety equipment and overtime pay

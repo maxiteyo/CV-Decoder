@@ -1,0 +1,14 @@
+Ana Torres
+ana.torres@example.com | +54 11 5555-0101 | Buenos Aires
+
+SUMMARY
+Analista de datos con foco en tableros, SQL y métricas de producto.
+
+WORK EXPERIENCE
+Data Analyst at Northwind Analytics, 2021-2024. Built dashboards in Power BI, wrote SQL queries and automated reports with Python and Excel.
+
+EDUCATION
+BSc in Statistics, University of Buenos Aires, 2020
+
+SKILLS
+Python, SQL, Power BI, Excel, Tableau, Statistics

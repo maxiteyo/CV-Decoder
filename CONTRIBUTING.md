@@ -10,6 +10,8 @@ Se usa [uv](https://docs.astral.sh/uv/) porque resuelve las dependencias a parti
 de `uv.lock` y funciona igual en Linux, macOS y Windows.
 
 ```bash
+uv run python scripts/bootstrap.py
+# o, a mano:
 uv sync --extra dev --extra notebooks
 uv run python scripts/download_model.py
 uv run pytest -q
@@ -59,12 +61,18 @@ feat(ci): workflow Ubuntu/Windows y snapshot del léxico
 ## Antes de abrir un pull request
 
 1. `uv run pytest -q` tiene que pasar completo.
-2. Si cambió el scoring, correr también:
+2. Si cambió el scoring, correr también (sin regenerar el split congelado):
 
    ```bash
-   uv run python scripts/fit_calibration.py
-   uv run python scripts/eval_match.py --split all
+   uv run python scripts/fit_calibration.py \
+     --archivo data/benchmarks/pares_calificados.csv --split calibracion
+   uv run python scripts/eval_match.py \
+     --archivo data/benchmarks/pares_calificados.csv --split calibracion
    ```
+
+   El test congelado no se toca para elegir parámetros; se abre una sola vez.
+   `scripts/split_pairs.py` solo se corre al crear un benchmark nuevo, porque
+   no pisa un split existente salvo `--forzar`.
 
 3. Si cambió el léxico de habilidades:
 
@@ -85,6 +93,12 @@ feat(ci): workflow Ubuntu/Windows y snapshot del léxico
 - `tests/test_diagnostico.py`: motor completo sobre CVs sintéticos.
 - `tests/test_api.py`: endpoints con PDFs generados en el momento.
 - `tests/test_quality.py`: parseabilidad y robustez.
+- `tests/test_split.py`: split por CV, estratificado y reproducible.
+- `tests/test_eval_match_split.py`: filtro por split y mínimo de test.
+- `tests/test_bootstrap.py`: verificaciones de instalación limpia.
+- `tests/test_synthetic_benchmark.py`: contrato y smoke test del set sintético.
+- `tests/test_sections_ablation.py`: flags de ablación del NER.
+- `tests/test_external_validation.py`: anonimización, promedio y acuerdo.
 
 Los tests que dependen del modelo se saltean si `models/ner_dataturks_sm/` no
 existe. Para correrlos todos:
