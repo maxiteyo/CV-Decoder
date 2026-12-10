@@ -48,7 +48,7 @@ kaggle datasets download -d amineipad/resumecv-dataset \
 
 **Uso:**
 ```bash
-python scripts/classify_cv_languages.py \
+uv run python scripts/classify_cv_languages.py \
   --input data/raw/cvs_pdf_fr_en \
   --output data/processed/cv_language_report.csv \
   --keep-en-dir data/processed/cvs_en --copy --ocr
@@ -105,12 +105,12 @@ kaggle datasets download -d snehaanbhawal/resume-dataset \
 **Uso:**
 ```bash
 # Todos los PDFs
-python scripts/build_parseability_benchmark.py \
+uv run python scripts/build_parseability_benchmark.py \
   --dataset-dir data/raw/cvs_parseabilidad \
   --output data/processed/parseability_report.csv
 
 # Muestra rápida
-python scripts/build_parseability_benchmark.py \
+uv run python scripts/build_parseability_benchmark.py \
   --dataset-dir data/raw/cvs_parseabilidad --limit 50
 ```
 

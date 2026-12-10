@@ -32,6 +32,32 @@ def load_rows(path: Path) -> list[dict]:
         return list(csv.DictReader(handle))
 
 
+def filtrar_por_split(rows: list[dict], split: str) -> list[dict]:
+    """Filtra por ``split`` y falla si se pidió un split que el CSV no trae."""
+    if split == "all":
+        return rows
+    if split not in {"calibracion", "test"}:
+        raise ValueError(f"Split desconocido: {split}")
+    if not any((row.get("split") or "").strip() for row in rows):
+        raise ValueError(
+            "El CSV no tiene columna split. Generá pares_calificados.csv con "
+            "scripts/split_pairs.py o evaluá con --split all."
+        )
+    filtradas = [row for row in rows if (row.get("split") or "").strip() == split]
+    if not filtradas:
+        raise ValueError(f"El CSV no tiene filas para el split '{split}'.")
+    return filtradas
+
+
+def validar_test(rows: list[dict], minimo: int = 10) -> None:
+    """El test no se reporta si tiene menos de ``minimo`` pares."""
+    if len(rows) < minimo:
+        raise ValueError(
+            f"El test tiene {len(rows)} pares; se necesitan al menos {minimo} "
+            "para medir Spearman y no reportar un número inestable."
+        )
+
+
 def bootstrap_ic(
     valores: list[float],
     notas: list[float],
@@ -108,7 +134,7 @@ def resumen(pares: list[dict]) -> dict:
     }
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--archivo",
@@ -124,8 +150,8 @@ def main() -> None:
     parser.add_argument(
         "--json",
         type=Path,
-        default=config.MODELS_DIR / "match_report.json",
-        help="Ruta del reporte JSON.",
+        default=None,
+        help="Ruta del reporte JSON (por defecto models/match_report[_split].json).",
     )
     parser.add_argument(
         "--split",
@@ -137,15 +163,14 @@ def main() -> None:
 
     if not args.archivo.exists():
         print(f"No existe {args.archivo}. Corré scripts/build_rating_pairs.py primero.")
-        return
+        return 1
 
     rows = load_rows(args.archivo)
-    if args.split != "all":
-        if not any((row.get("split") or "").strip() for row in rows):
-            print("El CSV no tiene columna split: se evalúan todos los pares.")
-        else:
-            rows = [row for row in rows if (row.get("split") or "").strip() == args.split]
-            print(f"Split '{args.split}': {len(rows)} pares.")
+    try:
+        rows = filtrar_por_split(rows, args.split)
+    except ValueError as error:
+        print(f"Error de split: {error}")
+        return 2
     if args.max:
         rows = rows[: args.max]
 
@@ -153,7 +178,13 @@ def main() -> None:
     calificados = evaluar(rows, con_humano=True)
     if len(calificados) < 10:
         print("Hacen falta al menos 10 pares calificados para medir Spearman.")
-        return
+        return 2
+    if args.split == "test":
+        try:
+            validar_test(calificados)
+        except ValueError as error:
+            print(f"Error de test: {error}")
+            return 2
 
     from scipy.stats import pearsonr, spearmanr
 
@@ -209,7 +240,7 @@ def main() -> None:
     for p in ordenados[-5:]:
         print(f"  {p['par_id']}: humano {p['humano']:4.0f} | match {p['match']:5.1f}")
 
-    aprobado = (
+    aprobado = bool(
         rho >= 0.85
         and (not buenos or resumen(buenos)["min"] > 50)
         and max_otra_area <= 30
@@ -241,12 +272,18 @@ def main() -> None:
         "detalle_random": calificados,
         "detalle_buenos": buenos,
     }
-    args.json.parent.mkdir(parents=True, exist_ok=True)
-    args.json.write_text(
+    ruta_reporte = args.json or (
+        config.MODELS_DIR / "match_report.json"
+        if args.split == "all"
+        else config.MODELS_DIR / f"match_report_{args.split}.json"
+    )
+    ruta_reporte.parent.mkdir(parents=True, exist_ok=True)
+    ruta_reporte.write_text(
         json.dumps(reporte, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"Reporte guardado en: {args.json}")
+    print(f"Reporte guardado en: {ruta_reporte}")
+    return 0 if aprobado else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -257,12 +257,12 @@ carecía el corpus de plantilla LiveCareer.
 
 ```bash
 # Clasificación de idioma (auxiliar 1)
-python scripts/classify_cv_languages.py \
+uv run python scripts/classify_cv_languages.py \
   --input data/raw/cvs_pdf_fr_en \
   --output data/processed/cv_language_report.csv
 
 # Validación de fidelidad (auxiliar 2)
-python scripts/build_parseability_benchmark.py \
+uv run python scripts/build_parseability_benchmark.py \
   --dataset-dir data/raw/cvs_parseabilidad \
   --output data/processed/parseability_report.csv
 ```

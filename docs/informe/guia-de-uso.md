@@ -78,13 +78,29 @@ se borra. No hay base de datos, login ni historial.
 
 ## 2. Camino A: probarlo ya (5 minutos)
 
-Usá este camino si el repositorio ya está en esta máquina y el entorno virtual
-`.venv` ya tiene las dependencias instaladas.
+Usá este camino si el repositorio ya está en esta máquina. Alcanza con tener
+[`uv`](https://docs.astral.sh/uv/) instalado: los comandos crean y actualizan
+`.venv` solos, sin activar nada a mano.
 
 ### A.1. Verificar que esté todo
 
+La forma más rápida es el bootstrap, que instala, descarga el modelo y corre los
+tests:
+
 ```bash
 cd CV-Decoder   # o la ruta donde clonaste el repositorio
+uv run python scripts/bootstrap.py
+```
+
+Si querés verificar sin instalar nada:
+
+```bash
+uv run python scripts/bootstrap.py --check
+```
+
+O hacerlo a mano:
+
+```bash
 uv sync --extra dev
 uv run python --version
 test -d models/ner_dataturks_sm && echo "Modelo OK" || echo "FALTA el modelo"
@@ -95,17 +111,17 @@ Qué deberías ver:
 - `Python 3.12.x` (el proyecto se probó con 3.12.3).
 - `Modelo OK`.
 
-Si aparece `FALTA el modelo`, andá al [Camino B](#3-camino-b-instalarlo-desde-cero)
-para generarlo. La API no puede arrancar sin él.
+Si aparece `FALTA el modelo`, bajalo del release con
+`uv run python scripts/download_model.py` (verifica el SHA-256). La API no puede
+arrancar sin él.
 
 > **Qué es `.venv`:** una carpeta con una copia aislada de Python y las librerías
-> del proyecto. Al activarla, los comandos `python` y `pip` usan esa copia y no
-> la del sistema.
+> del proyecto. `uv run` la usa automáticamente; no hace falta activarla.
 
 ### A.2. Levantar la API (terminal 1)
 
 ```bash
-uvicorn src.api.main:app --reload
+uv run uvicorn src.api.main:app --reload
 ```
 
 Dejá esa terminal abierta. La primera vez tarda unos **8 segundos** porque carga
@@ -122,12 +138,12 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 Para detenerla, presioná `Ctrl+C` en esa terminal.
 
-> Si el comando `uvicorn` no existe, probá con `.venv/bin/uvicorn
-> src.api.main:app --reload`.
+> Si el comando `uvicorn` no existe, usá `uv run uvicorn src.api.main:app --reload`
+> (o reinstalá con `uv sync --extra dev`).
 
 ### A.3. Comprobar que está viva (terminal 2)
 
-Abrí otra terminal, activá el entorno y consultá el endpoint de salud:
+Abrí otra terminal y consultá el endpoint de salud (no hace falta activar nada):
 
 ```bash
 cd CV-Decoder   # o la ruta donde clonaste el repositorio
@@ -271,7 +287,7 @@ Si preferís no usar el script:
 curl -s -X POST "http://127.0.0.1:8000/api/v1/analyze-cv" \
   -F "cv=@/tmp/cv_ejemplo.pdf" \
   -F "oferta=We are looking for a Data Analyst with strong Python and SQL skills. You will build dashboards, clean data and communicate findings to the team. Experience with Excel is required. Knowledge of Docker is a plus. Project management experience is valued." \
-  -F "motor=tfidf" | .venv/bin/python -m json.tool
+  -F "motor=tfidf" | uv run python -m json.tool
 ```
 
 `-F` arma el formulario `multipart/form-data`; `@` indica que el valor es un
@@ -280,21 +296,21 @@ archivo; `| python -m json.tool` ordena el JSON para leerlo mejor.
 ### A.8. Correr las pruebas automáticas
 
 ```bash
-.venv/bin/python -m pytest -q
+uv run pytest -q
 ```
 
 Resultado esperado:
 
 ```text
 ...................................................................      [100%]
-67 passed in 15.00s
+98 passed in 9.00s
 ```
 
-Son **67 pruebas**: 21 de reglas de scoring, 8 de calibración, 3 del léxico,
-16 de la API (generan sus propios PDFs legibles, escaneados y rotos con `fpdf2`
-y `Pillow`), 4 de parseabilidad y 15 del motor de diagnóstico. No dependen de
-`data/`. La primera corrida tarda unos 15 segundos por la carga del modelo y la
-descarga; las siguientes son más rápidas.
+Son **98 pruebas**: reglas de scoring, calibración, léxico, API (genera sus
+propios PDFs legibles, escaneados y rotos con `fpdf2` y `Pillow`),
+parseabilidad, motor de diagnóstico, split, bootstrap, set sintético, flags de
+ablación y validación externa. No dependen de `data/`. La primera corrida tarda unos 15 segundos por
+la carga del modelo y la descarga; las siguientes son más rápidas.
 
 ### A.9. Detener todo
 
@@ -354,7 +370,7 @@ pip install "torch==2.14.1+cpu" --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 
 # Modelo base de spaCy en inglés (se usa para entrenar el NER)
-python -m spacy download en_core_web_sm
+uv run python -m spacy download en_core_web_sm
 ```
 
 Qué hace cada paso:
@@ -455,7 +471,7 @@ habilidades**.
 | [LinkedIn Job Postings](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings) | Ofertas reales para calibrar la similitud y armar pares. | No | `data/raw/vacantes/postings.csv` |
 | [1.3M LinkedIn Jobs & Skills](https://www.kaggle.com/datasets/asaniczka/1-3m-linkedin-jobs-and-skills-2024) | Frecuencias de habilidades para el diccionario. | No | `data/raw/habilidades/job_skills.csv` |
 | PDFs reales del equipo (221 archivos) | Medir parseabilidad real. | No | `data/benchmarks/pdfs_reales/` |
-| Planilla de pares calificados (50 pares) | Medir Spearman contra notas humanas. | No | `data/benchmarks/pares_para_calificar.csv` |
+| Planilla de pares calificados (50 pares, split 30/20) | Medir Spearman contra notas humanas. | No | `data/benchmarks/pares_para_calificar.csv` + `pares_calificados.csv` |
 
 Comandos de ejemplo para los opcionales:
 
@@ -487,7 +503,7 @@ kaggle datasets download -d asaniczka/1-3m-linkedin-jobs-and-skills-2024 \
 Este comando muestra qué encontró el proyecto y qué falta:
 
 ```bash
-.venv/bin/python - <<'PY'
+uv run python - <<'PY'
 from src import config
 
 rutas = {
@@ -567,7 +583,7 @@ curl -s http://127.0.0.1:8000/health
 uv run pytest -q
 ```
 
-Resultado esperado: `estado: "ok"` y **67 pruebas en verde**. Después seguí desde
+Resultado esperado: `estado: "ok"` y **98 pruebas en verde**. Después seguí desde
 [A.4](#a4-probar-desde-el-navegador-swagger) para probar el diagnóstico.
 
 ---
@@ -689,7 +705,7 @@ muy distintas.
 | `uvicorn: command not found` | Se está llamando al `uvicorn` global. | `uv run uvicorn src.api.main:app --reload`. |
 | `No se encontró el modelo de entidades...` | Falta `models/ner_dataturks_sm/`. | `uv run python scripts/download_model.py` o reentrenalo con `uv run python scripts/train_ner.py --sources dataturks --schema fine --output ner_dataturks_sm`. |
 | La API arranca pero el modelo es otro | Se entrenó sin `--output ner_dataturks_sm`. | Volvé a entrenar con ese nombre o renombrá la carpeta `models/ner_cv` a `models/ner_dataturks_sm`. |
-| `Address already in use` | El puerto 8000 ya está ocupado (a veces por una API anterior). | Cerrá el otro proceso con `Ctrl+C`, o usá `uvicorn src.api.main:app --reload --port 8001` y cambiá la URL. |
+| `Address already in use` | El puerto 8000 ya está ocupado (a veces por una API anterior). | Cerrá el otro proceso con `Ctrl+C`, o usá `uv run uvicorn src.api.main:app --reload --port 8001` y cambiá la URL. |
 | `PDF_SIN_TEXTO` con un PDF que se ve bien | Es una imagen o un escaneo sin capa de texto. | Probalo con un PDF digital; el MVP no tiene OCR. |
 | `PDF_ILEGIBLE` | PDF dañado o protegido con contraseña. | Abrilo en un lector, quitá la contraseña y guardalo de nuevo. |
 | `OFERTA_MUY_CORTA` | La oferta tiene menos de 20 palabras. | Pegá la descripción completa, no solo el título. |
@@ -761,29 +777,39 @@ la métrica y los 26 escaneos se cuentan como “no parseables” (no hay OCR).
 Necesitás la planilla `data/benchmarks/pares_para_calificar.csv` con la columna
 `puntaje_humano` completa. Esa planilla es **dato del equipo** y no está en Git.
 
-Si el CSV trae una columna `split` (`calibracion` / `test`), el flujo correcto es:
+El flujo actual agrega el split al CSV y reserva el test:
 
 ```bash
-# 1. Ajustar las anclas SOLO con calibración (nunca con test)
-uv run python scripts/fit_calibration.py \
-  --archivo data/benchmarks/pares_para_calificar.csv
+# 1. Generar pares_calificados.csv con split 30/20 (no pisa un test congelado)
+uv run python scripts/split_pairs.py
 
-# 2. Medir el match en calibración y, al final, una sola vez en test
-uv run python scripts/eval_match.py --split calibracion
-uv run python scripts/eval_match.py --split test
+# 2. Ajustar las anclas SOLO con calibración (nunca con test)
+uv run python scripts/fit_calibration.py \
+  --archivo data/benchmarks/pares_calificados.csv --split calibracion
+
+# 3. Medir el match en calibración y, al final, una sola vez en test
+uv run python scripts/eval_match.py \
+  --archivo data/benchmarks/pares_calificados.csv --split calibracion
+uv run python scripts/eval_match.py \
+  --archivo data/benchmarks/pares_calificados.csv --split test
 ```
 
-Si el CSV no tiene `split`, `fit_calibration.py` usa todos los pares y lo deja
-marcado como provisional en el JSON. Resultado documentado con los 50 pares
-actuales (sin split externo todavía):
+`eval_match.py` falla con código 2 si pedís `--split test` y el CSV no tiene
+split o el test tiene menos de 10 pares. Los reportes quedan separados en
+`models/match_report_calibracion.json` y `models/match_report_test.json`.
+
+Resultado documentado con el split local (30 calibración / 20 test, sin
+calificador externo):
 
 ```text
-Spearman del match      : 0.9510  [IC 95%: 0.901–0.967]
-Spearman de similitud   : 0.9530
-Pearson del match       : 0.8028
-MAE / RMSE              : 3.91 / 9.43
-Otra área (humano < 20) : máximo 20.0 · 0 falsos positivos > 30
+Calibración (30 pares)  : Spearman 0.9720 [IC 95%: 0.924–0.984]
+Test reservado (20)     : Spearman 0.9052 [IC 95%: 0.679–0.956]
+Pearson del test        : 0.8032
+MAE / RMSE del test     : 3.92 / 8.03
+Otra área (humano < 20) : máximo 18.5 · 0 falsos positivos > 30
 ```
+
+El test no se vuelve a tocar después de reportar esos números.
 
 Las anclas quedan en `src/models/calibracion.json` con `a1`, `a2`, `a3`, el
 split, la cantidad de pares y la fecha. Si el archivo no existe, el sistema usa
@@ -802,6 +828,32 @@ uv run python scripts/build_rating_pairs.py --n 50
 ```bash
 uv run python scripts/eval_skills_gazetteer.py   # calidad del diccionario de habilidades
 uv run python scripts/eval_cv_reales.py          # extracción sobre CVs reales
+uv run python scripts/ablation_sections.py       # ablación NER + tabla de dependencias
+```
+
+Set sintético versionado (no requiere datos reales):
+
+```bash
+uv run python scripts/make_synthetic_benchmark.py
+uv run python scripts/eval_match.py \
+  --archivo data/benchmarks_sample/pares_calificados.csv --split all
+```
+
+Validación complementaria (30 pares anonimizados; en esta corrida 9 buenos y
+21 controles):
+
+```bash
+uv run python scripts/prepare_external_validation.py
+# Enviar solo data/benchmarks/externo/planilla_ciega.csv al calificador
+# Si usó escala 1–10, normalizar con --escala-max 10
+uv run python scripts/import_external_ratings.py \
+  --candidatos data/benchmarks/externo/candidatos.csv \
+  --entrada data/benchmarks/externo/planilla_ciega_completada.csv \
+  --escala-max 10
+uv run python scripts/eval_match.py \
+  --archivo data/benchmarks/externo/pares_externos.csv \
+  --buenos /dev/null \
+  --split test --json models/match_report_externo.json
 ```
 
 Estos reportes se guardan en `models/*.json` para auditoría.
@@ -816,12 +868,15 @@ Estos reportes se guardan en `models/*.json` para auditoría.
 | Parseabilidad sintética | 60/60 | `build_test_pdfs.py` + `eval_parseability.py` |
 | Parseabilidad real | 210/210 | requiere los 221 PDFs del equipo |
 | Spearman de similitud | 0,9530 | requiere las 50 notas humanas |
-| Spearman del match final | 0,9510 | `eval_match.py` (50 notas humanas) |
-| Pearson del match | 0,8028 | requiere las 50 notas humanas |
-| MAE del match | 3,91 | requiere las 50 notas humanas |
-| Anclas de calibración | a1=0,0400 · a2=0,0480 · a3=0,16 | `fit_calibration.py` (provisional) |
+| Spearman del match (calibración) | 0,9720 | `eval_match.py --split calibracion` |
+| Spearman del match (test congelado) | 0,9052 | `eval_match.py --split test` |
+| Pearson del match (test) | 0,8032 | requiere las notas humanas |
+| MAE del match (test) | 3,92 | requiere las notas humanas |
+| Anclas de calibración | a1=0,0400 · a2=0,0480 · a3=0,16 | `fit_calibration.py` (solo calibración) |
+| ATS con NER vs. sin NER (test) | 98,75 vs. 90,62 | `ablation_sections.py` |
+| Match con NER vs. sin NER (test) | 15,66 vs. 15,66 | `ablation_sections.py` |
 | F1 de entidades (secundaria) | 0,4679 | `train_ner.py` (puede variar) |
-| Pruebas en total | 67/67 | `pytest -q` |
+| Pruebas en total | todas en verde | `pytest -q` |
 
 ---
 
@@ -835,7 +890,7 @@ permite:
 | Entrenar el NER | **Sí** | DataTurks + los dos repos de referencia. |
 | F1 de secciones ≈ 0,95 | **Sí** | El conjunto de prueba sale de DataTurks; puede variar unas centésimas. |
 | Parseabilidad sintética 60/60 | **Sí** | Los PDFs se generan con `fpdf2` y `Pillow`. |
-| Las 67 pruebas (API + núcleo + scoring) | **Sí** | Generan sus propios PDFs; sólo necesitan el modelo. |
+| Las pruebas (API + núcleo + scoring + split + set sintético) | **Sí** | Generan sus propios PDFs; sólo necesitan el modelo. |
 | Parseabilidad real 210/210 | **No** | Requiere los 221 PDFs del equipo y sus etiquetas. |
 | Spearman 0,9530 | **No** | Requiere las 50 calificaciones humanas del equipo. |
 | Tiempos de respuesta exactos | **No** | Dependen del hardware. El orden de magnitud sí se reproduce. |
@@ -939,7 +994,7 @@ pdf.output("/tmp/cv_ejemplo.pdf")
 print("Creado: /tmp/cv_ejemplo.pdf")
 PY
 
-.venv/bin/python /tmp/crear_cv_ejemplo.py
+uv run python /tmp/crear_cv_ejemplo.py
 ```
 
 Después subilo desde Swagger con la oferta de ejemplo de
@@ -976,7 +1031,7 @@ img.save("/tmp/cv_escaneado.pdf", "PDF")
 print("Creado: /tmp/cv_escaneado.pdf")
 PY
 
-.venv/bin/python /tmp/crear_pdf_escaneado.py
+uv run python /tmp/crear_pdf_escaneado.py
 ```
 
 Subilo desde Swagger o probalo con:

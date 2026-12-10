@@ -53,7 +53,7 @@
       </div>
       <p class="note">
         Estado actual: MVP funcional con API REST en FastAPI y Swagger. La demo
-        interactiva y las mejoras de la interfaz quedan para la entrega del trabajo final.
+        interactiva y las mejoras de interfaz quedan como trabajo futuro.
       </p>
     </div>
   </section>
@@ -92,15 +92,16 @@
     <div class="container">
       <h2>Resultados</h2>
       <p class="lead">
-        La calibración se midió contra 50 pares CV-oferta calificados a mano.
-        El match final ordena los pares de forma muy cercana a las notas humanas
-        y mantiene separados los CVs de otras áreas.
+        La calibración se midió contra 50 pares CV-oferta calificados a mano,
+        separados en 30 de calibración y 20 de test. El match del MVP ordena los
+        pares de forma cercana a las notas humanas y mantiene separados los CVs
+        de otras áreas.
       </p>
 
       <div class="stats">
         <div class="stat-card">
-          <div class="value">0,9510</div>
-          <div class="label">Spearman del match</div>
+          <div class="value">0,9052</div>
+          <div class="label">Spearman del match (test)</div>
         </div>
         <div class="stat-card">
           <div class="value">0,953</div>
@@ -111,8 +112,8 @@
           <div class="label">Parseabilidad en PDFs de prueba</div>
         </div>
         <div class="stat-card">
-          <div class="value">3,91</div>
-          <div class="label">MAE del match</div>
+          <div class="value">3,92</div>
+          <div class="label">MAE del match (test)</div>
         </div>
       </div>
 
@@ -120,10 +121,12 @@
         <img src="img/resultados.png" alt="Gráfico de match del sistema contra la calificación humana">
       </div>
       <p class="note">
-        Muestra: 50 pares sobre 25 CVs. Los CVs de otras áreas no superan 20,0 de
-        match y no hay falsos positivos por encima de 30. El benchmark de pares
-        buenos está pendiente de ampliar. Las limitaciones y el detalle técnico
-        están en el README y en docs/informe/.
+        Estos resultados corresponden al MVP con mejoras internas; no son la
+        métrica de la entrega final. Test congelado: 20 pares sobre 7 CVs; en
+        calibración el Spearman fue 0,9720. No hubo calificador externo. Los CVs
+        de otras áreas no superan 18,5 de match y no hay falsos positivos por
+        encima de 30. Las limitaciones y el detalle técnico están en el README y
+        en docs/informe/.
       </p>
     </div>
   </section>

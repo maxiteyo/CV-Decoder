@@ -1,0 +1,14 @@
+Data Analyst
+Northwind Analytics
+
+Responsibilities:
+Build dashboards, maintain SQL reports and communicate findings to product and sales teams.
+
+Requirements:
+Python, SQL, Excel, Power BI and strong analytical skills
+
+Nice to have:
+Tableau, statistics and experience with A/B testing
+
+Benefits:
+Health insurance, learning budget and hybrid work
