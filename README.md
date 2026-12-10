@@ -150,7 +150,7 @@ El motor del MVP ordena los pares de forma muy cercana a las calificaciones huma
 |---|---:|---:|
 | Spearman del match (test reservado) | 0,61 (fórmula inicial de cuatro dimensiones) | **0,9052** [IC 95%: 0,679–0,956] |
 | Spearman del match (calibración) | No medido en la fórmula inicial | **0,9720** [IC 95%: 0,924–0,984] |
-| Spearman de similitud | No medido en la fórmula inicial | **0,9530** |
+| Spearman de similitud | No medido en la fórmula inicial | **0,9521** |
 | F1 de secciones | No medido en la fórmula inicial | **0,953** |
 | Parseabilidad correcta | No medido en la fórmula inicial | **100%** en 210 PDFs reales únicos y 60 sintéticos |
 | MAE del match (test) | No aplica | **3,92** |

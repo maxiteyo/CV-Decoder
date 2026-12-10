@@ -112,7 +112,7 @@ def main() -> None:
     parser.add_argument(
         "--archivo",
         type=Path,
-        default=config.BENCHMARKS_DIR / "pares_para_calificar.csv",
+        default=config.pares_path(),
     )
     parser.add_argument("--max", type=int, default=0, help="Limitar cantidad de pares (0 = todos).")
     parser.add_argument(

@@ -299,7 +299,7 @@ uv run python scripts/cliente_api.py \
 | Opción | Para qué |
 |---|---|
 | `--pdf` | Ruta del CV (obligatoria). |
-| `--par` | ID de par de `data/benchmarks/pares_para_calificar.csv` (ej. `par_005`). |
+| `--par` | ID de par de `data/benchmarks/pares_calificados.csv` (o de la planilla cruda `pares_para_calificar.csv`; ej. `par_005`). |
 | `--oferta` | Texto de la oferta entre comillas. |
 | `--oferta-archivo` | Archivo `.txt` con la oferta. |
 | `--motor` | `tfidf` (por defecto), `embeddings` o `embeddings_fragmentos`. |
@@ -436,7 +436,7 @@ uv run pytest -q       # resumen
 uv run pytest -v       # nombre por nombre
 ```
 
-Resultado: **67 passed** en ~15 s (el modelo se carga una vez).
+Resultado: **100 passed** en ~15 s (el modelo se carga una vez).
 
 Qué cubren:
 
@@ -505,7 +505,7 @@ con el texto ya extraído tarda 0,05–0,20 s.
 5. Subir el CV escaneado → mostrar el **422** con `PDF_SIN_TEXTO` y la sugerencia.
 6. Poner una oferta de dos palabras → mostrar **422** `OFERTA_MUY_CORTA`.
 7. Mostrar la pestaña **Schemas** de Swagger: el contrato es público.
-8. Cerrar con `uv run pytest -q` → **67 passed**.
+8. Cerrar con `uv run pytest -q` → **100 passed**.
 9. (Opcional) Mostrar `scripts/cliente_api.py` para probar sin navegador.
 
 Frase para el jurado: *"La API no guarda el CV, no requiere login y rechaza con

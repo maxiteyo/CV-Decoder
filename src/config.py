@@ -22,6 +22,19 @@ JOB_SKILLS_CSV = RAW_DIR / "habilidades" / "job_skills.csv"
 POSTINGS_CSV = RAW_DIR / "vacantes" / "postings.csv"
 REFS_DIR = RAW_DIR / "referencias"
 
+# --- Benchmark de pares CV-oferta ---
+# `pares_calificados.csv` es el contrato de datos con `split`; la planilla
+# cruda queda como fallback para clones donde todavía no se corrió
+# `scripts/split_pairs.py`.
+PAIRS_PATH = BENCHMARKS_DIR / "pares_calificados.csv"
+PAIRS_RAW_PATH = BENCHMARKS_DIR / "pares_para_calificar.csv"
+
+
+def pares_path() -> Path:
+    """CSV de pares con split si existe; si no, la planilla cruda."""
+    return PAIRS_PATH if PAIRS_PATH.exists() else PAIRS_RAW_PATH
+
+
 # --- Salidas procesadas ---
 NER_DIR = PROCESSED_DIR / "ner"
 

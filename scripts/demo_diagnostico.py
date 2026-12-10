@@ -27,7 +27,7 @@ def main() -> None:
     parser.add_argument("--pdf", type=Path, default=None, help="PDF real a analizar (usa la oferta de --par).")
     args = parser.parse_args()
 
-    csv_path = config.BENCHMARKS_DIR / "pares_para_calificar.csv"
+    csv_path = config.pares_path()
     if not csv_path.exists():
         print("No existe la planilla de pares. Corré scripts/build_rating_pairs.py")
         return

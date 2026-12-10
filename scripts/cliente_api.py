@@ -33,7 +33,7 @@ def _leer_oferta(args) -> str:
     if args.oferta_archivo:
         return args.oferta_archivo.read_text(encoding="utf-8")
     if args.par:
-        ruta = config.BENCHMARKS_DIR / "pares_para_calificar.csv"
+        ruta = config.pares_path()
         if not ruta.exists():
             sys.exit(f"No existe {ruta}. Ejecutá scripts/build_rating_pairs.py primero.")
         with open(ruta, encoding="utf-8", newline="") as archivo:

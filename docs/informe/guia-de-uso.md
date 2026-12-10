@@ -713,9 +713,9 @@ muy distintas.
 | `FORMATO_NO_SOPORTADO` o `NO_ES_PDF` | El archivo no es un PDF real o no empieza con `%PDF`. | Convertilo a PDF desde el documento original. |
 | `PDF_MUY_GRANDE` | Supera los 5 MB. | Comprimí el PDF o reducí la calidad de las imágenes. |
 | `ERROR_INTERNO` (500) | Falló algo inesperado. | Mirá la terminal donde corre la API: el error completo queda en el log. |
-| `No existe .../pares_para_calificar.csv` | No está la planilla del equipo. | Generala con `uv run python scripts/build_rating_pairs.py` (necesita `postings.csv`) o usá `--oferta` en lugar de `--par`. |
+| `No existe .../pares_calificados.csv` (o la planilla cruda) | No está el benchmark del equipo. | Generalo con `uv run python scripts/build_rating_pairs.py` + `split_pairs.py` (necesita `postings.csv`) o usá `--oferta` en lugar de `--par`. |
 | `No existe .../test.jsonl` | No se generó el dataset. | Corré primero `uv run python scripts/build_ner_dataset.py`. |
-| `en_core_web_sm` no encontrado | Falta el modelo base de spaCy. | `uv sync` (ya viene en `uv.lock`) o `uv run python -m spacy download en_core_web_sm`. |
+| `en_core_web_sm` no encontrado | Falta el modelo base de spaCy (solo hace falta para reentrenar el NER; la app usa el modelo del release). | `uv run python -m spacy download en_core_web_sm`. |
 | Kaggle devuelve 401/403 | Falta el token o no aceptaste las condiciones del dataset. | Configurá `~/.kaggle/kaggle.json` y aceptá las reglas en la página del dataset. |
 | `torch` no se instala | Se está buscando en el índice equivocado. | Instalá primero con `--index-url https://download.pytorch.org/whl/cpu`. |
 | `Python 3.10` u `3.11` | Las versiones fijadas de `numpy`/`pandas` piden 3.12+. | Instalá Python 3.12 y recreá `.venv`. |
@@ -867,7 +867,7 @@ Estos reportes se guardan en `models/*.json` para auditoría.
 | Exactitud por sección | 0,9118 | `eval_sections.py` |
 | Parseabilidad sintética | 60/60 | `build_test_pdfs.py` + `eval_parseability.py` |
 | Parseabilidad real | 210/210 | requiere los 221 PDFs del equipo |
-| Spearman de similitud | 0,9530 | requiere las 50 notas humanas |
+| Spearman de similitud | 0,9521 | requiere las 50 notas humanas |
 | Spearman del match (calibración) | 0,9720 | `eval_match.py --split calibracion` |
 | Spearman del match (test congelado) | 0,9052 | `eval_match.py --split test` |
 | Pearson del match (test) | 0,8032 | requiere las notas humanas |
@@ -892,7 +892,7 @@ permite:
 | Parseabilidad sintética 60/60 | **Sí** | Los PDFs se generan con `fpdf2` y `Pillow`. |
 | Las pruebas (API + núcleo + scoring + split + set sintético) | **Sí** | Generan sus propios PDFs; sólo necesitan el modelo. |
 | Parseabilidad real 210/210 | **No** | Requiere los 221 PDFs del equipo y sus etiquetas. |
-| Spearman 0,9530 | **No** | Requiere las 50 calificaciones humanas del equipo. |
+| Spearman 0,9521 | **No** | Requiere las 50 calificaciones humanas del equipo. |
 | Tiempos de respuesta exactos | **No** | Dependen del hardware. El orden de magnitud sí se reproduce. |
 
 Los datos que faltan **no son un error de instalación**: se excluyeron a propósito

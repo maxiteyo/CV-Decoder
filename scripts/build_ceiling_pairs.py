@@ -261,7 +261,7 @@ def main() -> None:
 
     # Los 50 pares ya calificados quedan afuera: se buscan pares NUEVOS.
     ya_usados = set()
-    calificados = config.BENCHMARKS_DIR / "pares_para_calificar.csv"
+    calificados = config.pares_path()
     if calificados.exists():
         with open(calificados, encoding="utf-8", newline="") as handle:
             ya_usados = {row["cv_id"] for row in csv.DictReader(handle)}

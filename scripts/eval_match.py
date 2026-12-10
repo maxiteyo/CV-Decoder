@@ -139,7 +139,8 @@ def main() -> int:
     parser.add_argument(
         "--archivo",
         type=Path,
-        default=config.BENCHMARKS_DIR / "pares_para_calificar.csv",
+        default=config.pares_path(),
+        help="CSV con los pares y la nota humana (por defecto, el que tenga split).",
     )
     parser.add_argument(
         "--buenos",
