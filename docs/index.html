@@ -45,15 +45,21 @@
       <p class="lead">
         El MVP recibe un CV en PDF y el texto de una oferta, y devuelve un JSON con
         el puntaje ATS, el match con la vacante, los requisitos faltantes y la
-        similitud. La interfaz web interactiva todavía no está implementada; esta
-        página muestra la salida real del motor y el enlace al repositorio.
+        similitud. La demo interactiva está implementada en Vue 3 + PrimeVue y se
+        sirve junto a la API desde un único proceso local.
       </p>
       <div class="demo-media">
         <img src="img/demo.png" alt="Ejemplo de salida JSON del diagnóstico de CV-Decoder">
       </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="demo/">Abrir demo interactiva</a>
+        <a class="btn btn-secondary" href="https://github.com/maxiteyo/CV-Decoder#demo">Cómo correrla localmente</a>
+      </div>
       <p class="note">
-        Estado actual: MVP funcional con API REST en FastAPI y Swagger. La demo
-        interactiva y las mejoras de interfaz quedan como trabajo futuro.
+        La demo interactiva necesita el backend FastAPI corriendo en tu máquina
+        (<code>uv run python scripts/serve_demo.py</code>). Esta página de GitHub Pages
+        es estática y no puede ejecutar la API; acá queda la documentación, la
+        arquitectura y los resultados.
       </p>
     </div>
   </section>

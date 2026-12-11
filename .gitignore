@@ -24,6 +24,12 @@ models/*
 venv/
 env/
 
+# --- Frontend (Node) ---
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
 # --- Python ---
 __pycache__/
 *.py[cod]

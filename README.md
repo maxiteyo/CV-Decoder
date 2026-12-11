@@ -36,13 +36,26 @@
 
 ## Demo
 
-El MVP devuelve un diagnóstico estructurado en JSON a partir de un CV en PDF y el texto de una oferta laboral. La demostración pública es una página estática con el resumen del proyecto, las métricas principales y un ejemplo de salida; la interfaz interactiva queda como mejora futura.
+El MVP devuelve un diagnóstico estructurado en JSON a partir de un CV en PDF y el texto de una oferta laboral.
+
+- **Demo estática (GitHub Pages):** https://maxiteyo.github.io/CV-Decoder/ — landing, arquitectura, métricas y ejemplo de salida JSON.
+- **Demo interactiva (local):** interfaz web en Vue 3 + PrimeVue para subir PDF, pegar oferta y ver el diagnóstico completo con radar de dimensiones, skills con evidencia, requisitos y metadatos.
 
 ![Ejemplo de salida del diagnóstico](docs/img/demo.png)
 
-**Demo en vivo:** https://maxiteyo.github.io/CV-Decoder/
+**Para probar la demo interactiva:**
+```bash
+# Opción 1: desarrollo (dos terminales)
+uv run python scripts/serve_demo.py          # Terminal 1: API + landing + demo build en :8000
+cd frontend && npm run dev                   # Terminal 2: Vite dev server en :5173
 
-La página se publica con GitHub Pages desde la rama `main`, carpeta `/docs`. La API se puede probar localmente con Swagger en `http://127.0.0.1:8000/docs`; las instrucciones están en [Uso](#uso).
+# Opción 2: producción local (un solo comando)
+cd frontend && npm run build && cd ..
+uv run python scripts/serve_demo.py --no-reload   # Sirve todo en http://localhost:8000
+```
+Luego abrir http://localhost:8000/demo/ (o http://localhost:5173/ en desarrollo).
+
+La API se puede probar también con Swagger en `http://127.0.0.1:8000/docs`; las instrucciones están en [Uso](#uso).
 
 ---
 
@@ -66,6 +79,7 @@ El enfoque prioriza explicabilidad y reproducibilidad: usa TF-IDF calibrado como
 
 ### Construido con
 
+**Backend / IA:**
 - [Python 3.12](https://www.python.org/)
 - [FastAPI](https://fastapi.tiangolo.com/)
 - [spaCy](https://spacy.io/)
@@ -74,6 +88,12 @@ El enfoque prioriza explicabilidad y reproducibilidad: usa TF-IDF calibrado como
 - [pandas](https://pandas.pydata.org/) y [NumPy](https://numpy.org/)
 - [pytest](https://pytest.org/)
 - [uv](https://docs.astral.sh/uv/)
+
+**Frontend (demo interactiva):**
+- [Vue 3](https://vuejs.org/) + [Vite 6](https://vitejs.dev/)
+- [PrimeVue 4](https://primevue.org/) + [Aura Theme](https://primevue.org/theming/)
+- [PrimeIcons](https://primevue.org/icons/) + [Chart.js 4](https://www.chartjs.org/)
+- [Pinia](https://pinia.vuejs.org/) (state mínimo)
 
 ---
 
@@ -411,7 +431,7 @@ La guía general, los errores frecuentes y los detalles de cada endpoint están 
 
 ## Roadmap
 
-- [ ] Interfaz web o demo interactiva para una etapa posterior.
+- [x] Interfaz web interactiva (Vue 3 + PrimeVue) servida junto a la API en local.
 - [ ] NER específico para español y mejor cobertura multilingüe.
 - [ ] Modelo de scoring entrenado con un set de pares más grande.
 - [ ] OCR para PDFs escaneados.
