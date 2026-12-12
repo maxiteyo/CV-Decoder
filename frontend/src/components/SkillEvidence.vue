@@ -1,94 +1,193 @@
 <script setup>
 import { computed } from 'vue'
+import AppChip from './ui/AppChip.vue'
 
 const props = defineProps({
   evidencia: { type: Object, default: () => ({}) }
 })
 
-const secciones = computed(() => [
-  { key: 'en_experiencia', label: 'En experiencia', icon: 'pi pi-briefcase', class: 'experiencia', color: '#059669' },
-  { key: 'en_resumen', label: 'En resumen', icon: 'pi pi-align-left', class: 'resumen', color: '#2563eb' },
-  { key: 'en_educacion', label: 'En educación', icon: 'pi pi-graduation-cap', class: 'educacion', color: '#d97706' },
-  { key: 'solo_en_lista', label: 'Solo en lista', icon: 'pi pi-list', class: 'lista', color: '#64748b' }
-])
-
-function totalSkills() {
-  return secciones.value.reduce((sum, s) => sum + (props.evidencia?.[s.key]?.length || 0), 0)
-}
+const experiencia = computed(() => props.evidencia?.en_experiencia || [])
+const otraEvidencia = computed(() => {
+  const unicas = new Set([
+    ...(props.evidencia?.en_resumen || []),
+    ...(props.evidencia?.en_educacion || [])
+  ])
+  return [...unicas]
+})
+const soloLista = computed(() => props.evidencia?.solo_en_lista || [])
+const total = computed(() => experiencia.value.length + otraEvidencia.value.length + soloLista.value.length)
+const confianza = computed(() => props.evidencia?.confianza || '')
 </script>
 
 <template>
   <div>
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-      <h3 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-        <span class="pi pi-code" /> Habilidades con evidencia
-      </h3>
-      <span
-        v-if="totalSkills() > 0"
-        class="badge-count cumplidos"
-      >{{ totalSkills() }} skills</span>
-      <span
-        v-else
-        style="color: var(--text-color-secondary); font-size: 0.875rem;"
-      >No se detectaron habilidades</span>
+    <h2 class="card-title">
+      Habilidades detectadas
+    </h2>
+
+    <div
+      v-if="!total"
+      class="empty-state"
+    >
+      No se detectaron habilidades en el CV.
     </div>
 
     <div
-      v-for="sec in secciones"
-      :key="sec.key"
-      style="margin-bottom: 1.5rem;"
+      v-if="experiencia.length"
+      class="skill-group"
     >
-      <div
-        v-if="evidencia[sec.key]?.length"
-        style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;"
-      >
-        <span
-          :style="{ color: sec.color }"
-          class="pi"
-          :class="sec.icon"
-        />
-        <span style="font-weight: 500; text-transform: capitalize;">{{ sec.label }}</span>
-        <span
-          class="badge-count"
-          :class="sec.class"
-        >{{ evidencia[sec.key].length }}</span>
+      <div class="skill-head">
+        <h3 class="skill-title">
+          Con evidencia en experiencia
+        </h3>
+        <span class="skill-count">{{ experiencia.length }}</span>
       </div>
-
-      <div
-        v-if="evidencia[sec.key]?.length"
-        style="display: flex; flex-wrap: wrap; gap: 0.375rem;"
-      >
-        <Tag
-          v-for="skill in evidencia[sec.key]"
-          :key="skill"
-          :value="skill"
-          :class="[`skill-tag`, sec.class]"
-          style="cursor: default;"
-        />
+      <div class="chip-row">
+        <AppChip
+          v-for="skill in experiencia"
+          :key="`exp-${skill}`"
+          variant="success"
+          check
+        >
+          {{ skill }}
+        </AppChip>
       </div>
-
-      <p
-        v-else
-        style="margin: 0; font-size: 0.8125rem; color: var(--text-color-secondary); padding: 0.5rem 0;"
-      >
-        <span
-          :style="{ color: sec.color }"
-          class="pi"
-          :class="sec.icon"
-        />
-        {{ sec.label }}: <em>ninguna</em>
-      </p>
     </div>
 
     <div
-      v-if="evidencia.confianza"
-      style="padding-top: 1rem; border-top: 1px solid var(--surface-border); display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; color: var(--text-color-secondary);"
+      v-if="otraEvidencia.length"
+      class="skill-group"
+    >
+      <div class="skill-head">
+        <h3 class="skill-title">
+          También en resumen o educación
+        </h3>
+        <span class="skill-count">{{ otraEvidencia.length }}</span>
+      </div>
+      <div class="chip-row">
+        <AppChip
+          v-for="skill in otraEvidencia"
+          :key="`otra-${skill}`"
+          variant="success"
+          check
+        >
+          {{ skill }}
+        </AppChip>
+      </div>
+    </div>
+
+    <div
+      v-if="soloLista.length"
+      class="skill-group"
+    >
+      <div class="skill-head">
+        <h3 class="skill-title">
+          Solo en lista, sin respaldo
+        </h3>
+        <span class="skill-count">{{ soloLista.length }}</span>
+      </div>
+      <div class="chip-row">
+        <AppChip
+          v-for="skill in soloLista"
+          :key="`lista-${skill}`"
+          variant="dashed"
+        >
+          {{ skill }}
+        </AppChip>
+      </div>
+    </div>
+
+    <div
+      v-if="confianza"
+      class="confidence"
     >
       <span
-        class="pi pi-shield"
-        :style="{ color: evidencia.confianza === 'alta' ? '#059669' : evidencia.confianza === 'media' ? '#d97706' : '#ef4444' }"
+        class="confidence-dot"
+        :class="`is-${confianza}`"
+        aria-hidden="true"
       />
-      <span>Confianza en extracción: <strong>{{ evidencia.confianza }}</strong></span>
+      Confianza en extracción:
+      <strong>{{ confianza }}</strong>
     </div>
   </div>
 </template>
+
+<style scoped>
+.empty-state {
+  margin-top: 14px;
+  color: var(--color-text-soft);
+  font-size: 14px;
+}
+
+.skill-group {
+  padding: 18px 0;
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.skill-group:first-of-type {
+  margin-top: 16px;
+}
+
+.skill-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.skill-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.skill-count {
+  flex: none;
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-track);
+  color: var(--color-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.confidence {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-soft);
+  color: var(--color-text-soft);
+  font-size: 13px;
+}
+
+.confidence strong {
+  color: var(--color-text);
+}
+
+.confidence-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-text-soft);
+}
+
+.confidence-dot.is-alta {
+  background: var(--color-success);
+}
+
+.confidence-dot.is-baja {
+  background: var(--color-warning);
+}
+</style>

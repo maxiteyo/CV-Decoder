@@ -1,65 +1,85 @@
 <script setup>
+import AppProgressBar from './ui/AppProgressBar.vue'
+
 defineProps({
   dimensiones: { type: Array, required: true }
 })
+
+function tono(valor) {
+  if (valor >= 70) return 'success'
+  if (valor >= 40) return 'warning'
+  return 'danger'
+}
+
+function color(valor) {
+  if (valor >= 70) return 'var(--color-success-text)'
+  if (valor >= 40) return 'var(--color-warning-text)'
+  return 'var(--color-danger-text)'
+}
+
+function detalleResumen(detalle) {
+  if (!detalle || typeof detalle !== 'object') return ''
+  return Object.entries(detalle)
+    .filter(([, valor]) => valor !== null && valor !== undefined && valor !== '')
+    .map(([clave, valor]) => `${clave}: ${Array.isArray(valor) ? valor.join(', ') : valor}`)
+    .join(' · ')
+}
 </script>
 
 <template>
-  <div>
-    <h4 style="margin: 0 0 1rem; font-size: 0.875rem; font-weight: 600; color: var(--text-color-secondary); text-transform: uppercase; letter-spacing: 0.05em;">
-      Detalle por dimensión
-    </h4>
+  <div class="dimension-list">
     <div
       v-for="dim in dimensiones"
       :key="dim.key"
-      class="dimension-bar"
+      class="dimension-row"
+      :title="detalleResumen(dim.detalle)"
     >
-      <div class="dimension-label">
-        <span
-          class="dimension-name"
-          style="display: flex; align-items: center; gap: 0.5rem;"
+      <div class="dimension-meta">
+        <span class="dimension-name">{{ dim.label }}</span>
+        <strong
+          class="dimension-value"
+          :style="{ color: color(dim.value) }"
         >
-          <span
-            :style="{ color: dim.color }"
-            class="pi"
-            :class="dim.icon"
-          />
-          {{ dim.label }}
-        </span>
-        <span class="dimension-value">{{ dim.value.toFixed(1) }}</span>
+          {{ Math.round(dim.value) }}
+        </strong>
       </div>
-      <ProgressBar
+      <AppProgressBar
         :value="dim.value"
-        :show-value="false"
-        :style="{ '--progress-bar-background': dim.color }"
-        style="height: 8px; border-radius: 4px;"
+        :tone="tono(dim.value)"
+        :height="8"
       />
-      <div
-        v-if="dim.detalle && Object.keys(dim.detalle).length"
-        style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-color-secondary);"
-      >
-        <span
-          v-for="(v, k) in dim.detalle"
-          :key="k"
-          style="margin-right: 1rem;"
-        >
-          {{ k }}: {{ typeof v === 'number' ? v.toFixed(1) : v }}
-        </span>
-      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* Estilos para ProgressBar de PrimeVue con color custom */
-:deep(.p-progressbar) {
-  background: var(--surface-border);
-  border-radius: 4px;
-  overflow: hidden;
+.dimension-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-:deep(.p-progressbar-value) {
-  background: var(--progress-bar-background, var(--primary-color));
-  transition: width 0.5s ease-out;
+.dimension-row {
+  min-width: 0;
+}
+
+.dimension-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.dimension-name {
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dimension-value {
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
 }
 </style>

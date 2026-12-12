@@ -1,137 +1,247 @@
 <script setup>
 import { computed } from 'vue'
+import AppChip from './ui/AppChip.vue'
+import AppProgressBar from './ui/AppProgressBar.vue'
 
 const props = defineProps({
   requisitos: { type: Object, default: () => ({}) }
 })
 
-const obligatorios = computed(() => props.requisitos?.obligatorios_faltantes || [])
-const obligatoriosCumplidos = computed(() => props.requisitos?.obligatorios_cumplidos || [])
-const deseables = computed(() => props.requisitos?.deseables_faltantes || [])
-const deseablesCumplidos = computed(() => props.requisitos?.deseables_cumplidos || [])
+const grupos = computed(() => {
+  const req = props.requisitos || {}
+  const obligatoriosCumplidos = req.obligatorios_cumplidos || []
+  const obligatoriosFaltantes = req.obligatorios_faltantes || []
+  const deseablesCumplidos = req.deseables_cumplidos || []
+  const deseablesFaltantes = req.deseables_faltantes || []
+
+  const lista = []
+
+  if (obligatoriosCumplidos.length + obligatoriosFaltantes.length) {
+    lista.push({
+      key: 'obligatorios',
+      label: 'Obligatorios',
+      cumplidos: obligatoriosCumplidos,
+      faltantes: obligatoriosFaltantes,
+      chipVariant: 'danger'
+    })
+  }
+
+  if (deseablesCumplidos.length + deseablesFaltantes.length) {
+    lista.push({
+      key: 'deseables',
+      label: 'Deseables',
+      cumplidos: deseablesCumplidos,
+      faltantes: deseablesFaltantes,
+      chipVariant: 'warning'
+    })
+  }
+
+  return lista
+})
+
+const beneficios = computed(() => props.requisitos?.beneficios || [])
+
+function total(grupo) {
+  return grupo.cumplidos.length + grupo.faltantes.length
+}
+
+function porcentaje(grupo) {
+  const todo = total(grupo)
+  return todo ? Math.round((grupo.cumplidos.length / todo) * 100) : 0
+}
+
+function tono(valor) {
+  if (valor >= 70) return 'success'
+  if (valor >= 40) return 'warning'
+  return 'danger'
+}
+
+function color(valor) {
+  if (valor >= 70) return 'var(--color-success-text)'
+  if (valor >= 40) return 'var(--color-warning-text)'
+  return 'var(--color-danger-text)'
+}
 </script>
 
 <template>
   <div>
-    <h3 style="margin: 0 0 1rem; display: flex; align-items: center; gap: 0.5rem;">
-      <span class="pi pi-clipboard" /> Requisitos de la oferta
-    </h3>
+    <h2 class="card-title">
+      Requisitos de la oferta
+    </h2>
 
-    <!-- Obligatorios -->
-    <div style="margin-bottom: 1.5rem;">
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
-        <span
-          class="pi pi-exclamation-triangle"
-          style="color: #ef4444;"
-        />
-        <span style="font-weight: 600; color: #ef4444;">Obligatorios</span>
-        <span class="badge-count obligatorios">{{ obligatorios.length }} faltantes</span>
-        <span class="badge-count cumplidos">{{ obligatoriosCumplidos.length }} cumplidos</span>
-      </div>
-
-      <div
-        v-if="obligatoriosCumplidos.length"
-        style="margin-bottom: 0.75rem;"
-      >
-        <span style="font-size: 0.8125rem; color: var(--text-color-secondary); margin-right: 0.5rem;">Cumplidos:</span>
-        <Tag
-          v-for="req in obligatoriosCumplidos"
-          :key="req"
-          :value="req"
-          severity="success"
-          style="margin: 0.125rem; font-size: 0.75rem;"
-        />
-      </div>
-
-      <div
-        v-if="obligatorios.length"
-        style="display: flex; flex-wrap: wrap; gap: 0.375rem;"
-      >
-        <Tag
-          v-for="req in obligatorios"
-          :key="req"
-          :value="req"
-          severity="danger"
-          style="font-size: 0.75rem;"
-        />
-      </div>
-
-      <p
-        v-else-if="!obligatoriosCumplidos.length"
-        style="margin: 0; font-size: 0.8125rem; color: var(--text-color-secondary);"
-      >
-        No se detectaron requisitos obligatorios en la oferta
-      </p>
-    </div>
-
-    <Divider />
-
-    <!-- Deseables -->
-    <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
-        <span
-          class="pi pi-star"
-          style="color: #d97706;"
-        />
-        <span style="font-weight: 600; color: #d97706;">Deseables</span>
-        <span class="badge-count deseables">{{ deseables.length }} faltantes</span>
-        <span class="badge-count cumplidos">{{ deseablesCumplidos.length }} cumplidos</span>
-      </div>
-
-      <div
-        v-if="deseablesCumplidos.length"
-        style="margin-bottom: 0.75rem;"
-      >
-        <span style="font-size: 0.8125rem; color: var(--text-color-secondary); margin-right: 0.5rem;">Cumplidos:</span>
-        <Tag
-          v-for="req in deseablesCumplidos"
-          :key="req"
-          :value="req"
-          severity="info"
-          style="margin: 0.125rem; font-size: 0.75rem;"
-        />
-      </div>
-
-      <div
-        v-if="deseables.length"
-        style="display: flex; flex-wrap: wrap; gap: 0.375rem;"
-      >
-        <Tag
-          v-for="req in deseables"
-          :key="req"
-          :value="req"
-          severity="warn"
-          style="font-size: 0.75rem;"
-        />
-      </div>
-
-      <p
-        v-else-if="!deseablesCumplidos.length"
-        style="margin: 0; font-size: 0.8125rem; color: var(--text-color-secondary);"
-      >
-        No se detectaron requisitos deseables en la oferta
-      </p>
-    </div>
-
-    <!-- Nota sobre beneficios -->
     <div
-      v-if="props.requisitos?.beneficios?.length"
-      style="margin-top: 1.5rem; padding: 1rem; background: var(--surface-section); border-radius: var(--radius); border: 1px solid var(--surface-border);"
+      v-if="!grupos.length"
+      class="empty-state"
     >
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+      No se detectaron requisitos obligatorios ni deseables en la oferta.
+    </div>
+
+    <div
+      v-for="grupo in grupos"
+      :key="grupo.key"
+      class="req-group"
+    >
+      <div class="req-head">
+        <h3 class="req-label">
+          {{ grupo.label }}
+        </h3>
         <span
-          class="pi pi-gift"
-          style="color: #7c3aed;"
-        />
-        <span style="font-weight: 600; color: #7c3aed;">Beneficios (no afectan el match)</span>
+          class="req-count"
+          :style="{ color: color(porcentaje(grupo)) }"
+        >
+          {{ grupo.cumplidos.length }} de {{ total(grupo) }} cumplidos
+        </span>
       </div>
-      <Tag
-        v-for="b in props.requisitos.beneficios"
-        :key="b"
-        :value="b"
-        severity="secondary"
-        style="margin: 0.125rem; font-size: 0.75rem;"
+
+      <AppProgressBar
+        :value="porcentaje(grupo)"
+        :tone="tono(porcentaje(grupo))"
+        :height="8"
       />
+
+      <div
+        v-if="grupo.cumplidos.length"
+        class="chip-row"
+      >
+        <span class="chip-row-label">Cumplidos</span>
+        <AppChip
+          v-for="req in grupo.cumplidos"
+          :key="`ok-${grupo.key}-${req}`"
+          variant="success"
+          check
+        >
+          {{ req }}
+        </AppChip>
+      </div>
+
+      <div
+        v-if="grupo.faltantes.length"
+        class="chip-row"
+      >
+        <span class="chip-row-label">Faltantes</span>
+        <AppChip
+          v-for="req in grupo.faltantes"
+          :key="`falta-${grupo.key}-${req}`"
+          :variant="grupo.chipVariant"
+        >
+          {{ req }}
+        </AppChip>
+      </div>
+
+      <p
+        v-else
+        class="req-ok"
+      >
+        Sin faltantes detectados.
+      </p>
+    </div>
+
+    <div
+      v-if="beneficios.length"
+      class="benefits"
+    >
+      <div class="benefits-head">
+        <h3 class="benefits-title">
+          Beneficios
+        </h3>
+        <span class="benefits-note">No afectan el match</span>
+      </div>
+      <div class="chip-row">
+        <AppChip
+          v-for="beneficio in beneficios"
+          :key="beneficio"
+          variant="neutral"
+        >
+          {{ beneficio }}
+        </AppChip>
+      </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.empty-state {
+  margin-top: 14px;
+  color: var(--color-text-soft);
+  font-size: 14px;
+}
+
+.req-group {
+  padding: 18px 0;
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.req-group:first-of-type {
+  margin-top: 16px;
+}
+
+.req-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.req-label {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.req-count {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chip-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.chip-row-label {
+  width: 100%;
+  color: var(--color-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.req-ok {
+  margin: 12px 0 0;
+  color: var(--color-success-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.benefits {
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.benefits-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.benefits-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.benefits-note {
+  color: var(--color-text-soft);
+  font-size: 12px;
+}
+</style>

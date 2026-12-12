@@ -2,6 +2,9 @@
 
 Demo interactiva en Vue 3 + PrimeVue 4 para CV-Decoder.
 
+> El detalle del rediseño visual, los tokens y las decisiones de diseño está en
+> [`README-REDISENO.md`](./README-REDISENO.md).
+
 ## Stack
 
 - **Vue 3** (Composition API, `<script setup>`)

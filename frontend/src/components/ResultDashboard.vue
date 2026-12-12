@@ -1,75 +1,139 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import DimensionBars from './DimensionBars.vue'
 import SkillEvidence from './SkillEvidence.vue'
 import RequirementsPanel from './RequirementsPanel.vue'
+import TechnicalDetails from './TechnicalDetails.vue'
+import AppButton from './ui/AppButton.vue'
+import AppCard from './ui/AppCard.vue'
+import AppChip from './ui/AppChip.vue'
+import ScoreRing from './ui/ScoreRing.vue'
 
 const props = defineProps({
   data: { type: Object, required: true }
 })
 
+const emit = defineEmits(['reiniciar'])
+
 const d = computed(() => props.data)
+const menuAbierto = ref(false)
+const menuRef = ref(null)
 
-const nivelMatch = computed(() => d.value?.nivel_match || 'desconocido')
+const puntaje = computed(() => Number(d.value?.puntaje_match) || 0)
+const tono = computed(() => (puntaje.value >= 70 ? 'success' : puntaje.value >= 40 ? 'warning' : 'danger'))
+const nivelVisual = computed(() => (puntaje.value >= 70 ? 'alto' : puntaje.value >= 40 ? 'medio' : 'bajo'))
+const badgeLabel = computed(() => `Match ${nivelVisual.value}`)
 
-// La API usa: bajo | medio | bueno | muy bueno
-const badgeColor = computed(() => ({
-  'muy bueno': 'success',
-  bueno: 'success',
-  medio: 'warn',
-  bajo: 'danger'
-}[nivelMatch.value] || 'info'))
+const faltantesObligatorios = computed(() => d.value?.requisitos?.obligatorios_faltantes || [])
+const faltantesDeseables = computed(() => d.value?.requisitos?.deseables_faltantes || [])
+
+const titulo = computed(() => {
+  if (puntaje.value >= 70) return 'Tu CV cubre la mayor parte de lo que pide esta oferta'
+  if (puntaje.value >= 40) return 'Tu CV encaja parcialmente con esta oferta'
+  return 'Tu CV cubre muy pocos requisitos de esta oferta'
+})
+
+const causa = computed(() => {
+  const obligatorios = faltantesObligatorios.value.length
+  if (obligatorios) {
+    const sustantivo = obligatorios === 1 ? 'requisito obligatorio' : 'requisitos obligatorios'
+    return `La oferta pide ${obligatorios} ${sustantivo} que no aparecen con evidencia en tu CV: ${listaNatural(faltantesObligatorios.value, 3)}.`
+  }
+
+  const deseables = faltantesDeseables.value.length
+  if (deseables) {
+    return `Los requisitos obligatorios están cubiertos. Todavía faltan ${deseables} deseables, como ${listaNatural(faltantesDeseables.value, 2)}.`
+  }
+
+  return 'El CV cubre los requisitos obligatorios y las habilidades principales de la oferta.'
+})
+
+const accion = computed(() => {
+  if (faltantesObligatorios.value.length) {
+    return `Agregá evidencia concreta de ${listaNatural(faltantesObligatorios.value, 3)} en tu experiencia o en logros medibles.`
+  }
+  if (faltantesDeseables.value.length) {
+    return `Sumá ejemplos de ${listaNatural(faltantesDeseables.value, 2)} para diferenciarte de otros postulantes.`
+  }
+  return 'Mantené el CV como está y postulá: no hay faltantes obligatorios detectados.'
+})
 
 const dimensiones = computed(() => {
   const dim = d.value?.dimensiones
   if (!dim) return []
   return [
-    { key: 'parseabilidad', label: 'Parseabilidad', icon: 'pi pi-file-text', color: '#2563eb' },
-    { key: 'secciones', label: 'Secciones', icon: 'pi pi-list', color: '#059669' },
-    { key: 'keyword_gap', label: 'Brecha de habilidades', icon: 'pi pi-search', color: '#d97706' },
-    { key: 'similitud', label: 'Similitud textual', icon: 'pi pi-sitemap', color: '#7c3aed' }
-  ].map(item => ({
-    ...item,
-    value: dim[item.key]?.puntaje ?? 0,
-    detalle: dim[item.key]?.detalle || {}
-  }))
+    { key: 'parseabilidad', label: 'Parseabilidad', value: dim.parseabilidad?.puntaje ?? 0, detalle: dim.parseabilidad?.detalle || {} },
+    { key: 'secciones', label: 'Secciones', value: dim.secciones?.puntaje ?? 0, detalle: dim.secciones?.detalle || {} },
+    { key: 'keyword_gap', label: 'Brecha', value: dim.keyword_gap?.puntaje ?? 0, detalle: dim.keyword_gap || {} },
+    { key: 'similitud', label: 'Similitud', value: dim.similitud?.puntaje ?? 0, detalle: dim.similitud?.detalle || {} }
+  ]
 })
 
 const chartData = computed(() => ({
-  labels: dimensiones.value.map(d => d.label),
+  labels: dimensiones.value.map(dim => dim.label),
   datasets: [{
     label: 'Puntaje (0-100)',
-    data: dimensiones.value.map(d => d.value),
-    backgroundColor: dimensiones.value.map(d => d.color + '40'),
-    borderColor: dimensiones.value.map(d => d.color),
+    data: dimensiones.value.map(dim => dim.value),
+    backgroundColor: 'rgba(212, 255, 36, .16)',
+    borderColor: '#D4FF24',
     borderWidth: 2,
-    pointBackgroundColor: dimensiones.value.map(d => d.color),
-    pointBorderColor: '#fff',
+    pointBackgroundColor: '#D4FF24',
+    pointBorderColor: '#030407',
+    pointBorderWidth: 2,
     pointRadius: 4,
-    pointHoverRadius: 6
+    pointHoverRadius: 6,
+    fill: true
   }]
 }))
 
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
+  animation: { duration: 800 },
   scales: {
     r: {
-      angleLines: { color: '#e2e8f0' },
-      grid: { color: '#e2e8f0' },
-      pointLabels: { font: { size: 12 }, color: '#1e293b' },
-      suggestedMin: 0,
-      suggestedMax: 100,
+      beginAtZero: true,
+      min: 0,
+      max: 100,
+      angleLines: { color: '#263044' },
+      grid: { color: '#263044' },
+      pointLabels: {
+        color: '#98A2B3',
+        font: { family: 'Inter', size: 12, weight: '600' }
+      },
       ticks: { display: false }
     }
   },
   plugins: {
     legend: { display: false },
     tooltip: {
+      backgroundColor: '#0B0F1A',
+      borderColor: '#263044',
+      borderWidth: 1,
+      titleColor: '#F1F5F9',
+      bodyColor: '#F1F5F9',
       callbacks: {
-        label: ctx => `${ctx.dataset.label}: ${ctx.raw.toFixed(1)}`
+        label: ctx => `${ctx.dataset.label}: ${Math.round(ctx.raw)}`
       }
     }
+  }
+}
+
+function listaNatural(items, maximo) {
+  const visibles = items.slice(0, maximo)
+  const resto = items.length - visibles.length
+  if (!visibles.length) return ''
+  if (!resto) return visibles.join(', ')
+  return `${visibles.join(', ')} y ${resto} más`
+}
+
+function alternarMenu() {
+  menuAbierto.value = !menuAbierto.value
+}
+
+function cerrarMenuFuera(event) {
+  if (menuRef.value && !menuRef.value.contains(event.target)) {
+    menuAbierto.value = false
   }
 }
 
@@ -83,397 +147,311 @@ function descargarJSON() {
   a.download = `cv-decoder-resultado-${Date.now()}.json`
   a.click()
   URL.revokeObjectURL(url)
+  menuAbierto.value = false
 }
 
 function abrirSwagger() {
-  window.open('/docs', '_blank')
+  window.open('/docs', '_blank', 'noopener')
+  menuAbierto.value = false
 }
+
+onMounted(() => document.addEventListener('click', cerrarMenuFuera))
+onBeforeUnmount(() => document.removeEventListener('click', cerrarMenuFuera))
 </script>
 
 <template>
-  <div>
-    <!-- Header con score principal -->
-    <Card class="card-elevated animate-fade-in">
-      <template #content>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem;">
-          <div style="display: flex; align-items: center; gap: 1.5rem;">
-            <div style="text-align: center; padding: 1.5rem; background: linear-gradient(135deg, var(--primary-color), #3b82f6); border-radius: var(--radius); color: white; min-width: 120px;">
-              <div style="font-size: 2.5rem; font-weight: 700; line-height: 1;">
-                {{ d.puntaje_match }}
-              </div>
-              <div style="font-size: 0.75rem; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.05em;">
-                Puntaje Match
-              </div>
-            </div>
-            <div>
-              <Tag
-                :value="nivelMatch"
-                :severity="badgeColor"
-                style="font-size: 1rem; padding: 0.5rem 1rem;"
-              />
-              <p style="margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--text-color-secondary);">
-                ATS: <strong>{{ d.puntaje_ats }}</strong> ·
-                Similitud: <strong>{{ d.dimensiones?.similitud?.puntaje ?? 0 }}</strong>
-              </p>
-            </div>
-          </div>
+  <div class="result-view">
+    <div class="result-topbar">
+      <div>
+        <h1 class="page-title">
+          Resultado del diagnóstico
+        </h1>
+        <p class="page-subtitle">
+          Una lectura rápida del encaje entre tu CV y la oferta.
+        </p>
+      </div>
 
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-            <Button
-              label="Descargar JSON"
-              icon="pi pi-download"
-              class="p-button-outlined"
+      <div class="result-actions">
+        <AppButton @click="emit('reiniciar')">
+          <template #icon>
+            +
+          </template>
+          Nuevo análisis
+        </AppButton>
+
+        <div
+          ref="menuRef"
+          class="menu-wrap"
+          @keydown.esc="menuAbierto = false"
+        >
+          <AppButton
+            variant="secondary"
+            icon-only
+            aria-label="Más acciones"
+            aria-haspopup="menu"
+            :aria-expanded="menuAbierto"
+            @click="alternarMenu"
+          >
+            <span class="menu-dots">⋯</span>
+          </AppButton>
+
+          <div
+            v-if="menuAbierto"
+            class="actions-menu"
+            role="menu"
+          >
+            <button
+              type="button"
+              role="menuitem"
               @click="descargarJSON"
-            />
-            <Button
-              label="Ver en Swagger"
-              icon="pi pi-external-link"
-              class="p-button-outlined p-button-secondary"
+            >
+              Descargar JSON
+            </button>
+            <button
+              type="button"
+              role="menuitem"
               @click="abrirSwagger"
-            />
+            >
+              Ver en Swagger
+            </button>
           </div>
         </div>
-      </template>
-    </Card>
+      </div>
+    </div>
 
-    <!-- Grid principal -->
-    <div class="result-grid">
-      <!-- Radar + Barras -->
-      <Card class="card-elevated card-wide animate-fade-in">
-        <template #header>
-          <h3 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-            <span class="pi pi-chart-radar" /> Dimensiones del diagnóstico
-          </h3>
-        </template>
+    <div class="view-stack">
+      <AppCard class="score-card">
+        <div class="score-hero">
+          <ScoreRing :score="puntaje" />
 
-        <template #content>
-          <div class="chart-grid">
-            <div class="chart-box">
-              <Chart
-                type="radar"
-                :data="chartData"
-                :options="chartOptions"
-              />
+          <div class="score-copy">
+            <AppChip
+              class="match-chip"
+              :variant="tono"
+            >
+              {{ badgeLabel }}
+            </AppChip>
+            <h2 class="score-title">
+              {{ titulo }}
+            </h2>
+            <p class="score-cause">
+              {{ causa }}
+            </p>
+
+            <div class="next-step">
+              <span class="next-step-label">Qué hacer ahora</span>
+              <p>{{ accion }}</p>
             </div>
-            <DimensionBars :dimensiones="dimensiones" />
           </div>
-        </template>
-      </Card>
+        </div>
+      </AppCard>
 
-      <!-- Skills evidencia -->
-      <Card class="card-elevated animate-fade-in">
-        <template #content>
-          <SkillEvidence :evidencia="d.evidencia_skills" />
-        </template>
-      </Card>
+      <AppCard>
+        <div class="section-heading">
+          <h2 class="card-title">
+            Dimensiones del diagnóstico
+          </h2>
+        </div>
 
-      <!-- Requisitos -->
-      <Card class="card-elevated animate-fade-in">
-        <template #content>
+        <div class="dimensions-layout">
+          <div class="radar-box">
+            <Chart
+              type="radar"
+              :data="chartData"
+              :options="chartOptions"
+            />
+          </div>
+          <DimensionBars :dimensiones="dimensiones" />
+        </div>
+      </AppCard>
+
+      <div class="result-columns">
+        <AppCard>
           <RequirementsPanel :requisitos="d.requisitos" />
-        </template>
-      </Card>
+        </AppCard>
+        <AppCard>
+          <SkillEvidence :evidencia="d.evidencia_skills" />
+        </AppCard>
+      </div>
 
-      <!-- Metadatos + Alertas + Seniority -->
-      <Card class="card-elevated card-wide animate-fade-in">
-        <template #header>
-          <h3 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-            <span class="pi pi-info-circle" /> Detalles y metadatos
-          </h3>
-        </template>
-
-        <template #content>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
-            <!-- Metadatos -->
-            <div>
-              <h4 style="margin: 0 0 1rem; font-size: 0.875rem; font-weight: 600; color: var(--text-color-secondary); text-transform: uppercase; letter-spacing: 0.05em;">
-                Metadatos
-              </h4>
-              <div class="metadata-grid">
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Archivo
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.metadatos?.archivo || '—' }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Páginas
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.metadatos?.paginas || '—' }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Palabras
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.metadatos?.palabras || '—' }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Motor similitud
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.metadatos?.motor_similitud || 'tfidf' }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Tiempo procesamiento
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.metadatos?.tiempo_ms || '—' }} ms
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Secciones detectadas
-                  </div>
-                  <div class="metadata-value">
-                    <span v-if="d.requisitos?.secciones_detectadas?.length">
-                      <Tag
-                        v-for="s in d.requisitos.secciones_detectadas"
-                        :key="s"
-                        :value="s"
-                        style="margin: 0.125rem; font-size: 0.6875rem;"
-                      />
-                    </span>
-                    <span v-else>—</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Calibración -->
-            <div v-if="d.dimensiones?.similitud?.calibracion">
-              <h4 style="margin: 0 0 1rem; font-size: 0.875rem; font-weight: 600; color: var(--text-color-secondary); text-transform: uppercase; letter-spacing: 0.05em;">
-                Calibración de similitud
-              </h4>
-              <div class="metadata-grid">
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    a1 (20 pts)
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.dimensiones.similitud.calibracion.a1 }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    a2 (80 pts)
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.dimensiones.similitud.calibracion.a2 }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    a3 (95 pts)
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.dimensiones.similitud.calibracion.a3 }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Split
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.dimensiones.similitud.calibracion.split }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Similitud cruda
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.dimensiones.similitud.crudo }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Fuente
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.dimensiones.similitud.fuente }}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Seniority -->
-            <div v-if="d.seniority">
-              <h4 style="margin: 0 0 1rem; font-size: 0.875rem; font-weight: 600; color: var(--text-color-secondary); text-transform: uppercase; letter-spacing: 0.05em;">
-                Seniority
-              </h4>
-              <div class="metadata-grid">
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Años CV
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.seniority.anos_cv ?? '—' }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Años pedidos
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.seniority.anos_pedidos ?? '—' }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Nivel CV
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.seniority.nivel_cv ?? '—' }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Nivel oferta
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.seniority.nivel_oferta ?? '—' }}
-                  </div>
-                </div>
-                <div
-                  class="metadata-item"
-                  style="grid-column: span 2;"
-                >
-                  <div class="metadata-label">
-                    Ajuste aplicado
-                  </div>
-                  <div
-                    class="metadata-value"
-                    :style="{ color: d.seniority.ajuste < 1 ? '#ef4444' : 'var(--text-color)' }"
-                  >
-                    {{ (d.seniority.ajuste * 100).toFixed(0) }}%
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Alertas -->
-            <div v-if="d.alertas?.length">
-              <h4 style="margin: 0 0 1rem; font-size: 0.875rem; font-weight: 600; color: var(--text-color-secondary); text-transform: uppercase; letter-spacing: 0.05em;">
-                Alertas
-              </h4>
-              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-                <Tag
-                  v-for="a in d.alertas"
-                  :key="a"
-                  :value="a"
-                  severity="warn"
-                  style="font-size: 0.75rem;"
-                />
-              </div>
-            </div>
-
-            <!-- Cobertura requisitos -->
-            <div>
-              <h4 style="margin: 0 0 1rem; font-size: 0.875rem; font-weight: 600; color: var(--text-color-secondary); text-transform: uppercase; letter-spacing: 0.05em;">
-                Cobertura
-              </h4>
-              <div class="metadata-grid">
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Obligatorios
-                  </div>
-                  <div class="metadata-value">
-                    <span class="badge-count obligatorios">{{ d.requisitos?.obligatorios_cumplidos?.length || 0 }}</span>
-                    /
-                    <span class="badge-count obligatorios">{{ (d.requisitos?.obligatorios_cumplidos?.length || 0) + (d.requisitos?.obligatorios_faltantes?.length || 0) }}</span>
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Deseables
-                  </div>
-                  <div class="metadata-value">
-                    <span class="badge-count deseables">{{ d.requisitos?.deseables_cumplidos?.length || 0 }}</span>
-                    /
-                    <span class="badge-count deseables">{{ (d.requisitos?.deseables_cumplidos?.length || 0) + (d.requisitos?.deseables_faltantes?.length || 0) }}</span>
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Cobertura obligatorios
-                  </div>
-                  <div
-                    class="metadata-value"
-                    :style="{ color: (d.requisitos?.cobertura_obligatorios || 0) >= 50 ? '#059669' : '#ef4444' }"
-                  >
-                    {{ (d.requisitos?.cobertura_obligatorios || 0).toFixed(1) }}%
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Cobertura total
-                  </div>
-                  <div class="metadata-value">
-                    {{ (d.requisitos?.cobertura_total || 0).toFixed(1) }}%
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Cap match
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.requisitos?.cap_match ?? '—' }}
-                  </div>
-                </div>
-                <div class="metadata-item">
-                  <div class="metadata-label">
-                    Bono skills
-                  </div>
-                  <div class="metadata-value">
-                    {{ d.requisitos?.bono_skills ?? 0 }}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </template>
-      </Card>
+      <TechnicalDetails :data="d" />
     </div>
   </div>
 </template>
 
 <style scoped>
-.card-wide {
-  grid-column: 1 / -1;
+.result-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
 }
 
-.chart-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
-  align-items: start;
+.result-topbar .page-subtitle {
+  margin-top: 6px;
 }
 
-.chart-grid > * {
+.result-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.menu-wrap {
+  position: relative;
+}
+
+.menu-dots {
+  font-size: 22px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+.actions-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  min-width: 184px;
+  padding: 6px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-menu);
+}
+
+.actions-menu button {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 14px;
+  text-align: left;
+}
+
+.actions-menu button:hover {
+  background: var(--color-track);
+}
+
+.score-hero {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.score-copy {
   min-width: 0;
+  flex: 1;
 }
 
-.chart-box {
-  height: 300px;
+.match-chip {
+  margin-bottom: 12px;
+}
+
+.score-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+
+.score-cause {
+  margin: 10px 0 0;
+  color: var(--color-text-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.next-step {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 12px;
+  background: rgba(21, 88, 201, .25);
+}
+
+.next-step-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-lime);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.next-step p {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+.dimensions-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 32px;
+}
+
+.radar-box {
   width: 100%;
   max-width: 340px;
-  margin: 0 auto;
+  height: 240px;
   min-width: 0;
+  margin: 0 auto;
 }
 
-@media (min-width: 900px) {
-  .chart-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+@media (max-width: 899px) {
+  .result-topbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .result-actions {
+    justify-content: flex-start;
+  }
+
+  .dimensions-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .radar-box {
+    height: 230px;
+  }
+}
+
+@media (max-width: 767px) {
+  .score-hero {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .score-hero :deep(.score-ring) {
+    align-self: center;
+  }
+
+  .score-title {
+    font-size: 21px;
+  }
+
+  .result-actions {
+    width: 100%;
+  }
+
+  .result-actions :deep(.ui-button--primary) {
+    flex: 1;
   }
 }
 </style>
