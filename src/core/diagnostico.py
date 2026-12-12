@@ -60,6 +60,7 @@ SECCION_ENCABEZADOS = {
     ),
 }
 MAX_LARGO_ENCABEZADO = 60
+CONECTOR_CONTENIDO_RE = re.compile(r"^(?:in|with|using|including|such\s+as)\b")
 
 # Encabezados de la oferta. Se separan requisitos, deseables y beneficios para
 # no contar como obligatorio algo que aparece en "Benefits" o en una tarea.
@@ -322,10 +323,17 @@ def _clasificar_encabezado_cv(linea: str) -> str | None:
         limpia = limpia[:-1].strip()
     elif ":" in limpia:
         return None
+    if limpia.endswith((".", "!", "?", ";")):
+        return None
     limpia = limpia.lower()
     for nombre, patron in SECCION_ENCABEZADOS.items():
-        if patron.match(limpia):
-            return nombre
+        coincidencia = patron.match(limpia)
+        if not coincidencia:
+            continue
+        resto = limpia[coincidencia.end():].strip()
+        if resto and CONECTOR_CONTENIDO_RE.match(resto):
+            return None
+        return nombre
     return None
 
 

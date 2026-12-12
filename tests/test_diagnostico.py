@@ -6,10 +6,12 @@ import pytest
 
 from src import config
 from src.core.diagnostico import (
+    _clasificar_encabezado_cv,
     analizar,
     bono_por_skills,
     cap_por_requisitos,
     normalizar_habilidad,
+    segmentar_cv,
     segmentar_oferta,
 )
 
@@ -134,6 +136,47 @@ def test_normaliza_sinonimos_de_oferta_y_cv():
     assert normalizar_habilidad("communication skills") == "communication"
     assert normalizar_habilidad("CI/CD") == "ci"
     assert normalizar_habilidad("Regression Testing") == "regression"
+
+
+def test_encabezado_de_cv_no_confunde_contenido_con_expertise():
+    assert _clasificar_encabezado_cv(
+        "expertise in .NET and strong troubleshooting skills."
+    ) is None
+    assert _clasificar_encabezado_cv("EXPERIENCE IN SALES") is None
+    assert _clasificar_encabezado_cv("AREAS OF EXPERTISE") == "Habilidades"
+    assert (
+        _clasificar_encabezado_cv("EDUCATION AND PROFESSIONAL DEVELOPMENT")
+        == "Educacion"
+    )
+
+
+CV_RESUMEN_EXPERTISE = (
+    "SAM SKELTER\n"
+    "ANDROID ENGINEER\n"
+    "Android Engineer with 5+ years of experience in Android application "
+    "development, with a strong understanding of software development\n"
+    "lifecycle, concurrent/parallel programming, unit testing, instrumentation "
+    "testing, regression testing, integration testing, and engineering\n"
+    "expertise in .NET and strong troubleshooting skills.\n"
+    "\n"
+    "TECHNICAL SKILLS\n"
+    "\n"
+    "Languages: Kotlin, Java, JavaScript, C#, C, C++   "
+    "Frameworks/Architecture: Jetpack Compose, MVVM, MVC, .NET\n"
+    "Cloud/Testing: Firebase, Azure, AWS, Espresso, Robotium\n"
+    "\n"
+    "PROFESSIONAL EXPERIENCE\n"
+    "\n"
+    "ROYAL BANK OF CANADA\n"
+    "Senior Android Engineer\n"
+)
+
+
+def test_segmentar_cv_no_mueve_el_resumen_a_habilidades():
+    secciones = segmentar_cv(CV_RESUMEN_EXPERTISE)
+
+    assert "expertise in .NET and strong troubleshooting skills." in secciones["otros"]
+    assert "expertise in .NET" not in secciones["habilidades"]
 
 
 def test_qa_matchea_quality_assurance_y_communication_skills():
