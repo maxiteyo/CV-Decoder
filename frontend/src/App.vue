@@ -94,7 +94,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="app-shell">
+  <div
+    class="app-shell"
+    :class="{ 'is-upload': estado === 'inicio' || estado === 'procesando' }"
+  >
     <header class="app-header">
       <div class="header-inner">
         <a

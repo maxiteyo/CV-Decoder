@@ -396,15 +396,19 @@ function enviar() {
 </template>
 
 <style scoped>
+.upload-view {
+  --control-height: clamp(180px, 23vh, 250px);
+}
+
 .upload-heading {
-  max-width: 760px;
+  max-width: 900px;
 }
 
 .upload-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  margin-top: 24px;
+  margin-top: clamp(16px, 2.6vh, 24px);
 }
 
 .upload-card {
@@ -442,7 +446,7 @@ function enviar() {
 
 .dropzone,
 .file-card {
-  min-height: 250px;
+  min-height: var(--control-height);
   border-radius: 16px;
 }
 
@@ -602,8 +606,8 @@ function enviar() {
 
 .offer-textarea {
   width: 100%;
-  height: 250px;
-  min-height: 250px;
+  height: var(--control-height);
+  min-height: var(--control-height);
   resize: vertical;
   padding: 14px 16px;
   border: 1px solid var(--color-input-border);
@@ -651,7 +655,7 @@ function enviar() {
 }
 
 .actions-card {
-  margin-top: 24px;
+  margin-top: clamp(16px, 2.6vh, 24px);
 }
 
 .actions-row {

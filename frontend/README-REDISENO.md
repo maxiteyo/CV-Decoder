@@ -62,6 +62,7 @@ endpoints, scoring, NER, contratos JSON ni datos del backend.
 - Textarea de 250 px, contador `X / 50` y barra de 6 px que pasa a verde al completar.
 - “Opciones avanzadas” cerrado por defecto; dentro quedaron el motor TF-IDF y la nota de privacidad.
 - Botón “Analizar CV” de 52 px con spinner, bloqueo y ayuda contextual.
+- Alturas fluidas: en desktop/laptop la vista 1 completa cabe sin scroll desde 1280×720; en mobile el apilado conserva scroll vertical.
 - Los errores de PDF se muestran debajo del archivo; los de oferta, debajo del textarea; los errores generales, como banner rojo.
 - El backend sigue aceptando ofertas desde 20 palabras. La UI exige 50 como criterio visual para mejorar la calidad del texto pegado; no se modificó la API.
 
@@ -108,6 +109,7 @@ Resultado:
 - Prueba headless de la vista 1 en desktop y mobile: renderiza sin errores de consola ni overflow horizontal.
 - Prueba headless de la vista 2 con un CV real en desktop y mobile: resultado, radar, chips y detalles técnicos renderizan sin errores.
 - Verificación de contraste: todos los pares de texto principales superan 4.5:1 (secundario `#98A2B3` sobre tarjeta `#0B0F1A`: 7.43:1).
+- Verificación de alto: vista 1 sin scroll en 1280×720, 1366×768, 1440×900 y 1920×1080.
 
 ## Desarrollo local
 
