@@ -95,7 +95,7 @@ class OllamaProveedor:
             "options": {
                 "temperature": 0,
                 "seed": 42,
-                "num_predict": 900,
+                "num_predict": 1800,
                 "num_ctx": 8192,
             },
         }

@@ -1,0 +1,16 @@
+par_id,etiqueta,afirmaciones,afirmaciones_respaldadas,afirmaciones_respaldadas_pct,citas,citas_validas,citas_validas_pct,faltantes_totales,faltantes_mencionados,cobertura_faltantes_pct,skills_inventadas,recomendaciones_invalidas,contradicciones_puntaje,caracteres_texto,degradado,latencia_ms
+par_01_software_bueno,bueno,14,13,92.9,15,14,93.3,7,1,14.3,7,3,0,973,False,181670
+par_02_sysadmin_bueno,bueno,12,0,0.0,17,0,0.0,5,0,0.0,1,0,0,954,False,200523
+par_03_contador_bueno,bueno,8,6,75.0,10,8,80.0,7,0,0.0,6,2,0,996,False,160582
+par_04_rrhh_bueno,bueno,13,13,100.0,14,14,100.0,5,5,100.0,0,0,0,1384,True,240099
+par_05_electrico_bueno,bueno,9,6,66.7,13,10,76.9,5,3,60.0,0,0,0,714,False,171361
+par_06_dev_a_qa_parcial,parcial,11,9,81.8,12,10,83.3,8,4,50.0,2,1,0,967,False,173436
+par_07_qa_mecanico_a_qa_parcial,parcial,10,6,60.0,11,7,63.6,5,4,80.0,0,0,0,1021,False,213748
+par_08_ventas_a_marketing_parcial,parcial,9,7,77.8,12,7,58.3,4,3,75.0,0,0,1,1112,False,168390
+par_09_compras_a_supply_parcial,parcial,12,2,16.7,15,2,13.3,5,1,20.0,0,0,0,905,False,234867
+par_10_cad_a_diseno_parcial,parcial,10,0,0.0,13,2,15.4,5,0,0.0,0,0,0,1201,False,165126
+par_11_energia_a_marketing_malo,malo,9,2,22.2,13,6,46.2,7,0,0.0,5,2,0,842,False,183389
+par_12_obra_a_enfermeria_malo,malo,12,0,0.0,12,0,0.0,3,0,0.0,5,0,0,1844,False,209410
+par_13_mep_a_contador_malo,malo,11,11,100.0,25,25,100.0,5,5,100.0,0,0,0,1296,False,202629
+par_14_finanzas_a_diseno_malo,malo,8,0,0.0,9,0,0.0,4,0,0.0,0,0,0,852,False,226152
+par_15_finanzas_a_fisio_malo,malo,12,12,100.0,12,12,100.0,6,6,100.0,0,0,0,1186,True,240094

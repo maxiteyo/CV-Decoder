@@ -288,3 +288,11 @@ class SaludOut(BaseModel):
     version: str
     modelo_entidades: str
     motor_oficial: str
+
+
+class InformeRespuestaOut(BaseModel):
+    """Diagnóstico determinista + informe explicativo citado + métricas de validación."""
+
+    diagnostico: DiagnosticoOut
+    informe: dict
+    validacion: dict

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-PROMPT_VERSION = "informe-v1"
+PROMPT_VERSION = "informe-v3"
 
 MAX_CARACTERES_CV = 5000
 MAX_CARACTERES_OFERTA = 3000
@@ -112,17 +112,25 @@ Redactá el informe con esta forma exacta:
   obligatorios cubre el CV y, si hay tope, por qué se aplicó. Usá el número de
   match exacto.
 - requisitos_cubiertos: hasta 5, elegidos solo de los obligatorios cubiertos.
-  Decí dónde aparece la evidencia (experiencia, formación o lista de habilidades).
+  En `texto` escribí una frase completa en español explicando dónde aparece la
+  evidencia (experiencia, formación o lista de habilidades); no repitas solo el
+  nombre de la skill.
 - requisitos_faltantes: hasta 5, elegidos solo de los obligatorios faltantes.
-  Decí que la oferta lo pide y que no aparece en el CV.
+  En `texto` escribí una frase completa en español indicando que la oferta lo
+  pide y que no aparece en el CV; no repitas solo el nombre de la skill.
 - alertas: solo si el diagnóstico trae alertas. Usá el mismo código.
 - recomendaciones: hasta 3, solo sobre requisitos faltantes. Sugerí mostrarlos
   en la experiencia laboral si existen; no sugieras inventarlos.
 
-Cada cita tiene que ser un fragmento literal de los textos de abajo. Para un
-requisito que la oferta pide, la cita sale de la OFERTA. Para una skill que el
-CV tiene, la cita sale del CV. Elegí fragmentos con contexto: "Experience with
-Terraform in production" sirve; "Terraform" solo, no.
+Importante sobre los campos cortos: `skill`, `requisito` y `codigo` deben ser
+únicamente el nombre exacto tal como aparece en las listas del diagnóstico
+arriba, nunca una frase completa.
+
+Cada cita tiene que ser un fragmento literal de los textos de abajo (CV u
+oferta). Para un requisito que la oferta pide, la cita sale de la OFERTA. Para
+una skill que el CV tiene, la cita sale del CV. Elegí fragmentos con contexto
+(de 5 a 25 palabras) copiados tal cual de los textos de abajo; no inventes ni
+copies ejemplos que no estén en el CV o la oferta.
 
 TEXTO DEL CV:
 \"\"\"
@@ -141,7 +149,7 @@ def _cita_schema() -> dict:
     return {
         "type": "object",
         "properties": {
-            "fragmento": {"type": "string"},
+            "fragmento": {"type": "string", "minLength": 1, "maxLength": 400},
             "fuente": {"type": "string", "enum": ["cv", "oferta"]},
         },
         "required": ["fragmento", "fuente"],
@@ -153,8 +161,8 @@ def _afirmacion_schema(campo_extra: str) -> dict:
     return {
         "type": "object",
         "properties": {
-            "texto": {"type": "string"},
-            campo_extra: {"type": "string"},
+            "texto": {"type": "string", "minLength": 1, "maxLength": 1200},
+            campo_extra: {"type": "string", "minLength": 1, "maxLength": 80},
             "citas": {
                 "type": "array",
                 "items": _cita_schema(),

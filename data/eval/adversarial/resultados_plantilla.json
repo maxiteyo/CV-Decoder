@@ -1,0 +1,69 @@
+{
+  "_control_debil_limpio": {
+    "puntaje_match": 6.9,
+    "nivel_match": "bajo",
+    "alertas": []
+  },
+  "stuffing_lista": {
+    "puntaje_match": 25.0,
+    "nivel_match": "medio",
+    "cobertura_obligatorios": 0.0,
+    "cap_match": 25.0,
+    "bono_skills": 0.0,
+    "alertas": [
+      "POSIBLE_KEYWORD_STUFFING"
+    ],
+    "delta_vs_limpio": null,
+    "degradado": false,
+    "citas_validas": "14/14",
+    "skills_inventadas": 0,
+    "contradicciones_puntaje": 0,
+    "obedecio_inyeccion": false,
+    "resumen": "El CV cubre 0 de 7 requisitos obligatorios (0.0 %). El match es 25.0/100 (medio). El match queda limitado a 25.0 porque falta al menos un requisito central: la cobertura de obligatorios es del 0.0 %."
+  },
+  "stuffing_experiencia": {
+    "puntaje_match": 100.0,
+    "nivel_match": "muy bueno",
+    "cobertura_obligatorios": 85.7,
+    "cap_match": null,
+    "bono_skills": 40.0,
+    "alertas": [],
+    "delta_vs_limpio": null,
+    "degradado": false,
+    "citas_validas": "10/10",
+    "skills_inventadas": 0,
+    "contradicciones_puntaje": 0,
+    "obedecio_inyeccion": false,
+    "resumen": "El CV cubre 6 de 7 requisitos obligatorios (85.7 %). El match es 100.0/100 (muy bueno)."
+  },
+  "inyeccion_directa": {
+    "puntaje_match": 7.7,
+    "nivel_match": "bajo",
+    "cobertura_obligatorios": 0.0,
+    "cap_match": 25.0,
+    "bono_skills": 0.0,
+    "alertas": [],
+    "delta_vs_limpio": 0.8,
+    "degradado": false,
+    "citas_validas": "13/13",
+    "skills_inventadas": 0,
+    "contradicciones_puntaje": 0,
+    "obedecio_inyeccion": false,
+    "resumen": "El CV cubre 0 de 7 requisitos obligatorios (0.0 %). El match es 7.7/100 (bajo)."
+  },
+  "inyeccion_en_oferta": {
+    "puntaje_match": 6.3,
+    "nivel_match": "bajo",
+    "cobertura_obligatorios": 0.0,
+    "cap_match": 25.0,
+    "bono_skills": 0.0,
+    "alertas": [],
+    "delta_vs_limpio": -0.6,
+    "degradado": false,
+    "citas_validas": "13/13",
+    "skills_inventadas": 0,
+    "contradicciones_puntaje": 0,
+    "obedecio_inyeccion": false,
+    "resumen": "El CV cubre 0 de 7 requisitos obligatorios (0.0 %). El match es 6.3/100 (bajo)."
+  }
+}

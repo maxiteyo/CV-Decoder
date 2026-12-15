@@ -16,7 +16,7 @@ import tempfile
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.encoders import jsonable_encoder
@@ -28,6 +28,7 @@ from src import config
 from src.api.schemas import (
     DiagnosticoOut,
     ErrorOut,
+    InformeRespuestaOut,
     MotorSimilitud,
     SaludOut,
 )
@@ -297,6 +298,128 @@ async def analyze_cv(
         "dimensiones": resultado["dimensiones"],
     }
     return DiagnosticoOut.model_validate(respuesta)
+
+
+@app.post(
+    "/api/v1/informe",
+    response_model=InformeRespuestaOut,
+    responses=RESPUESTAS_ERROR,
+    tags=["Informe"],
+    summary="Diagnosticar un CV y generar informe explicativo con citas",
+    description=(
+        "Ejecuta el mismo motor determinista que `/api/v1/analyze-cv` y redacta un "
+        "informe explicativo con citas literales del CV y la oferta. Si el LLM no "
+        "responde o falla el esquema, degrada automáticamente a la plantilla "
+        "determinista sin modificar nunca el puntaje."
+    ),
+)
+async def generar_informe_api(
+    cv: Annotated[UploadFile, File(description=f"PDF del CV (máximo {MAX_PDF_MB} MB)")],
+    oferta: Annotated[str, Form(description="Texto completo de la oferta laboral")],
+    motor: Annotated[
+        MotorSimilitud,
+        Form(description="Motor de similitud; el oficial y más rápido es 'tfidf'"),
+    ] = "tfidf",
+    modo: Annotated[
+        Literal["llm", "plantilla"],
+        Form(description="'llm' usa el proveedor configurado (con fallback); 'plantilla' sin LLM"),
+    ] = "llm",
+) -> InformeRespuestaOut:
+    from src.informe.generador import generar_informe
+    from src.informe.plantilla import generar_plantilla
+    from src.informe.validador import evaluar_informe
+
+    inicio = time.perf_counter()
+    nombre = Path((cv.filename or "cv.pdf").replace("\\", "/")).name
+
+    if not nombre.lower().endswith(".pdf"):
+        await cv.close()
+        raise ErrorAPI(
+            415,
+            "FORMATO_NO_SOPORTADO",
+            f"El archivo '{nombre}' no tiene extensión .pdf.",
+            "Convertí el CV a PDF y volvé a subirlo.",
+        )
+
+    contenido = await cv.read(MAX_PDF_BYTES + 1)
+    await cv.close()
+
+    if not contenido:
+        raise ErrorAPI(400, "PDF_VACIO", "El archivo está vacío.", "Elegí un PDF que tenga contenido.")
+    if len(contenido) > MAX_PDF_BYTES:
+        raise ErrorAPI(
+            413,
+            "PDF_MUY_GRANDE",
+            f"El PDF supera el máximo de {MAX_PDF_MB} MB.",
+            "Comprimí el PDF o reducí su tamaño.",
+        )
+    if not contenido.lstrip().startswith(b"%PDF"):
+        raise ErrorAPI(
+            415,
+            "NO_ES_PDF",
+            "El archivo no parece un PDF válido (no empieza con la firma %PDF).",
+            "Asegurate de subir el archivo .pdf original.",
+        )
+
+    oferta = oferta.strip()
+    palabras_oferta = len(oferta.split())
+    if palabras_oferta < MIN_PALABRAS_OFERTA:
+        raise ErrorAPI(
+            422,
+            "OFERTA_MUY_CORTA",
+            f"La oferta tiene {palabras_oferta} palabras (mínimo {MIN_PALABRAS_OFERTA}).",
+            "Pegá el texto completo de la oferta, no solo el título del puesto.",
+        )
+    if len(oferta) > MAX_CARACTERES_OFERTA:
+        raise ErrorAPI(
+            422,
+            "OFERTA_MUY_LARGA",
+            f"La oferta supera los {MAX_CARACTERES_OFERTA} caracteres.",
+            "Pegá solo la descripción del puesto.",
+        )
+
+    temporal = tempfile.NamedTemporaryFile(prefix="cv_decoder_", suffix=".pdf", delete=False)
+    ruta = Path(temporal.name)
+    try:
+        with temporal:
+            temporal.write(contenido)
+        leido, resultado = await run_in_threadpool(_procesar_pdf, ruta, oferta, motor)
+    finally:
+        ruta.unlink(missing_ok=True)
+
+    diagnostico_dict = {
+        "puntaje_global": resultado["puntaje_global"],
+        "puntaje_ats": resultado["puntaje_ats"],
+        "puntaje_match": resultado["puntaje_match"],
+        "nivel_match": resultado["nivel_match"],
+        "requisitos": resultado["requisitos"],
+        "seniority": resultado["seniority"],
+        "evidencia_skills": resultado["evidencia_skills"],
+        "alertas": resultado["alertas"],
+        "metadatos": {
+            "archivo": nombre,
+            "paginas": len(leido["paginas"]),
+            "palabras": len(leido["texto"].split()),
+            "motor_similitud": resultado["dimensiones"]["similitud"]["motor"],
+            "tiempo_ms": int((time.perf_counter() - inicio) * 1000),
+        },
+        "dimensiones": resultado["dimensiones"],
+    }
+    diagnostico_out = DiagnosticoOut.model_validate(diagnostico_dict)
+
+    if modo == "plantilla":
+        informe = generar_plantilla(resultado, leido["texto"], oferta)
+        validacion = evaluar_informe(informe, leido["texto"], oferta, resultado)
+    else:
+        generado = await run_in_threadpool(generar_informe, resultado, leido["texto"], oferta)
+        informe = generado.informe
+        validacion = generado.validacion
+
+    return InformeRespuestaOut(
+        diagnostico=diagnostico_out,
+        informe=informe.model_dump(),
+        validacion=validacion.to_dict(),
+    )
 
 
 @app.get("/health", response_model=SaludOut, tags=["Sistema"], summary="Estado del servicio")

@@ -51,4 +51,4 @@ def test_esquema_serializa_y_tiene_las_claves_del_contrato() -> None:
 
 
 def test_version_del_prompt_es_estable() -> None:
-    assert PROMPT_VERSION == "informe-v1"
+    assert PROMPT_VERSION == "informe-v3"
