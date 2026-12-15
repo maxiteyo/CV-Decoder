@@ -476,3 +476,37 @@ Este proyecto está bajo la licencia [MIT](LICENSE). Los datasets conservan sus 
 - [1.3M LinkedIn Jobs & Skills](https://www.kaggle.com/datasets/asaniczka/1-3m-linkedin-jobs-and-skills-2024)
 - [spaCy](https://spacy.io/), [scikit-learn](https://scikit-learn.org/), [FastAPI](https://fastapi.tiangolo.com/), [pdfminer.six](https://pdfminersix.readthedocs.io/) y [pdfplumber](https://github.com/jsvine/pdfplumber)
 - Cátedra de Inteligencia Artificial (2026), IUA | Universidad de la Defensa Nacional.
+
+---
+
+## Mejora: informe explicativo con LLM (rama `feat/informe-llm`)
+
+Esta rama agrega un **informe explicativo con citas literales verificables** sobre el diagnóstico del motor determinista, **sin modificar el scoring**. El informe completo de diseño, métricas y robustez está en [`docs/informe/mejora-llm.md`](docs/informe/mejora-llm.md).
+
+### Reproducir desde cero
+
+```bash
+# 1. Instalar dependencias y correr tests (143 tests)
+uv sync --extra dev
+uv run pytest -q
+
+# 2. Configurar variables de entorno (Ollama local por defecto, sin API key)
+cp .env.example .env
+
+# 3. Descargar el modelo exacto y levantar Ollama
+ollama pull qwen2.5:3b-instruct
+ollama serve
+
+# 4. Correr la evaluación de 15 pares congelados (sin LLM vs. con LLM)
+uv run python scripts/eval_informe.py --modo plantilla
+uv run python scripts/eval_informe.py --modo llm
+
+# 5. Correr los 4 casos adversariales de robustez (stuffing e inyecciones)
+uv run python scripts/eval_robustez.py --modo plantilla
+uv run python scripts/eval_robustez.py --modo llm
+
+# 6. Probar el endpoint en local (Swagger: http://localhost:8000/docs -> POST /api/v1/informe)
+uv run python scripts/serve_demo.py --no-reload
+```
+
+> Si Ollama no está disponible o falla el esquema JSON, `POST /api/v1/informe` degrada automáticamente a la plantilla determinista (`degradado: true`) y devuelve el diagnóstico intacto.

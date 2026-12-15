@@ -46,6 +46,24 @@ npm run dev          # http://localhost:5173/ (proxy a :8000/api)
 2. Terminal 2: `cd frontend && npm run dev` (frontend en :5173)
 3. Abrir http://localhost:5173/ → usa proxy a :8000 para la API
 
+### Informe explicativo con LLM (rama `feat/informe-llm`) — Terminal 3
+```bash
+# 1. Descargar modelo (solo la primera vez)
+ollama pull qwen2.5:3b-instruct
+
+# 2. Levantar servidor local de Ollama (puerto 11434)
+ollama serve
+
+# 3. Evaluar plantilla (sin LLM) y LLM sobre los 15 pares congelados
+uv run python scripts/eval_informe.py --modo plantilla
+uv run python scripts/eval_informe.py --modo llm
+
+# 4. Evaluar robustez (4 casos adversariales: stuffing e inyecciones)
+uv run python scripts/eval_robustez.py --modo plantilla
+uv run python scripts/eval_robustez.py --modo llm
+```
+> Si Ollama no está corriendo, `POST /api/v1/informe` **no se cae**: degrada automáticamente a la plantilla determinista con `degradado: true`.
+
 ---
 
 ## 3. Tests y calidad

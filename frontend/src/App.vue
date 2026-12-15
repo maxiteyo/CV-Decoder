@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import UploadCard from './components/UploadCard.vue'
 import ResultDashboard from './components/ResultDashboard.vue'
+import InformePanel from './components/InformePanel.vue'
 import AppChip from './components/ui/AppChip.vue'
 
 const toast = useToast()
@@ -10,6 +11,8 @@ const toast = useToast()
 const estado = ref('inicio')
 const resultado = ref(null)
 const error = ref(null)
+const ultimoArchivo = ref(null)
+const ultimaOferta = ref('')
 
 const API_URL = import.meta.env.VITE_API_URL || '/api/v1/analyze-cv'
 const HEALTH_URL = import.meta.env.VITE_HEALTH_URL || '/health'
@@ -20,6 +23,8 @@ async function procesarCV(archivo, oferta, motor = 'tfidf') {
   estado.value = 'procesando'
   error.value = null
   resultado.value = null
+  ultimoArchivo.value = archivo
+  ultimaOferta.value = oferta
 
   try {
     const formData = new FormData()
@@ -155,6 +160,10 @@ onMounted(() => {
         <ResultDashboard
           :data="resultado"
           @reiniciar="reiniciar"
+        />
+        <InformePanel
+          :archivo="ultimoArchivo"
+          :oferta="ultimaOferta"
         />
       </section>
     </main>

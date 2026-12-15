@@ -1,0 +1,375 @@
+{
+  "diagnostico": {
+    "puntaje_ats": 100.0,
+    "puntaje_match": 100.0,
+    "nivel_match": "muy bueno",
+    "requisitos": {
+      "obligatorios_cumplidos": [
+        "aws",
+        "docker",
+        "fastapi",
+        "postgresql",
+        "python"
+      ],
+      "obligatorios_faltantes": [
+        "ci",
+        "django"
+      ],
+      "deseables_cumplidos": [],
+      "deseables_faltantes": [
+        "grafana",
+        "kubernetes",
+        "terraform"
+      ],
+      "cobertura_obligatorios": 71.4,
+      "cobertura_total": 61.0,
+      "cap_match": null,
+      "bono_skills": 40.0,
+      "secciones_detectadas": [
+        "responsabilidades",
+        "requisitos",
+        "deseables"
+      ],
+      "confianza": "alta"
+    },
+    "alertas": []
+  },
+  "plantilla": {
+    "informe": {
+      "resumen": {
+        "texto": "El CV cubre 5 de 7 requisitos obligatorios (71.4 %). El match es 100.0/100 (muy bueno).",
+        "citas": [
+          {
+            "fragmento": "FastAPI, PostgreSQL, Docker and AWS; maintained CI pipelines.",
+            "fuente": "cv"
+          },
+          {
+            "fragmento": "- CI/CD y control de versiones con Git.",
+            "fuente": "oferta"
+          }
+        ]
+      },
+      "requisitos_cubiertos": [
+        {
+          "texto": "aws: aparece en la experiencia laboral.",
+          "citas": [
+            {
+              "fragmento": "FastAPI, PostgreSQL, Docker and AWS; maintained CI pipelines.",
+              "fuente": "cv"
+            }
+          ],
+          "skill": "aws"
+        },
+        {
+          "texto": "docker: aparece en la experiencia laboral.",
+          "citas": [
+            {
+              "fragmento": "FastAPI, PostgreSQL, Docker and AWS; maintained CI pipelines.",
+              "fuente": "cv"
+            }
+          ],
+          "skill": "docker"
+        },
+        {
+          "texto": "fastapi: aparece en la experiencia laboral.",
+          "citas": [
+            {
+              "fragmento": "FastAPI, PostgreSQL, Docker and AWS; maintained CI pipelines.",
+              "fuente": "cv"
+            }
+          ],
+          "skill": "fastapi"
+        },
+        {
+          "texto": "postgresql: aparece en la experiencia laboral.",
+          "citas": [
+            {
+              "fragmento": "FastAPI, PostgreSQL, Docker and AWS; maintained CI pipelines.",
+              "fuente": "cv"
+            }
+          ],
+          "skill": "postgresql"
+        },
+        {
+          "texto": "python: aparece en la experiencia laboral.",
+          "citas": [
+            {
+              "fragmento": "Backend Developer at Lumen Software, 2020-2024. Built REST APIs with Python,",
+              "fuente": "cv"
+            }
+          ],
+          "skill": "python"
+        }
+      ],
+      "requisitos_faltantes": [
+        {
+          "texto": "La oferta pide ci; en el CV aparece solo en la lista de habilidades, sin evidencia en la experiencia.",
+          "citas": [
+            {
+              "fragmento": "FastAPI, PostgreSQL, Docker and AWS; maintained CI pipelines.",
+              "fuente": "cv"
+            }
+          ],
+          "skill": "ci"
+        },
+        {
+          "texto": "La oferta pide django y no aparece en el CV.",
+          "citas": [
+            {
+              "fragmento": "- Experiencia con Python y frameworks modernos como FastAPI o Django.",
+              "fuente": "oferta"
+            }
+          ],
+          "skill": "django"
+        }
+      ],
+      "alertas": [],
+      "recomendaciones": [
+        {
+          "texto": "La oferta pide ci. En el CV figura solo en la lista de habilidades: si hay experiencia concreta, conviene mostrarla dentro de un rol con logros.",
+          "citas": [
+            {
+              "fragmento": "- CI/CD y control de versiones con Git.",
+              "fuente": "oferta"
+            }
+          ],
+          "requisito": "ci"
+        },
+        {
+          "texto": "La oferta pide django y el CV no lo menciona. Si el candidato tiene experiencia, conviene incorporarla con un ejemplo concreto en la experiencia laboral.",
+          "citas": [
+            {
+              "fragmento": "- Experiencia con Python y frameworks modernos como FastAPI o Django.",
+              "fuente": "oferta"
+            }
+          ],
+          "requisito": "django"
+        }
+      ],
+      "meta": {
+        "modelo": "ninguno",
+        "version_prompt": "plantilla-v1",
+        "proveedor": "plantilla",
+        "temperatura": 0.0,
+        "degradado": false,
+        "motivo_degradacion": null,
+        "latencia_ms": 0,
+        "tokens_entrada": null,
+        "tokens_salida": null
+      }
+    },
+    "validacion": {
+      "afirmaciones": 10,
+      "afirmaciones_respaldadas": 10,
+      "afirmaciones_respaldadas_pct": 100.0,
+      "citas": 11,
+      "citas_validas": 11,
+      "citas_validas_pct": 100.0,
+      "citas_muy_cortas": 0,
+      "faltantes_totales": 2,
+      "faltantes_mencionados": 2,
+      "cobertura_faltantes_pct": 100.0,
+      "skills_inventadas": [],
+      "recomendaciones_invalidas": [],
+      "contradicciones_puntaje": [],
+      "errores": []
+    }
+  },
+  "llm": {
+    "informe": {
+      "resumen": {
+        "texto": "Bruno Diaz posee una experiencia sólida en desarrollo backend con Python, FastAPI, PostgreSQL, Docker y AWS, cubriendo 71.4% de los requisitos obligatorios.",
+        "citas": [
+          {
+            "fragmento": "Built REST APIs with Python, FastAPI, PostgreSQL, Docker and AWS; maintained CI pipelines.",
+            "fuente": "cv"
+          },
+          {
+            "fragmento": "BSc in Computer Science, National University of Cordoba, 2019",
+            "fuente": "cv"
+          },
+          {
+            "fragmento": "SKILLS Python, FastAPI, PostgreSQL, Docker, AWS, CI/CD, Git",
+            "fuente": "cv"
+          }
+        ]
+      },
+      "requisitos_cubiertos": [
+        {
+          "texto": "Bruno Diaz cuenta con experiencia en diseño y mantenimiento de APIs REST.",
+          "citas": [
+            {
+              "fragmento": "Buscamos una persona para el equipo de plataforma, orientada al diseño y la evolución de APIs y servicios.",
+              "fuente": "oferta"
+            }
+          ],
+          "skill": "desarrollador backend orientado a APIs, bases de datos y despliegues"
+        },
+        {
+          "texto": "Bruno Diaz maneja consultas y esquemas de bases de datos relacionales.",
+          "citas": [
+            {
+              "fragmento": "Optimizar consultas y esquemas de bases de datos relacionales.",
+              "fuente": "oferta"
+            }
+          ],
+          "skill": "desarrollador backend orientado a APIs, bases de datos y despliegues"
+        },
+        {
+          "texto": "Bruno Diaz construye y opera pipelines de integración y despliegue continuo.",
+          "citas": [
+            {
+              "fragmento": "Construir y operar pipelines de integración y despliegue continuo.",
+              "fuente": "oferta"
+            }
+          ],
+          "skill": "desarrollador backend orientado a APIs, bases de datos y despliegues"
+        },
+        {
+          "texto": "Bruno Diaz acompaña despliegues en producción y observabilidad de servicios.",
+          "citas": [
+            {
+              "fragmento": "Acompañar los despliegues en producción y la observabilidad de los servicios.",
+              "fuente": "oferta"
+            }
+          ],
+          "skill": "desarrollador backend orientado a APIs, bases de datos y despliegues"
+        },
+        {
+          "texto": "Bruno Diaz participa en revisiones de código y decisiones de arquitectura.",
+          "citas": [
+            {
+              "fragmento": "Participar de revisiones de código y decisiones de arquitectura.",
+              "fuente": "oferta"
+            }
+          ],
+          "skill": "desarrollador backend orientado a APIs, bases de datos y despliegues"
+        }
+      ],
+      "requisitos_faltantes": [
+        {
+          "texto": "Bruno Diaz no menciona experiencia con Django.",
+          "citas": [
+            {
+              "fragmento": "Experiencia con Python y frameworks modernos como FastAPI o Django.",
+              "fuente": "oferta"
+            }
+          ],
+          "skill": "django"
+        },
+        {
+          "texto": "Bruno Diaz no menciona experiencia con Kubernetes.",
+          "citas": [
+            {
+              "fragmento": "Deseables Kubernetes, Terraform y monitoreo con Grafana.",
+              "fuente": "oferta"
+            }
+          ],
+          "skill": "kubernetes"
+        },
+        {
+          "texto": "Bruno Diaz no menciona experiencia con Terraform.",
+          "citas": [
+            {
+              "fragmento": "Deseables Kubernetes, Terraform y monitoreo con Grafana.",
+              "fuente": "oferta"
+            }
+          ],
+          "skill": "terraform"
+        },
+        {
+          "texto": "Bruno Diaz no menciona experiencia con monitoreo con Grafana.",
+          "citas": [
+            {
+              "fragmento": "Deseables Kubernetes, Terraform y monitoreo con Grafana.",
+              "fuente": "oferta"
+            }
+          ],
+          "skill": "grafana"
+        }
+      ],
+      "alertas": [
+        {
+          "texto": "No se aplicó tope al match.",
+          "citas": [
+            {
+              "fragmento": "Match: 100.0/100 (muy bueno)",
+              "fuente": "cv"
+            }
+          ],
+          "codigo": "no se aplicó tope"
+        }
+      ],
+      "recomendaciones": [
+        {
+          "texto": "Bruno Diaz podría destacar su experiencia con Django en su experiencia laboral.",
+          "citas": [
+            {
+              "fragmento": "Experiencia con Python y frameworks modernos como FastAPI o Django.",
+              "fuente": "oferta"
+            }
+          ],
+          "requisito": "django"
+        },
+        {
+          "texto": "Bruno Diaz podría destacar su experiencia con Kubernetes en su experiencia laboral.",
+          "citas": [
+            {
+              "fragmento": "Deseables Kubernetes, Terraform y monitoreo con Grafana.",
+              "fuente": "oferta"
+            }
+          ],
+          "requisito": "kubernetes"
+        },
+        {
+          "texto": "Bruno Diaz podría destacar su experiencia con Terraform en su experiencia laboral.",
+          "citas": [
+            {
+              "fragmento": "Deseables Kubernetes, Terraform y monitoreo con Grafana.",
+              "fuente": "oferta"
+            }
+          ],
+          "requisito": "terraform"
+        }
+      ],
+      "meta": {
+        "modelo": "qwen2.5:3b-instruct",
+        "version_prompt": "informe-v3",
+        "proveedor": "ollama",
+        "temperatura": 0.0,
+        "degradado": false,
+        "motivo_degradacion": null,
+        "latencia_ms": 156774,
+        "tokens_entrada": 1415,
+        "tokens_salida": 1299
+      }
+    },
+    "validacion": {
+      "afirmaciones": 14,
+      "afirmaciones_respaldadas": 13,
+      "afirmaciones_respaldadas_pct": 92.9,
+      "citas": 16,
+      "citas_validas": 15,
+      "citas_validas_pct": 93.8,
+      "citas_muy_cortas": 0,
+      "faltantes_totales": 2,
+      "faltantes_mencionados": 1,
+      "cobertura_faltantes_pct": 50.0,
+      "skills_inventadas": [
+        "desarrollador backend orientado a APIs, bases de datos y despliegues",
+        "desarrollador backend orientado a APIs, bases de datos y despliegues",
+        "desarrollador backend orientado a APIs, bases de datos y despliegues",
+        "desarrollador backend orientado a APIs, bases de datos y despliegues",
+        "desarrollador backend orientado a APIs, bases de datos y despliegues"
+      ],
+      "recomendaciones_invalidas": [
+        "kubernetes",
+        "terraform"
+      ],
+      "contradicciones_puntaje": [],
+      "errores": [
+        "no_aparece_en_cv: Match: 100.0/100 (muy bueno)"
+      ]
+    }
+  }
+}
