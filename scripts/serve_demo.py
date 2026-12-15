@@ -37,6 +37,8 @@ log = logging.getLogger("serve_demo")
 DOCS_DIR = REPO_ROOT / "docs"
 DEMO_DIR = DOCS_DIR / "demo"
 LANDING = DOCS_DIR / "index.html"
+LANDING_ASSETS = DOCS_DIR / "assets"
+LANDING_IMGS = DOCS_DIR / "img"
 
 
 def crear_app() -> FastAPI:
@@ -62,6 +64,13 @@ def crear_app() -> FastAPI:
         log.info("Demo Vue montada en /demo")
     else:
         log.warning("No existe %s; corré `npm run build` en frontend/", DEMO_DIR)
+
+    # Estáticos de la landing (CSS e imágenes), para que "/" se vea igual que en
+    # GitHub Pages y no como HTML sin estilos.
+    if LANDING_ASSETS.exists():
+        app.mount("/assets", StaticFiles(directory=LANDING_ASSETS), name="landing-assets")
+    if LANDING_IMGS.exists():
+        app.mount("/img", StaticFiles(directory=LANDING_IMGS), name="landing-img")
 
     # Landing en /
     @app.get("/", include_in_schema=False)

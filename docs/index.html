@@ -43,23 +43,28 @@
     <div class="container">
       <h2>Demo</h2>
       <p class="lead">
-        El MVP recibe un CV en PDF y el texto de una oferta, y devuelve un JSON con
-        el puntaje ATS, el match con la vacante, los requisitos faltantes y la
-        similitud. La demo interactiva está implementada en Vue 3 + PrimeVue y se
-        sirve junto a la API desde un único proceso local.
+        El MVP recibe un CV en PDF y el texto de una oferta, y devuelve un diagnóstico
+        explicable: puntaje ATS, compatibilidad con la vacante, radar de dimensiones,
+        habilidades con evidencia, requisitos cumplidos y faltantes, y metadatos del
+        procesamiento. La interfaz está hecha en Vue 3 + PrimeVue y se sirve junto a la
+        API desde un único proceso local.
       </p>
       <div class="demo-media">
-        <img src="img/demo.png" alt="Ejemplo de salida JSON del diagnóstico de CV-Decoder">
+        <img src="img/demo-dashboard.png" alt="Pantalla de resultados con el match, el nivel de compatibilidad y las dimensiones del diagnóstico">
+      </div>
+      <div class="demo-media">
+        <img src="img/demo-requisitos.png" alt="Requisitos de la oferta, habilidades con evidencia y detalles técnicos del análisis">
       </div>
       <div class="cta-row">
-        <a class="btn btn-primary" href="demo/">Abrir demo interactiva</a>
-        <a class="btn btn-secondary" href="https://github.com/maxiteyo/CV-Decoder#demo">Cómo correrla localmente</a>
+        <a class="btn btn-primary" href="https://github.com/maxiteyo/CV-Decoder#demo">Cómo correrla localmente</a>
+        <a class="btn btn-secondary" href="https://github.com/maxiteyo/CV-Decoder">Ver el código</a>
       </div>
       <p class="note">
-        La demo interactiva necesita el backend FastAPI corriendo en tu máquina
-        (<code>uv run python scripts/serve_demo.py</code>). Esta página de GitHub Pages
-        es estática y no puede ejecutar la API; acá queda la documentación, la
-        arquitectura y los resultados.
+        Las capturas son de la demo real con un CV de ejemplo. La demo necesita el
+        backend FastAPI corriendo en tu máquina
+        (<code>uv run python scripts/serve_demo.py</code>): esta página de GitHub Pages
+        es estática y no puede ejecutar la API. El paso a paso para levantarla y
+        probarla con un PDF está en el README.
       </p>
     </div>
   </section>

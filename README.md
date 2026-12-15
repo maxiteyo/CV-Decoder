@@ -38,10 +38,11 @@
 
 El MVP devuelve un diagnóstico estructurado en JSON a partir de un CV en PDF y el texto de una oferta laboral.
 
-- **Demo estática (GitHub Pages):** https://maxiteyo.github.io/CV-Decoder/ — landing, arquitectura, métricas y ejemplo de salida JSON.
+- **Demo estática (GitHub Pages):** https://maxiteyo.github.io/CV-Decoder/ — landing, arquitectura, métricas y capturas de la demo.
 - **Demo interactiva (local):** interfaz web en Vue 3 + PrimeVue para subir PDF, pegar oferta y ver el diagnóstico completo con radar de dimensiones, skills con evidencia, requisitos y metadatos.
 
-![Ejemplo de salida del diagnóstico](docs/img/demo.png)
+![Pantalla de resultados de la demo](docs/img/demo-dashboard.png)
+![Requisitos, habilidades con evidencia y detalles técnicos](docs/img/demo-requisitos.png)
 
 **Para probar la demo interactiva, paso a paso:**
 
@@ -59,8 +60,8 @@ El MVP devuelve un diagnóstico estructurado en JSON a partir de un CV en PDF y 
    uv run python scripts/serve_demo.py --no-reload
    ```
 4. Abrí <http://localhost:8000/demo/> en el navegador.
-5. Subí `data/ejemplos/cv_ejemplo.pdf` (CV sintético, sin datos personales) y pegá el contenido de `data/ejemplos/oferta_ejemplo.txt` en el campo de la oferta.
-6. Presioná **Analizar**. Con la versión actual deberías ver **ATS 100**, **match 100** y **5/5 requisitos obligatorios cumplidos**. Es un par sintético del mismo perfil, pensado para verificar que el flujo funciona de punta a punta; no sirve para evaluar el modelo.
+5. Subí `data/ejemplos/cv_ejemplo.pdf` (CV sintético, sin datos personales) y pegá el contenido de `data/ejemplos/oferta_ejemplo.txt` en el campo de la oferta. La interfaz pide al menos 50 palabras; el ejemplo tiene 134.
+6. Presioná **Analizar**. Con la versión actual deberías ver **ATS 100**, **match 100**, **5/7 requisitos obligatorios** y **0/3 deseables**. Es un par sintético del mismo perfil, pensado para verificar que el flujo funciona de punta a punta; no sirve para evaluar el modelo.
 
 Si la página carga pero el análisis falla, revisá que la API siga corriendo en el puerto 8000. Si `/demo/` devuelve 404, falta el paso 2. Los PDF escaneados (sin capa de texto) dan parseabilidad 0: el MVP no hace OCR.
 

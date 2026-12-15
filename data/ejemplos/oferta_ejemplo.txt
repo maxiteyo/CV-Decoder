@@ -1,14 +1,23 @@
-Backend Developer
-Lumen Software
+Backend Developer (Python)
 
-Responsibilities:
-Design and maintain REST APIs, optimize database queries and support production deployments.
+Lumen Software — Córdoba, Argentina (híbrido)
 
-Requirements:
-Python, FastAPI, PostgreSQL, Docker and AWS
+Buscamos una persona para el equipo de plataforma, orientada al diseño y la evolución de APIs y servicios.
 
-Nice to have:
-Kubernetes, Terraform and event-driven architecture
+Responsabilidades
+- Diseñar, mantener y documentar APIs REST.
+- Optimizar consultas y esquemas de bases de datos relacionales.
+- Construir y operar pipelines de integración y despliegue continuo.
+- Acompañar los despliegues en producción y la observabilidad de los servicios.
+- Participar de revisiones de código y decisiones de arquitectura.
 
-Benefits:
-Remote-friendly, training budget and stock options
+Requisitos
+- Experiencia con Python y frameworks modernos como FastAPI o Django.
+- Manejo de PostgreSQL y modelado de datos.
+- Docker y despliegues en AWS.
+- CI/CD y control de versiones con Git.
+- Inglés técnico para leer documentación.
+
+Deseables
+- Kubernetes, Terraform y monitoreo con Grafana.
+- Experiencia con sistemas distribuidos y colas de mensajería.
