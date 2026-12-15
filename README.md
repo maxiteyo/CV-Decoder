@@ -43,17 +43,32 @@ El MVP devuelve un diagnóstico estructurado en JSON a partir de un CV en PDF y 
 
 ![Ejemplo de salida del diagnóstico](docs/img/demo.png)
 
-**Para probar la demo interactiva:**
-```bash
-# Opción 1: desarrollo (dos terminales)
-uv run python scripts/serve_demo.py          # Terminal 1: API + landing + demo build en :8000
-cd frontend && npm run dev                   # Terminal 2: Vite dev server en :5173
+**Para probar la demo interactiva, paso a paso:**
 
-# Opción 2: producción local (un solo comando)
-cd frontend && npm run build && cd ..
-uv run python scripts/serve_demo.py --no-reload   # Sirve todo en http://localhost:8000
+1. Instalá las dependencias (una sola vez):
+   ```bash
+   uv sync --extra dev
+   cd frontend && npm install && cd ..
+   ```
+2. Generá la build del frontend (queda en `docs/demo/`):
+   ```bash
+   cd frontend && npm run build && cd ..
+   ```
+3. Levantá la API, la landing y la demo en un solo proceso:
+   ```bash
+   uv run python scripts/serve_demo.py --no-reload
+   ```
+4. Abrí <http://localhost:8000/demo/> en el navegador.
+5. Subí `data/ejemplos/cv_ejemplo.pdf` (CV sintético, sin datos personales) y pegá el contenido de `data/ejemplos/oferta_ejemplo.txt` en el campo de la oferta.
+6. Presioná **Analizar**. Con la versión actual deberías ver **ATS 100**, **match 100** y **5/5 requisitos obligatorios cumplidos**. Es un par sintético del mismo perfil, pensado para verificar que el flujo funciona de punta a punta; no sirve para evaluar el modelo.
+
+Si la página carga pero el análisis falla, revisá que la API siga corriendo en el puerto 8000. Si `/demo/` devuelve 404, falta el paso 2. Los PDF escaneados (sin capa de texto) dan parseabilidad 0: el MVP no hace OCR.
+
+Para desarrollo con recarga en caliente, usá dos terminales:
+```bash
+uv run python scripts/serve_demo.py          # Terminal 1: API + landing en :8000
+cd frontend && npm run dev                   # Terminal 2: Vite en :5173
 ```
-Luego abrir http://localhost:8000/demo/ (o http://localhost:5173/ en desarrollo).
 
 La API se puede probar también con Swagger en `http://127.0.0.1:8000/docs`; las instrucciones están en [Uso](#uso).
 
@@ -263,6 +278,7 @@ La ablación muestra que apagar el NER baja el ATS medio **8,12 puntos** en el t
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - Git
 - Python 3.12
+- [Node.js](https://nodejs.org/) 18 o superior — **solo para la demo interactiva**; el núcleo, los tests y la API funcionan sin Node.
 
 ### Pasos
 

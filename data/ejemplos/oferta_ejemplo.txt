@@ -1,0 +1,14 @@
+Backend Developer
+Lumen Software
+
+Responsibilities:
+Design and maintain REST APIs, optimize database queries and support production deployments.
+
+Requirements:
+Python, FastAPI, PostgreSQL, Docker and AWS
+
+Nice to have:
+Kubernetes, Terraform and event-driven architecture
+
+Benefits:
+Remote-friendly, training budget and stock options
