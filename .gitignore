@@ -1,6 +1,7 @@
 # --- Contexto interno (no se sube a Git) ---
 contexto.txt
 PLAN-MEJORAS-MVP.md
+README-MEJORA-LLM.md
 
 # --- Datos crudos y procesados (no se versionan) ---
 # Se conservan las carpetas vacías con .gitkeep para que el clon tenga la
@@ -13,6 +14,11 @@ data/processed/*
 # de calificación con texto de CVs. Se regeneran con los scripts de scripts/.
 data/benchmarks/*
 !data/benchmarks/.gitkeep
+
+# Set de evaluación del informe: las ofertas y el manifest se versionan, pero
+# los textos de CV tienen datos personales y las salidas crudas pueden citarlos.
+data/eval/cvs/
+data/eval/salidas/
 
 # --- Modelos entrenados y artefactos ---
 models/*

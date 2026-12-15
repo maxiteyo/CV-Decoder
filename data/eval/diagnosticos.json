@@ -1,0 +1,1739 @@
+{
+ "par_01_software_bueno": {
+  "etiqueta": "bueno",
+  "rol_cv": "Desarrollador de software",
+  "rol_oferta": "Software Developer",
+  "diagnostico": {
+   "puntaje_global": 12.2,
+   "puntaje_ats": 100.0,
+   "puntaje_match": 12.2,
+   "nivel_match": "bajo",
+   "evidencia_skills": {
+    "en_experiencia": [
+     "css",
+     "html",
+     "javascript",
+     "mysql",
+     "php"
+    ],
+    "en_resumen": [],
+    "en_educacion": [
+     "css",
+     "html",
+     "mysql",
+     "php"
+    ],
+    "solo_en_lista": [
+     "cms"
+    ],
+    "confianza": "alta"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [
+     "javascript"
+    ],
+    "obligatorios_faltantes": [
+     "agile",
+     "api",
+     "databases",
+     "linux",
+     "node.js",
+     "sql server",
+     "typescript"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 12.5,
+    "cobertura_total": 12.5,
+    "cap_match": 25.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "responsabilidades",
+     "requisitos"
+    ],
+    "confianza": "alta"
+   },
+   "seniority": {
+    "anos_cv": null,
+    "anos_pedidos": 3,
+    "nivel_cv": null,
+    "nivel_oferta": null,
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 100.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": true,
+      "Educacion": true,
+      "Habilidades": true
+     },
+     "faltantes": []
+    },
+    "keyword_gap": {
+     "puntaje": 12.5,
+     "coincidencias": [
+      "javascript"
+     ],
+     "faltantes": [
+      "agile",
+      "api",
+      "databases",
+      "linux",
+      "node.js",
+      "sql server",
+      "typescript"
+     ],
+     "total_oferta": 8,
+     "total_cv": 5
+    },
+    "similitud": {
+     "puntaje": 12.2,
+     "motor": "tfidf",
+     "crudo": 0.0245,
+     "fuente": "secciones",
+     "detalle": {
+      "experiencia": 0.0,
+      "habilidades": 9.8,
+      "texto_completo": 14.3,
+      "secciones": 3.9
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_02_sysadmin_bueno": {
+  "etiqueta": "bueno",
+  "rol_cv": "Administrador de sistemas y redes",
+  "rol_oferta": "Systems Administrator",
+  "diagnostico": {
+   "puntaje_global": 55.0,
+   "puntaje_ats": 100.0,
+   "puntaje_match": 55.0,
+   "nivel_match": "bueno",
+   "evidencia_skills": {
+    "en_experiencia": [
+     "css",
+     "html",
+     "linux",
+     "matlab",
+     "microsoft office",
+     "mysql",
+     "security",
+     "sql"
+    ],
+    "en_resumen": [],
+    "en_educacion": [],
+    "solo_en_lista": [],
+    "confianza": "alta"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [
+     "linux",
+     "security"
+    ],
+    "obligatorios_faltantes": [
+     "aws",
+     "azure",
+     "communication",
+     "cybersecurity",
+     "problem-solving"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 28.6,
+    "cobertura_total": 28.6,
+    "cap_match": 55.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "responsabilidades",
+     "requisitos"
+    ],
+    "confianza": "alta"
+   },
+   "seniority": {
+    "anos_cv": 6,
+    "anos_pedidos": null,
+    "nivel_cv": null,
+    "nivel_oferta": null,
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 100.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": true,
+      "Educacion": true,
+      "Habilidades": true
+     },
+     "faltantes": []
+    },
+    "keyword_gap": {
+     "puntaje": 28.6,
+     "coincidencias": [
+      "linux",
+      "security"
+     ],
+     "faltantes": [
+      "aws",
+      "azure",
+      "communication",
+      "cybersecurity",
+      "problem-solving"
+     ],
+     "total_oferta": 7,
+     "total_cv": 8
+    },
+    "similitud": {
+     "puntaje": 80.7,
+     "motor": "tfidf",
+     "crudo": 0.0534,
+     "fuente": "secciones",
+     "detalle": {
+      "experiencia": 17.3,
+      "habilidades": 81.9,
+      "texto_completo": 81.0,
+      "secciones": 62.8
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_03_contador_bueno": {
+  "etiqueta": "bueno",
+  "rol_cv": "Contador",
+  "rol_oferta": "Accountant",
+  "diagnostico": {
+   "puntaje_global": 11.5,
+   "puntaje_ats": 75.0,
+   "puntaje_match": 11.5,
+   "nivel_match": "bajo",
+   "evidencia_skills": {
+    "en_experiencia": [],
+    "en_resumen": [
+     "erp",
+     "reconciliation",
+     "sap"
+    ],
+    "en_educacion": [],
+    "solo_en_lista": [],
+    "confianza": "baja"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [
+     "erp"
+    ],
+    "obligatorios_faltantes": [
+     "accounting",
+     "communication",
+     "excel",
+     "finance",
+     "journal entries",
+     "netsuite",
+     "payroll"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 12.5,
+    "cobertura_total": 12.5,
+    "cap_match": 25.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "responsabilidades",
+     "requisitos",
+     "beneficios"
+    ],
+    "confianza": "alta"
+   },
+   "seniority": {
+    "anos_cv": 33,
+    "anos_pedidos": 3,
+    "nivel_cv": null,
+    "nivel_oferta": "lead",
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 50.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": false,
+      "Educacion": true,
+      "Habilidades": false
+     },
+     "faltantes": [
+      "Experiencia",
+      "Habilidades"
+     ]
+    },
+    "keyword_gap": {
+     "puntaje": 12.5,
+     "coincidencias": [
+      "erp"
+     ],
+     "faltantes": [
+      "accounting",
+      "communication",
+      "excel",
+      "finance",
+      "journal entries",
+      "netsuite",
+      "payroll"
+     ],
+     "total_oferta": 8,
+     "total_cv": 3
+    },
+    "similitud": {
+     "puntaje": 11.5,
+     "motor": "tfidf",
+     "crudo": 0.0231,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 11.5
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_04_rrhh_bueno": {
+  "etiqueta": "bueno",
+  "rol_cv": "Ejecutivo de RRHH",
+  "rol_oferta": "HR Coordinator",
+  "diagnostico": {
+   "puntaje_global": 55.0,
+   "puntaje_ats": 100.0,
+   "puntaje_match": 55.0,
+   "nivel_match": "bueno",
+   "evidencia_skills": {
+    "en_experiencia": [
+     "communication",
+     "compliance",
+     "erp",
+     "excel",
+     "hr",
+     "marketing",
+     "master of business administration",
+     "mediation",
+     "payroll",
+     "performance management",
+     "powerpoint",
+     "recruiting",
+     "training and development"
+    ],
+    "en_resumen": [
+     "budgeting",
+     "communication",
+     "compliance",
+     "excel",
+     "hr",
+     "monitoring",
+     "operations",
+     "payroll",
+     "performance management",
+     "planning",
+     "pm",
+     "problem solving"
+    ],
+    "en_educacion": [],
+    "solo_en_lista": [],
+    "confianza": "alta"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [
+     "hr",
+     "performance management"
+    ],
+    "obligatorios_faltantes": [
+     "career development",
+     "employee relations",
+     "human resources",
+     "regulatory compliance",
+     "retention"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 28.6,
+    "cobertura_total": 28.6,
+    "cap_match": 55.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "texto_completo"
+    ],
+    "confianza": "baja"
+   },
+   "seniority": {
+    "anos_cv": 44,
+    "anos_pedidos": 6,
+    "nivel_cv": "principal",
+    "nivel_oferta": "principal",
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 100.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": true,
+      "Educacion": true,
+      "Habilidades": true
+     },
+     "faltantes": []
+    },
+    "keyword_gap": {
+     "puntaje": 28.6,
+     "coincidencias": [
+      "hr",
+      "performance management"
+     ],
+     "faltantes": [
+      "career development",
+      "employee relations",
+      "human resources",
+      "regulatory compliance",
+      "retention"
+     ],
+     "total_oferta": 7,
+     "total_cv": 19
+    },
+    "similitud": {
+     "puntaje": 84.7,
+     "motor": "tfidf",
+     "crudo": 0.083,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 84.7
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_05_electrico_bueno": {
+  "etiqueta": "bueno",
+  "rol_cv": "Ingeniero eléctrico de diseño",
+  "rol_oferta": "Electrical Engineer",
+  "diagnostico": {
+   "puntaje_global": 75.0,
+   "puntaje_ats": 87.5,
+   "puntaje_match": 75.0,
+   "nivel_match": "muy bueno",
+   "evidencia_skills": {
+    "en_experiencia": [],
+    "en_resumen": [
+     "ats",
+     "compliance",
+     "design",
+     "excel",
+     "implementation",
+     "logistics",
+     "ml",
+     "monitoring",
+     "planning",
+     "project management",
+     "security",
+     "transformers"
+    ],
+    "en_educacion": [
+     "design"
+    ],
+    "solo_en_lista": [],
+    "confianza": "baja"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [
+     "compliance",
+     "design",
+     "planning"
+    ],
+    "obligatorios_faltantes": [
+     "budgeting",
+     "communication",
+     "operations",
+     "problem-solving",
+     "procurement"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 37.5,
+    "cobertura_total": 37.5,
+    "cap_match": 75.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "responsabilidades"
+    ],
+    "confianza": "baja"
+   },
+   "seniority": {
+    "anos_cv": 35,
+    "anos_pedidos": null,
+    "nivel_cv": "senior",
+    "nivel_oferta": null,
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 75.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": false,
+      "Educacion": true,
+      "Habilidades": true
+     },
+     "faltantes": [
+      "Experiencia"
+     ]
+    },
+    "keyword_gap": {
+     "puntaje": 37.5,
+     "coincidencias": [
+      "compliance",
+      "design",
+      "planning"
+     ],
+     "faltantes": [
+      "budgeting",
+      "communication",
+      "operations",
+      "problem-solving",
+      "procurement"
+     ],
+     "total_oferta": 8,
+     "total_cv": 12
+    },
+    "similitud": {
+     "puntaje": 83.3,
+     "motor": "tfidf",
+     "crudo": 0.0723,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 83.3
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_06_dev_a_qa_parcial": {
+  "etiqueta": "parcial",
+  "rol_cv": "Desarrollador .NET",
+  "rol_oferta": "QA Automation Engineer",
+  "diagnostico": {
+   "puntaje_global": 14.8,
+   "puntaje_ats": 87.5,
+   "puntaje_match": 14.8,
+   "nivel_match": "bajo",
+   "evidencia_skills": {
+    "en_experiencia": [],
+    "en_resumen": [
+     ".net",
+     "java",
+     "ms excel",
+     "ms office",
+     "ms word",
+     "oracle"
+    ],
+    "en_educacion": [],
+    "solo_en_lista": [],
+    "confianza": "baja"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [],
+    "obligatorios_faltantes": [
+     "agile",
+     "ansible",
+     "communication",
+     "databases",
+     "jenkins",
+     "qa",
+     "regression",
+     "scrum"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 0.0,
+    "cobertura_total": 0.0,
+    "cap_match": 25.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "texto_completo"
+    ],
+    "confianza": "baja"
+   },
+   "seniority": {
+    "anos_cv": 10,
+    "anos_pedidos": 4,
+    "nivel_cv": "senior",
+    "nivel_oferta": null,
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 75.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": false,
+      "Educacion": true,
+      "Habilidades": true
+     },
+     "faltantes": [
+      "Experiencia"
+     ]
+    },
+    "keyword_gap": {
+     "puntaje": 0.0,
+     "coincidencias": [],
+     "faltantes": [
+      "agile",
+      "ansible",
+      "communication",
+      "databases",
+      "jenkins",
+      "qa",
+      "regression",
+      "scrum"
+     ],
+     "total_oferta": 8,
+     "total_cv": 6
+    },
+    "similitud": {
+     "puntaje": 14.8,
+     "motor": "tfidf",
+     "crudo": 0.0297,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 14.8
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_07_qa_mecanico_a_qa_parcial": {
+  "etiqueta": "parcial",
+  "rol_cv": "QA/QC mecánico",
+  "rol_oferta": "QA Analyst",
+  "diagnostico": {
+   "puntaje_global": 15.9,
+   "puntaje_ats": 87.5,
+   "puntaje_match": 15.9,
+   "nivel_match": "bajo",
+   "evidencia_skills": {
+    "en_experiencia": [
+     "monitoring",
+     "qa"
+    ],
+    "en_resumen": [
+     "qa",
+     "quality control"
+    ],
+    "en_educacion": [],
+    "solo_en_lista": [],
+    "confianza": "alta"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [
+     "qa"
+    ],
+    "obligatorios_faltantes": [
+     "azure",
+     "design",
+     "regression",
+     "vendor management",
+     "workflow"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 16.7,
+    "cobertura_total": 16.7,
+    "cap_match": 55.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "texto_completo"
+    ],
+    "confianza": "baja"
+   },
+   "seniority": {
+    "anos_cv": 34,
+    "anos_pedidos": null,
+    "nivel_cv": null,
+    "nivel_oferta": null,
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 75.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": true,
+      "Educacion": true,
+      "Habilidades": false
+     },
+     "faltantes": [
+      "Habilidades"
+     ]
+    },
+    "keyword_gap": {
+     "puntaje": 16.7,
+     "coincidencias": [
+      "qa"
+     ],
+     "faltantes": [
+      "azure",
+      "design",
+      "regression",
+      "vendor management",
+      "workflow"
+     ],
+     "total_oferta": 6,
+     "total_cv": 3
+    },
+    "similitud": {
+     "puntaje": 15.9,
+     "motor": "tfidf",
+     "crudo": 0.0317,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 15.9
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_08_ventas_a_marketing_parcial": {
+  "etiqueta": "parcial",
+  "rol_cv": "Ventas y generación de leads",
+  "rol_oferta": "Marketing Coordinator",
+  "diagnostico": {
+   "puntaje_global": 16.6,
+   "puntaje_ats": 100.0,
+   "puntaje_match": 16.6,
+   "nivel_match": "bajo",
+   "evidencia_skills": {
+    "en_experiencia": [
+     "hr",
+     "lead generation",
+     "marketing",
+     "sales"
+    ],
+    "en_resumen": [],
+    "en_educacion": [
+     "lead generation",
+     "marketing",
+     "sales"
+    ],
+    "solo_en_lista": [
+     "erp",
+     "excel",
+     "negotiation",
+     "problem solving"
+    ],
+    "confianza": "alta"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [
+     "marketing"
+    ],
+    "obligatorios_faltantes": [
+     "crm",
+     "design",
+     "hubspot",
+     "salesforce"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 20.0,
+    "cobertura_total": 20.0,
+    "cap_match": 55.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "responsabilidades",
+     "requisitos",
+     "beneficios"
+    ],
+    "confianza": "alta"
+   },
+   "seniority": {
+    "anos_cv": 4,
+    "anos_pedidos": null,
+    "nivel_cv": "lead",
+    "nivel_oferta": null,
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 100.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": true,
+      "Educacion": true,
+      "Habilidades": true
+     },
+     "faltantes": []
+    },
+    "keyword_gap": {
+     "puntaje": 20.0,
+     "coincidencias": [
+      "marketing"
+     ],
+     "faltantes": [
+      "crm",
+      "design",
+      "hubspot",
+      "salesforce"
+     ],
+     "total_oferta": 5,
+     "total_cv": 4
+    },
+    "similitud": {
+     "puntaje": 16.6,
+     "motor": "tfidf",
+     "crudo": 0.0332,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 16.6
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_09_compras_a_supply_parcial": {
+  "etiqueta": "parcial",
+  "rol_cv": "Compras y logística",
+  "rol_oferta": "Supply Chain Analyst",
+  "diagnostico": {
+   "puntaje_global": 35.1,
+   "puntaje_ats": 87.5,
+   "puntaje_match": 35.1,
+   "nivel_match": "medio",
+   "evidencia_skills": {
+    "en_experiencia": [],
+    "en_resumen": [
+     "audit",
+     "compliance",
+     "es",
+     "excel",
+     "inventory management",
+     "logistics",
+     "monitoring",
+     "operations",
+     "planning",
+     "procurement",
+     "sap"
+    ],
+    "en_educacion": [],
+    "solo_en_lista": [],
+    "confianza": "baja"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [
+     "excel"
+    ],
+    "obligatorios_faltantes": [
+     "communication",
+     "erp",
+     "problem-solving",
+     "supply chain management",
+     "tableau"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 16.7,
+    "cobertura_total": 16.7,
+    "cap_match": 55.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "responsabilidades",
+     "requisitos"
+    ],
+    "confianza": "alta"
+   },
+   "seniority": {
+    "anos_cv": 41,
+    "anos_pedidos": 3,
+    "nivel_cv": null,
+    "nivel_oferta": null,
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 75.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": true,
+      "Educacion": true,
+      "Habilidades": false
+     },
+     "faltantes": [
+      "Habilidades"
+     ]
+    },
+    "keyword_gap": {
+     "puntaje": 16.7,
+     "coincidencias": [
+      "excel"
+     ],
+     "faltantes": [
+      "communication",
+      "erp",
+      "problem-solving",
+      "supply chain management",
+      "tableau"
+     ],
+     "total_oferta": 6,
+     "total_cv": 11
+    },
+    "similitud": {
+     "puntaje": 35.1,
+     "motor": "tfidf",
+     "crudo": 0.042,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 35.1
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_10_cad_a_diseno_parcial": {
+  "etiqueta": "parcial",
+  "rol_cv": "Dibujante CAD",
+  "rol_oferta": "Mechanical Design Engineer",
+  "diagnostico": {
+   "puntaje_global": 55.0,
+   "puntaje_ats": 100.0,
+   "puntaje_match": 55.0,
+   "nivel_match": "bueno",
+   "evidencia_skills": {
+    "en_experiencia": [
+     "design"
+    ],
+    "en_resumen": [],
+    "en_educacion": [
+     "adobe photoshop",
+     "communication",
+     "erp",
+     "excel",
+     "microsoft office",
+     "ms excel",
+     "ms powerpoint",
+     "ms word"
+    ],
+    "solo_en_lista": [],
+    "confianza": "alta"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [
+     "design"
+    ],
+    "obligatorios_faltantes": [
+     "excel",
+     "microsoft office",
+     "powerpoint",
+     "problem solving",
+     "project management"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 16.7,
+    "cobertura_total": 16.7,
+    "cap_match": 55.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "requisitos"
+    ],
+    "confianza": "alta"
+   },
+   "seniority": {
+    "anos_cv": 4,
+    "anos_pedidos": 5,
+    "nivel_cv": null,
+    "nivel_oferta": null,
+    "ajuste": 0.96
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 100.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": true,
+      "Educacion": true,
+      "Habilidades": true
+     },
+     "faltantes": []
+    },
+    "keyword_gap": {
+     "puntaje": 16.7,
+     "coincidencias": [
+      "design"
+     ],
+     "faltantes": [
+      "excel",
+      "microsoft office",
+      "powerpoint",
+      "problem solving",
+      "project management"
+     ],
+     "total_oferta": 6,
+     "total_cv": 1
+    },
+    "similitud": {
+     "puntaje": 81.5,
+     "motor": "tfidf",
+     "crudo": 0.0594,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 81.5
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_11_energia_a_marketing_malo": {
+  "etiqueta": "malo",
+  "rol_cv": "Ingeniero de planta de energía",
+  "rol_oferta": "Digital Marketing Specialist",
+  "diagnostico": {
+   "puntaje_global": 10.4,
+   "puntaje_ats": 75.0,
+   "puntaje_match": 10.4,
+   "nivel_match": "bajo",
+   "evidencia_skills": {
+    "en_experiencia": [],
+    "en_resumen": [
+     "audit",
+     "compliance",
+     "inventory management",
+     "mentoring",
+     "monitoring",
+     "operations",
+     "planning",
+     "procurement",
+     "sap"
+    ],
+    "en_educacion": [],
+    "solo_en_lista": [],
+    "confianza": "baja"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [],
+    "obligatorios_faltantes": [
+     "budget",
+     "communication",
+     "design",
+     "digital marketing",
+     "marketing",
+     "messaging",
+     "sales"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 0.0,
+    "cobertura_total": 0.0,
+    "cap_match": 25.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "texto_completo"
+    ],
+    "confianza": "baja"
+   },
+   "seniority": {
+    "anos_cv": 42,
+    "anos_pedidos": null,
+    "nivel_cv": "lead",
+    "nivel_oferta": null,
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 50.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": false,
+      "Educacion": true,
+      "Habilidades": false
+     },
+     "faltantes": [
+      "Experiencia",
+      "Habilidades"
+     ]
+    },
+    "keyword_gap": {
+     "puntaje": 0.0,
+     "coincidencias": [],
+     "faltantes": [
+      "budget",
+      "communication",
+      "design",
+      "digital marketing",
+      "marketing",
+      "messaging",
+      "sales"
+     ],
+     "total_oferta": 7,
+     "total_cv": 9
+    },
+    "similitud": {
+     "puntaje": 10.4,
+     "motor": "tfidf",
+     "crudo": 0.0208,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 10.4
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_12_obra_a_enfermeria_malo": {
+  "etiqueta": "malo",
+  "rol_cv": "Ingeniero de proyecto civil",
+  "rol_oferta": "Registered Nurse",
+  "diagnostico": {
+   "puntaje_global": 25.0,
+   "puntaje_ats": 100.0,
+   "puntaje_match": 25.0,
+   "nivel_match": "medio",
+   "evidencia_skills": {
+    "en_experiencia": [
+     "ats",
+     "compliance",
+     "design",
+     "monitoring",
+     "operations",
+     "planning",
+     "qa",
+     "quality control",
+     "valuation",
+     "workflow"
+    ],
+    "en_resumen": [
+     "communication",
+     "design",
+     "operations"
+    ],
+    "en_educacion": [],
+    "solo_en_lista": [
+     "microsoft office"
+    ],
+    "confianza": "alta"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [],
+    "obligatorios_faltantes": [
+     "electronic medical record",
+     "excel",
+     "microsoft office"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 0.0,
+    "cobertura_total": 0.0,
+    "cap_match": 25.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "responsabilidades",
+     "requisitos"
+    ],
+    "confianza": "alta"
+   },
+   "seniority": {
+    "anos_cv": 16,
+    "anos_pedidos": null,
+    "nivel_cv": null,
+    "nivel_oferta": null,
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 100.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": true,
+      "Educacion": true,
+      "Habilidades": true
+     },
+     "faltantes": []
+    },
+    "keyword_gap": {
+     "puntaje": 0.0,
+     "coincidencias": [],
+     "faltantes": [
+      "electronic medical record",
+      "excel",
+      "microsoft office"
+     ],
+     "total_oferta": 3,
+     "total_cv": 11
+    },
+    "similitud": {
+     "puntaje": 46.8,
+     "motor": "tfidf",
+     "crudo": 0.0436,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 46.8
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_13_mep_a_contador_malo": {
+  "etiqueta": "malo",
+  "rol_cv": "QA/QC eléctrico y MEP",
+  "rol_oferta": "Senior Accountant",
+  "diagnostico": {
+   "puntaje_global": 13.5,
+   "puntaje_ats": 100.0,
+   "puntaje_match": 13.5,
+   "nivel_match": "bajo",
+   "evidencia_skills": {
+    "en_experiencia": [
+     "api",
+     "compliance",
+     "design",
+     "monitoring",
+     "qa",
+     "quality control"
+    ],
+    "en_resumen": [
+     "communication",
+     "compliance",
+     "excel",
+     "ms office",
+     "operations",
+     "powerpoint",
+     "project management",
+     "qa",
+     "quality control"
+    ],
+    "en_educacion": [],
+    "solo_en_lista": [],
+    "confianza": "alta"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [
+     "compliance"
+    ],
+    "obligatorios_faltantes": [
+     "accounting",
+     "accounting standards",
+     "audit",
+     "gaap",
+     "ifrs"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 16.7,
+    "cobertura_total": 16.7,
+    "cap_match": 55.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "responsabilidades"
+    ],
+    "confianza": "baja"
+   },
+   "seniority": {
+    "anos_cv": 44,
+    "anos_pedidos": null,
+    "nivel_cv": "lead",
+    "nivel_oferta": "senior",
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 100.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": true,
+      "Educacion": true,
+      "Habilidades": true
+     },
+     "faltantes": []
+    },
+    "keyword_gap": {
+     "puntaje": 16.7,
+     "coincidencias": [
+      "compliance"
+     ],
+     "faltantes": [
+      "accounting",
+      "accounting standards",
+      "audit",
+      "gaap",
+      "ifrs"
+     ],
+     "total_oferta": 6,
+     "total_cv": 12
+    },
+    "similitud": {
+     "puntaje": 13.5,
+     "motor": "tfidf",
+     "crudo": 0.0271,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 13.5
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_14_finanzas_a_diseno_malo": {
+  "etiqueta": "malo",
+  "rol_cv": "Analista financiero",
+  "rol_oferta": "Graphic Designer",
+  "diagnostico": {
+   "puntaje_global": 14.7,
+   "puntaje_ats": 100.0,
+   "puntaje_match": 14.7,
+   "nivel_match": "bajo",
+   "evidencia_skills": {
+    "en_experiencia": [
+     "accounting",
+     "audit",
+     "communication",
+     "compliance",
+     "erp",
+     "excel",
+     "finance",
+     "financial reporting",
+     "forecast",
+     "ifrs",
+     "reconciliation",
+     "sap",
+     "team leadership"
+    ],
+    "en_resumen": [],
+    "en_educacion": [
+     "cpt"
+    ],
+    "solo_en_lista": [],
+    "confianza": "alta"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [
+     "communication"
+    ],
+    "obligatorios_faltantes": [
+     "design",
+     "html",
+     "problem-solving",
+     "sketch"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 20.0,
+    "cobertura_total": 20.0,
+    "cap_match": 55.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "responsabilidades",
+     "requisitos",
+     "beneficios"
+    ],
+    "confianza": "alta"
+   },
+   "seniority": {
+    "anos_cv": 5,
+    "anos_pedidos": 5,
+    "nivel_cv": "lead",
+    "nivel_oferta": null,
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 100.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": true,
+      "Educacion": true,
+      "Habilidades": true
+     },
+     "faltantes": []
+    },
+    "keyword_gap": {
+     "puntaje": 20.0,
+     "coincidencias": [
+      "communication"
+     ],
+     "faltantes": [
+      "design",
+      "html",
+      "problem-solving",
+      "sketch"
+     ],
+     "total_oferta": 5,
+     "total_cv": 13
+    },
+    "similitud": {
+     "puntaje": 14.7,
+     "motor": "tfidf",
+     "crudo": 0.0294,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 14.7
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ },
+ "par_15_finanzas_a_fisio_malo": {
+  "etiqueta": "malo",
+  "rol_cv": "Gerente de finanzas corporativas",
+  "rol_oferta": "Physical Therapist",
+  "diagnostico": {
+   "puntaje_global": 8.0,
+   "puntaje_ats": 100.0,
+   "puntaje_match": 8.0,
+   "nivel_match": "bajo",
+   "evidencia_skills": {
+    "en_experiencia": [
+     "accounting",
+     "accounts payable",
+     "balance sheet",
+     "budget",
+     "cash flow",
+     "dashboards",
+     "databases",
+     "finance",
+     "forecasting",
+     "inventory management",
+     "journal entries",
+     "month-end close",
+     "operations",
+     "p&l",
+     "planning",
+     "reconciliation",
+     "variance analysis"
+    ],
+    "en_resumen": [
+     "accounting",
+     "audit",
+     "budget",
+     "budgeting",
+     "cost accounting",
+     "erp",
+     "excel",
+     "finance",
+     "forecasting",
+     "oracle",
+     "planning",
+     "ppt",
+     "process improvement",
+     "sap",
+     "statistical analysis",
+     "variance analysis"
+    ],
+    "en_educacion": [
+     "accounting",
+     "finance",
+     "financial analysis",
+     "planning"
+    ],
+    "solo_en_lista": [],
+    "confianza": "alta"
+   },
+   "alertas": [],
+   "requisitos": {
+    "obligatorios_cumplidos": [],
+    "obligatorios_faltantes": [
+     "clinical",
+     "clinical assessment",
+     "communication",
+     "implementation",
+     "physician",
+     "treatment planning"
+    ],
+    "deseables_cumplidos": [],
+    "deseables_faltantes": [],
+    "cobertura_obligatorios": 0.0,
+    "cobertura_total": 0.0,
+    "cap_match": 25.0,
+    "bono_skills": 0.0,
+    "secciones_detectadas": [
+     "responsabilidades"
+    ],
+    "confianza": "baja"
+   },
+   "seniority": {
+    "anos_cv": 18,
+    "anos_pedidos": 2,
+    "nivel_cv": "principal",
+    "nivel_oferta": null,
+    "ajuste": 1.0
+   },
+   "dimensiones": {
+    "parseabilidad": {
+     "puntaje": 100.0
+    },
+    "secciones": {
+     "puntaje": 100.0,
+     "detalle": {
+      "Contacto": true,
+      "Experiencia": true,
+      "Educacion": true,
+      "Habilidades": true
+     },
+     "faltantes": []
+    },
+    "keyword_gap": {
+     "puntaje": 0.0,
+     "coincidencias": [],
+     "faltantes": [
+      "clinical",
+      "clinical assessment",
+      "communication",
+      "implementation",
+      "physician",
+      "treatment planning"
+     ],
+     "total_oferta": 6,
+     "total_cv": 27
+    },
+    "similitud": {
+     "puntaje": 8.0,
+     "motor": "tfidf",
+     "crudo": 0.016,
+     "fuente": "texto_completo",
+     "detalle": {
+      "texto_completo": 8.0
+     },
+     "calibracion": {
+      "a0": 0.0,
+      "a1": 0.04,
+      "a2": 0.048,
+      "a3": 0.16,
+      "split": "calibracion",
+      "n_aleatorios": 24,
+      "n_buenos": 6,
+      "fuente": "pares_calificados.csv",
+      "fecha": "2026-12-04",
+      "umbral_bueno": 20.0
+     }
+    }
+   }
+  }
+ }
+}
