@@ -1,5 +1,8 @@
 <script setup>
 import { ref, computed } from 'vue'
+import AppCard from './ui/AppCard.vue'
+import AppButton from './ui/AppButton.vue'
+import AppChip from './ui/AppChip.vue'
 import ejemploPregenerado from '../data/informe_ejemplo.json'
 
 const props = defineProps({
@@ -30,8 +33,8 @@ function cargarEjemplo(modo = 'llm') {
   informe.value = bloque.informe
   validacion.value = bloque.validacion
   origen.value = modo === 'llm'
-    ? 'Ejemplo pre-generado (LLM local · cv_ejemplo.pdf)'
-    : 'Ejemplo pre-generado (Plantilla sin LLM · cv_ejemplo.pdf)'
+    ? 'Ejemplo pre-generado · LLM local'
+    : 'Ejemplo pre-generado · Plantilla sin LLM'
 }
 
 async function generarEnVivo() {
@@ -58,8 +61,8 @@ async function generarEnVivo() {
     informe.value = data.informe
     validacion.value = data.validacion
     origen.value = modoSeleccionado.value === 'llm'
-      ? 'Generado en vivo (LLM local / fallback)'
-      : 'Generado en vivo (Plantilla sin LLM)'
+      ? 'Generado en vivo · LLM local'
+      : 'Generado en vivo · Plantilla sin LLM'
   } catch (err) {
     error.value = err.message
   } finally {
@@ -69,9 +72,10 @@ async function generarEnVivo() {
 </script>
 
 <template>
-  <section class="informe-card">
+  <AppCard class="informe-panel">
     <div class="informe-header">
-      <div>
+      <div class="informe-heading">
+        <span class="informe-eyebrow">Mejora · Informe citado</span>
         <h2 class="informe-title">
           Informe explicativo con citas verificables
         </h2>
@@ -79,6 +83,7 @@ async function generarEnVivo() {
           El puntaje no cambia: el LLM solo redacta la evidencia del motor determinista y cada afirmación lleva citas literales.
         </p>
       </div>
+
       <div class="informe-actions">
         <select
           v-model="modoSeleccionado"
@@ -93,30 +98,27 @@ async function generarEnVivo() {
             Plantilla (sin LLM)
           </option>
         </select>
-        <button
-          type="button"
-          class="btn-primary"
+        <AppButton
+          variant="primary"
           :disabled="cargando || !archivo"
           @click="generarEnVivo"
         >
           {{ cargando ? 'Generando informe...' : 'Generar en vivo' }}
-        </button>
-        <button
-          type="button"
-          class="btn-secondary"
+        </AppButton>
+        <AppButton
+          variant="secondary"
           :disabled="cargando"
           @click="cargarEjemplo('llm')"
         >
-          Ver ejemplo pre-generado (LLM)
-        </button>
-        <button
-          type="button"
-          class="btn-secondary"
+          Ejemplo pre-generado (LLM)
+        </AppButton>
+        <AppButton
+          variant="secondary"
           :disabled="cargando"
           @click="cargarEjemplo('plantilla')"
         >
-          Ver ejemplo (Plantilla)
-        </button>
+          Ejemplo (Plantilla)
+        </AppButton>
       </div>
     </div>
 
@@ -132,30 +134,36 @@ async function generarEnVivo() {
       class="informe-body"
     >
       <div class="informe-meta">
-        <span class="badge">{{ origen }}</span>
-        <span
+        <AppChip variant="neutral">
+          {{ origen }}
+        </AppChip>
+        <AppChip
           v-if="meta"
-          class="badge"
+          variant="neutral"
         >
-          Modelo: {{ meta.modelo }} ({{ meta.version_prompt }})
-        </span>
-        <span
+          {{ meta.modelo }} · {{ meta.version_prompt }}
+        </AppChip>
+        <AppChip
           v-if="validacion"
-          class="badge badge-ok"
+          :variant="validacion.citas_validas_pct >= 80 ? 'success' : 'warning'"
         >
           Citas válidas: {{ validacion.citas_validas }}/{{ validacion.citas }} ({{ validacion.citas_validas_pct }} %)
-        </span>
-        <span
+        </AppChip>
+        <AppChip
           v-if="meta?.degradado"
-          class="badge badge-warn"
+          variant="warning"
         >
           Degradado a plantilla ({{ meta.motivo_degradacion }})
-        </span>
+        </AppChip>
       </div>
 
       <div class="informe-block">
-        <h3>Resumen</h3>
-        <p>{{ informe.resumen.texto }}</p>
+        <h3 class="block-title">
+          Resumen
+        </h3>
+        <p class="block-text">
+          {{ informe.resumen.texto }}
+        </p>
         <ul
           v-if="informe.resumen.citas?.length"
           class="citas-list"
@@ -173,13 +181,17 @@ async function generarEnVivo() {
         v-if="informe.requisitos_cubiertos?.length"
         class="informe-block"
       >
-        <h3>Requisitos cubiertos</h3>
+        <h3 class="block-title">
+          Requisitos cubiertos
+        </h3>
         <div
           v-for="(item, i) in informe.requisitos_cubiertos"
           :key="i"
           class="item-row"
         >
-          <strong>{{ item.skill }}:</strong> {{ item.texto }}
+          <p class="item-text">
+            <strong class="item-skill">{{ item.skill }}:</strong> {{ item.texto }}
+          </p>
           <div
             v-for="(c, j) in item.citas"
             :key="j"
@@ -194,13 +206,17 @@ async function generarEnVivo() {
         v-if="informe.requisitos_faltantes?.length"
         class="informe-block"
       >
-        <h3>Requisitos faltantes</h3>
+        <h3 class="block-title">
+          Requisitos faltantes
+        </h3>
         <div
           v-for="(item, i) in informe.requisitos_faltantes"
           :key="i"
           class="item-row"
         >
-          <strong>{{ item.skill }}:</strong> {{ item.texto }}
+          <p class="item-text">
+            <strong class="item-skill">{{ item.skill }}:</strong> {{ item.texto }}
+          </p>
           <div
             v-for="(c, j) in item.citas"
             :key="j"
@@ -215,13 +231,17 @@ async function generarEnVivo() {
         v-if="informe.recomendaciones?.length"
         class="informe-block"
       >
-        <h3>Recomendaciones</h3>
+        <h3 class="block-title">
+          Recomendaciones
+        </h3>
         <div
           v-for="(item, i) in informe.recomendaciones"
           :key="i"
           class="item-row"
         >
-          <strong>{{ item.requisito }}:</strong> {{ item.texto }}
+          <p class="item-text">
+            <strong class="item-skill">{{ item.requisito }}:</strong> {{ item.texto }}
+          </p>
           <div
             v-for="(c, j) in item.citas"
             :key="j"
@@ -232,126 +252,147 @@ async function generarEnVivo() {
         </div>
       </div>
     </div>
-  </section>
+  </AppCard>
 </template>
 
 <style scoped>
-.informe-card {
-  margin-top: 1.5rem;
-  padding: 1.5rem;
-  border-radius: 14px;
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
+.informe-panel {
+  margin-top: 24px;
 }
+
 .informe-header {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 16px;
   align-items: flex-start;
 }
+
+.informe-heading {
+  max-width: 560px;
+}
+
+.informe-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-lime);
+  margin-bottom: 4px;
+}
+
 .informe-title {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
+  color: var(--color-text);
 }
+
 .informe-subtitle {
-  margin: 0.35rem 0 0;
+  margin: 6px 0 0;
   font-size: 0.9rem;
-  color: #475569;
+  color: var(--color-text-soft);
 }
+
 .informe-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 8px;
   align-items: center;
 }
+
 .informe-select {
-  padding: 0.45rem 0.65rem;
-  border-radius: 8px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  font-size: 0.85rem;
+  padding: 9px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-input-border);
+  background: var(--color-surface-input);
+  color: var(--color-text);
+  font-size: 0.875rem;
 }
-.btn-primary,
-.btn-secondary {
-  padding: 0.45rem 0.85rem;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid transparent;
-}
-.btn-primary {
-  background: #0f172a;
-  color: #ffffff;
-}
-.btn-primary:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-.btn-secondary {
-  background: #f1f5f9;
-  color: #0f172a;
-  border-color: #cbd5e1;
-}
+
 .informe-error {
-  margin-top: 0.75rem;
-  color: #b91c1c;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
   font-size: 0.9rem;
 }
+
 .informe-body {
-  margin-top: 1.25rem;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border-soft);
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 16px;
 }
+
 .informe-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 8px;
 }
-.badge {
-  font-size: 0.78rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #334155;
+
+.informe-block {
+  padding: 16px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
 }
-.badge-ok {
-  background: #dcfce7;
-  color: #166534;
-}
-.badge-warn {
-  background: #fef3c7;
-  color: #92400e;
-}
-.informe-block h3 {
-  margin: 0 0 0.4rem;
+
+.block-title {
+  margin: 0 0 10px;
   font-size: 0.95rem;
-  color: #0f172a;
+  font-weight: 700;
+  color: var(--color-text);
 }
-.informe-block p {
-  margin: 0 0 0.4rem;
-  line-height: 1.5;
+
+.block-text {
+  margin: 0 0 8px;
+  color: var(--color-text);
+  line-height: 1.55;
 }
+
 .citas-list {
-  margin: 0.25rem 0 0;
-  padding-left: 1.1rem;
+  margin: 8px 0 0;
+  padding-left: 18px;
   font-size: 0.85rem;
-  color: #475569;
+  color: var(--color-text-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
+
 .item-row {
-  margin-bottom: 0.65rem;
-  font-size: 0.9rem;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border-soft);
 }
+
+.item-row:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.item-text {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--color-text);
+}
+
+.item-skill {
+  color: var(--color-blue-text);
+}
+
 .cita-inline {
-  margin-top: 0.15rem;
-  font-size: 0.82rem;
-  color: #475569;
+  margin-top: 4px;
+  font-size: 0.83rem;
+  color: var(--color-text-soft);
 }
+
 .fuente {
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-lime);
 }
 </style>
