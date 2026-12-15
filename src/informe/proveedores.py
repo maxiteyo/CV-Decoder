@@ -19,7 +19,7 @@ from src.informe.prompt import Prompt
 
 MODELO_POR_DEFECTO = "qwen2.5:3b-instruct"
 BASE_URL_POR_DEFECTO = "http://localhost:11434"
-TIMEOUT_POR_DEFECTO = 240.0
+TIMEOUT_POR_DEFECTO = 420.0
 
 
 class ErrorProveedor(Exception):

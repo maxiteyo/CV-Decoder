@@ -87,7 +87,7 @@ const textoMotivoDegradacion = computed(() => {
   const m = meta.value?.motivo_degradacion
   if (!m) return ''
   const mapa = {
-    timeout: 'el LLM superó el tiempo límite (4 min en CPU)',
+    timeout: 'el LLM superó el tiempo límite (7 min en CPU)',
     sin_conexion: 'Ollama no estaba iniciado en localhost:11434',
     json_invalido: 'el modelo devolvió un JSON incompleto',
     esquema_invalido: 'la salida del modelo no cumplió el esquema esperado'
@@ -196,7 +196,7 @@ async function generarEnVivo(modo) {
           v-if="modoCargando === 'llm'"
           class="loading-hint"
         >
-          En CPU puede tardar entre 2 y 4 minutos según el largo del CV. Si supera el límite, se muestra la plantilla automáticamente.
+          En CPU puede tardar entre 2 y 7 minutos según el largo del CV. Si supera el límite, se muestra la plantilla automáticamente.
         </p>
       </div>
     </div>
