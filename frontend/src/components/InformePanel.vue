@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import AppCard from './ui/AppCard.vue'
 import AppButton from './ui/AppButton.vue'
 import AppChip from './ui/AppChip.vue'
@@ -19,36 +19,106 @@ const props = defineProps({
 const INFORME_URL = import.meta.env.VITE_INFORME_URL || '/api/v1/informe'
 
 const cargando = ref(false)
+const modoCargando = ref(null)
+const segundos = ref(0)
 const error = ref(null)
-const modoSeleccionado = ref('llm')
-const origen = ref(null)
-const informe = ref(null)
-const validacion = ref(null)
 
-const meta = computed(() => informe.value?.meta || null)
+// Caché por pestaña para no perder un informe ya generado al cambiar de vista
+const cache = ref({
+  llm: null,
+  plantilla: null,
+  ejemplo_llm: {
+    informe: ejemploPregenerado.llm.informe,
+    validacion: ejemploPregenerado.llm.validacion,
+    etiqueta: 'Ejemplo pre-generado (LLM)'
+  },
+  ejemplo_plantilla: {
+    informe: ejemploPregenerado.plantilla.informe,
+    validacion: ejemploPregenerado.plantilla.validacion,
+    etiqueta: 'Ejemplo pre-generado (Plantilla)'
+  }
+})
 
-function cargarEjemplo(modo = 'llm') {
-  error.value = null
-  const bloque = ejemploPregenerado[modo]
-  informe.value = bloque.informe
-  validacion.value = bloque.validacion
-  origen.value = modo === 'llm'
-    ? 'Ejemplo pre-generado · LLM local'
-    : 'Ejemplo pre-generado · Plantilla sin LLM'
+const vistaActiva = ref(null)
+let timerId = null
+
+watch(
+  () => [props.archivo, props.oferta],
+  () => {
+    cache.value.llm = null
+    cache.value.plantilla = null
+    if (vistaActiva.value === 'llm' || vistaActiva.value === 'plantilla') {
+      vistaActiva.value = null
+    }
+  }
+)
+
+onBeforeUnmount(() => {
+  detenerTimer()
+})
+
+function iniciarTimer() {
+  detenerTimer()
+  segundos.value = 0
+  timerId = window.setInterval(() => {
+    segundos.value += 1
+  }, 1000)
 }
 
-async function generarEnVivo() {
+function detenerTimer() {
+  if (timerId !== null) {
+    window.clearInterval(timerId)
+    timerId = null
+  }
+}
+
+const tiempoFormateado = computed(() => {
+  const m = String(Math.floor(segundos.value / 60)).padStart(2, '0')
+  const s = String(segundos.value % 60).padStart(2, '0')
+  return `${m}:${s}`
+})
+
+const activo = computed(() => (vistaActiva.value ? cache.value[vistaActiva.value] : null))
+const informe = computed(() => activo.value?.informe || null)
+const validacion = computed(() => activo.value?.validacion || null)
+const meta = computed(() => informe.value?.meta || null)
+
+const textoMotivoDegradacion = computed(() => {
+  const m = meta.value?.motivo_degradacion
+  if (!m) return ''
+  const mapa = {
+    timeout: 'el LLM superó el tiempo límite (4 min en CPU)',
+    sin_conexion: 'Ollama no estaba iniciado en localhost:11434',
+    json_invalido: 'el modelo devolvió un JSON incompleto',
+    esquema_invalido: 'la salida del modelo no cumplió el esquema esperado'
+  }
+  return mapa[m] || m
+})
+
+const pestanasDisponibles = computed(() => {
+  const lista = []
+  if (cache.value.llm) lista.push({ id: 'llm', label: 'Tu CV · LLM local' })
+  if (cache.value.plantilla) lista.push({ id: 'plantilla', label: 'Tu CV · Plantilla' })
+  lista.push({ id: 'ejemplo_llm', label: 'Ejemplo pre-generado (LLM)' })
+  lista.push({ id: 'ejemplo_plantilla', label: 'Ejemplo pre-generado (Plantilla)' })
+  return lista
+})
+
+async function generarEnVivo(modo) {
   if (!props.archivo || !props.oferta) {
-    error.value = 'No hay CV/oferta cargados para generar el informe en vivo.'
+    error.value = 'No hay un CV y oferta cargados para generar el informe en vivo.'
     return
   }
   cargando.value = true
+  modoCargando.value = modo
   error.value = null
+  iniciarTimer()
+
   try {
     const formData = new FormData()
     formData.append('cv', props.archivo)
     formData.append('oferta', props.oferta)
-    formData.append('modo', modoSeleccionado.value)
+    formData.append('modo', modo)
 
     const resp = await fetch(INFORME_URL, {
       method: 'POST',
@@ -58,15 +128,18 @@ async function generarEnVivo() {
     if (!resp.ok) {
       throw new Error(data?.error?.mensaje || data?.detail || `Error ${resp.status}`)
     }
-    informe.value = data.informe
-    validacion.value = data.validacion
-    origen.value = modoSeleccionado.value === 'llm'
-      ? 'Generado en vivo · LLM local'
-      : 'Generado en vivo · Plantilla sin LLM'
+    cache.value[modo] = {
+      informe: data.informe,
+      validacion: data.validacion,
+      etiqueta: modo === 'llm' ? 'Tu CV · LLM local' : 'Tu CV · Plantilla sin LLM'
+    }
+    vistaActiva.value = modo
   } catch (err) {
     error.value = err.message
   } finally {
+    detenerTimer()
     cargando.value = false
+    modoCargando.value = null
   }
 }
 </script>
@@ -75,50 +148,56 @@ async function generarEnVivo() {
   <AppCard class="informe-panel">
     <div class="informe-header">
       <div class="informe-heading">
-        <span class="informe-eyebrow">Mejora · Informe citado</span>
+        <span class="informe-eyebrow">Mejora · Informe explicativo</span>
         <h2 class="informe-title">
-          Informe explicativo con citas verificables
+          Explicación del resultado con citas literales
         </h2>
         <p class="informe-subtitle">
-          El puntaje no cambia: el LLM solo redacta la evidencia del motor determinista y cada afirmación lleva citas literales.
+          El puntaje nunca cambia: el informe redacta la evidencia del motor determinista y respalda cada afirmación con fragmentos del CV y la oferta.
         </p>
       </div>
 
       <div class="informe-actions">
-        <select
-          v-model="modoSeleccionado"
-          class="informe-select"
-          :disabled="cargando"
-          aria-label="Modo de generación"
-        >
-          <option value="llm">
-            LLM local (Ollama)
-          </option>
-          <option value="plantilla">
-            Plantilla (sin LLM)
-          </option>
-        </select>
         <AppButton
           variant="primary"
           :disabled="cargando || !archivo"
-          @click="generarEnVivo"
+          @click="generarEnVivo('llm')"
         >
-          {{ cargando ? 'Generando informe...' : 'Generar en vivo' }}
+          {{ cache.llm ? 'Regenerar con LLM' : 'Generar con LLM (Ollama)' }}
         </AppButton>
         <AppButton
           variant="secondary"
-          :disabled="cargando"
-          @click="cargarEjemplo('llm')"
+          :disabled="cargando || !archivo"
+          @click="generarEnVivo('plantilla')"
         >
-          Ejemplo pre-generado (LLM)
+          {{ cache.plantilla ? 'Regenerar Plantilla' : 'Generar con Plantilla (instantáneo)' }}
         </AppButton>
-        <AppButton
-          variant="secondary"
-          :disabled="cargando"
-          @click="cargarEjemplo('plantilla')"
+      </div>
+    </div>
+
+    <div
+      v-if="cargando"
+      class="informe-loading"
+      role="status"
+      aria-live="polite"
+    >
+      <span
+        class="spinner"
+        aria-hidden="true"
+      />
+      <div>
+        <p class="loading-title">
+          {{ modoCargando === 'llm'
+            ? 'Generando informe con Ollama local...'
+            : 'Generando informe determinista...' }}
+          <span class="loading-timer">{{ tiempoFormateado }}</span>
+        </p>
+        <p
+          v-if="modoCargando === 'llm'"
+          class="loading-hint"
         >
-          Ejemplo (Plantilla)
-        </AppButton>
+          En CPU puede tardar entre 2 y 4 minutos según el largo del CV. Si supera el límite, se muestra la plantilla automáticamente.
+        </p>
       </div>
     </div>
 
@@ -130,36 +209,62 @@ async function generarEnVivo() {
     </p>
 
     <div
+      class="informe-tabs"
+      role="tablist"
+      aria-label="Informes disponibles"
+    >
+      <button
+        v-for="tab in pestanasDisponibles"
+        :key="tab.id"
+        type="button"
+        role="tab"
+        class="tab-btn"
+        :class="{ 'is-active': vistaActiva === tab.id }"
+        :aria-selected="vistaActiva === tab.id"
+        @click="vistaActiva = tab.id"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
+
+    <div
       v-if="informe"
       class="informe-body"
     >
+      <div
+        v-if="meta?.degradado"
+        class="informe-fallback-banner"
+      >
+        <strong>Aviso de respaldo automático:</strong> se mostró la plantilla determinista porque {{ textoMotivoDegradacion }}. El puntaje del diagnóstico sigue intacto.
+      </div>
+
       <div class="informe-meta">
         <AppChip variant="neutral">
-          {{ origen }}
+          {{ activo.etiqueta }}
         </AppChip>
         <AppChip
           v-if="meta"
           variant="neutral"
         >
-          {{ meta.modelo }} · {{ meta.version_prompt }}
+          Modelo: {{ meta.modelo }} · {{ meta.version_prompt }}
         </AppChip>
         <AppChip
           v-if="validacion"
           :variant="validacion.citas_validas_pct >= 80 ? 'success' : 'warning'"
         >
-          Citas válidas: {{ validacion.citas_validas }}/{{ validacion.citas }} ({{ validacion.citas_validas_pct }} %)
+          Citas verificadas: {{ validacion.citas_validas }}/{{ validacion.citas }} ({{ validacion.citas_validas_pct }} %)
         </AppChip>
         <AppChip
-          v-if="meta?.degradado"
-          variant="warning"
+          v-if="meta?.latencia_ms"
+          variant="neutral"
         >
-          Degradado a plantilla ({{ meta.motivo_degradacion }})
+          Tiempo: {{ (meta.latencia_ms / 1000).toFixed(1) }} s
         </AppChip>
       </div>
 
       <div class="informe-block">
         <h3 class="block-title">
-          Resumen
+          Resumen general
         </h3>
         <p class="block-text">
           {{ informe.resumen.texto }}
@@ -172,7 +277,8 @@ async function generarEnVivo() {
             v-for="(c, i) in informe.resumen.citas"
             :key="i"
           >
-            <span class="fuente">[{{ c.fuente.toUpperCase() }}]</span> “{{ c.fragmento }}”
+            <span class="fuente">{{ c.fuente === 'cv' ? 'CV' : 'Oferta' }}</span>
+            “{{ c.fragmento }}”
           </li>
         </ul>
       </div>
@@ -182,7 +288,7 @@ async function generarEnVivo() {
         class="informe-block"
       >
         <h3 class="block-title">
-          Requisitos cubiertos
+          Requisitos cubiertos ({{ informe.requisitos_cubiertos.length }})
         </h3>
         <div
           v-for="(item, i) in informe.requisitos_cubiertos"
@@ -190,14 +296,15 @@ async function generarEnVivo() {
           class="item-row"
         >
           <p class="item-text">
-            <strong class="item-skill">{{ item.skill }}:</strong> {{ item.texto }}
+            <strong class="item-skill">{{ item.skill }}</strong> — {{ item.texto }}
           </p>
           <div
             v-for="(c, j) in item.citas"
             :key="j"
             class="cita-inline"
           >
-            <span class="fuente">[{{ c.fuente.toUpperCase() }}]</span> “{{ c.fragmento }}”
+            <span class="fuente">{{ c.fuente === 'cv' ? 'CV' : 'Oferta' }}</span>
+            “{{ c.fragmento }}”
           </div>
         </div>
       </div>
@@ -207,7 +314,7 @@ async function generarEnVivo() {
         class="informe-block"
       >
         <h3 class="block-title">
-          Requisitos faltantes
+          Requisitos faltantes ({{ informe.requisitos_faltantes.length }})
         </h3>
         <div
           v-for="(item, i) in informe.requisitos_faltantes"
@@ -215,14 +322,15 @@ async function generarEnVivo() {
           class="item-row"
         >
           <p class="item-text">
-            <strong class="item-skill">{{ item.skill }}:</strong> {{ item.texto }}
+            <strong class="item-skill item-skill--missing">{{ item.skill }}</strong> — {{ item.texto }}
           </p>
           <div
             v-for="(c, j) in item.citas"
             :key="j"
             class="cita-inline"
           >
-            <span class="fuente">[{{ c.fuente.toUpperCase() }}]</span> “{{ c.fragmento }}”
+            <span class="fuente">{{ c.fuente === 'cv' ? 'CV' : 'Oferta' }}</span>
+            “{{ c.fragmento }}”
           </div>
         </div>
       </div>
@@ -232,7 +340,7 @@ async function generarEnVivo() {
         class="informe-block"
       >
         <h3 class="block-title">
-          Recomendaciones
+          Recomendaciones accionables ({{ informe.recomendaciones.length }})
         </h3>
         <div
           v-for="(item, i) in informe.recomendaciones"
@@ -240,18 +348,26 @@ async function generarEnVivo() {
           class="item-row"
         >
           <p class="item-text">
-            <strong class="item-skill">{{ item.requisito }}:</strong> {{ item.texto }}
+            <strong class="item-skill">{{ item.requisito }}</strong> — {{ item.texto }}
           </p>
           <div
             v-for="(c, j) in item.citas"
             :key="j"
             class="cita-inline"
           >
-            <span class="fuente">[{{ c.fuente.toUpperCase() }}]</span> “{{ c.fragmento }}”
+            <span class="fuente">{{ c.fuente === 'cv' ? 'CV' : 'Oferta' }}</span>
+            “{{ c.fragmento }}”
           </div>
         </div>
       </div>
     </div>
+
+    <p
+      v-else-if="!cargando"
+      class="informe-empty"
+    >
+      Elegí una pestaña de arriba para ver un ejemplo pre-generado al instante, o generá el informe en vivo para el CV que acabás de analizar.
+    </p>
   </AppCard>
 </template>
 
@@ -302,13 +418,51 @@ async function generarEnVivo() {
   align-items: center;
 }
 
-.informe-select {
-  padding: 9px 12px;
+.informe-loading {
+  margin-top: 16px;
+  padding: 14px 16px;
   border-radius: var(--radius-control);
-  border: 1px solid var(--color-input-border);
-  background: var(--color-surface-input);
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-primary-border);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid rgba(169, 200, 255, 0.3);
+  border-top-color: var(--color-lime);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
   color: var(--color-text);
-  font-size: 0.875rem;
+}
+
+.loading-timer {
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-lime);
+}
+
+.loading-hint {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--color-text-soft);
 }
 
 .informe-error {
@@ -320,13 +474,52 @@ async function generarEnVivo() {
   font-size: 0.9rem;
 }
 
-.informe-body {
-  margin-top: 20px;
-  padding-top: 20px;
+.informe-tabs {
+  margin-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--color-border-soft);
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tab-btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-input);
+  color: var(--color-text-soft);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.tab-btn:hover {
+  border-color: var(--color-blue-text);
+  color: var(--color-text);
+}
+
+.tab-btn.is-active {
+  background: var(--color-lime-soft);
+  border-color: var(--color-lime);
+  color: var(--color-lime);
+}
+
+.informe-fallback-banner {
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  background: var(--color-warning-bg);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: var(--color-warning-text);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.informe-body {
+  margin-top: 16px;
+  display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .informe-meta {
@@ -357,12 +550,13 @@ async function generarEnVivo() {
 
 .citas-list {
   margin: 8px 0 0;
-  padding-left: 18px;
+  padding-left: 0;
+  list-style: none;
   font-size: 0.85rem;
   color: var(--color-text-soft);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .item-row {
@@ -385,14 +579,31 @@ async function generarEnVivo() {
   color: var(--color-blue-text);
 }
 
+.item-skill--missing {
+  color: var(--color-warning-text);
+}
+
 .cita-inline {
-  margin-top: 4px;
+  margin-top: 5px;
   font-size: 0.83rem;
   color: var(--color-text-soft);
 }
 
 .fuente {
-  font-weight: 700;
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--color-lime-soft);
   color: var(--color-lime);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.informe-empty {
+  margin: 14px 0 0;
+  font-size: 0.88rem;
+  color: var(--color-text-soft);
 }
 </style>
