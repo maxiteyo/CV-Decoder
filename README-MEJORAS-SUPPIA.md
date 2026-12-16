@@ -3,8 +3,8 @@
 Rama de trabajo: `mejoras-suppia`, creada desde `main` en `81b9e51`.
 Base: MVP + Etapa C integrada (`etapa-c-integrada`, merge `6f4a58f`).
 
-Esta rama concentra las mejoras de la entrega final. Los dos entregables
-cerrados son:
+Esta rama concentra las mejoras de la entrega final. Los dos entregables de la
+entrega final son:
 
 1. **Entregable A (prioridad 1):** meta-modelo supervisado anti-manipulación.
 2. **Entregable B (prioridad 2):** pipeline de OCR como fallback + Docker.
@@ -12,9 +12,11 @@ cerrados son:
 Documentos de apoyo:
 
 - [`README-EJECUCION.md`](README-EJECUCION.md): comandos para entrenar, levantar
-  la API, correr tests y evaluar.
+  la API, correr tests, ejecutar OCR y evaluar.
 - [`INSTRUCCIONES-BLOQUEO-DATOS.md`](INSTRUCCIONES-BLOQUEO-DATOS.md): paso a
   paso para armar, etiquetar a ciegas y congelar `test_final.csv`.
+- [`docs/informe/entregable-b-ocr.md`](docs/informe/entregable-b-ocr.md):
+  implementación, evaluación y limitaciones del fallback OCR.
 
 Quedan descartados, por indicación del docente:
 
@@ -170,10 +172,10 @@ Crear `src/parsing/ocr.py` e integrarlo en `src/parsing/quality.py`:
       limpios/adversarios, criterio de puntuación) y evaluado una única vez.
 - [ ] Tabla comparativa en el informe/README: Heurística vs. Ridge vs. Árbol
       (Spearman, MAE y resistencia a keyword stuffing).
-- [ ] Reporte de evaluación de OCR: CER/WER, variación de `puntaje_match`
+- [x] Reporte de evaluación de OCR: CER/WER, variación de `puntaje_match`
       (nativo vs. escaneado), tasa de rescate y latencia en los 23 PDFs reales.
-- [ ] `Dockerfile` probado desde cero en un contenedor limpio levantando
-      `/docs` y `/demo/`.
+- [x] `Dockerfile` probado desde cero en un contenedor limpio levantando
+      `/docs` y `/demo/` (además `/health` y POST OCR real).
 - [ ] Envío del repositorio actualizado y documentación al docente con al menos
       48 horas de anticipación respecto de la fecha de defensa.
 
@@ -208,10 +210,41 @@ indica el comando a correr.
 
 ### Entregable B
 
-- [ ] B1: implementar OCR fallback y metadatos en la API.
-- [ ] B2: implementar `scripts/eval_ocr.py` y generar reporte.
-- [ ] B3: agregar `Dockerfile`, `docker-compose.yml` y documentación.
-- [ ] Correr suite completa de `pytest` y prueba de Docker desde cero.
+- [x] B1: implementar OCR fallback y metadatos en la API.
+- [x] B2: implementar `scripts/eval_ocr.py` y generar reporte.
+- [x] B3: agregar `Dockerfile`, `docker-compose.yml` y documentación.
+- [x] Correr suite completa de `pytest` y prueba de Docker desde cero.
+
+### Resultados del Entregable B (OCR fallback)
+
+Última corrida: 2026-12-16, dentro de la imagen Docker con `uv.lock` y
+Tesseract 5.5.0 (`eng`, `spa`, `osd`). Reporte local:
+`models/ocr_eval_report.json` (ignorado por Git; se regenera con
+`docker compose run --rm --user "$(id -u):$(id -g)" api python scripts/eval_ocr.py`).
+
+| Evaluación | Resultado |
+|---|---|
+| Sintéticos evaluados (`simple` nativo vs. `escaneado` imagen) | 20 CVs |
+| OCR utilizable | 20/20 (100%) |
+| CER media / mediana | 0.1407 / 0.0602 |
+| WER media / mediana | 0.3298 / 0.2772 |
+| Variación de `puntaje_match` (MAE, n=20) | 1.325 (máx. abs. 6.1) |
+| Secciones conservadas en sintéticos | 16/20 con las 4; coincidencia media 3.8/4 |
+| Promedio de secciones detectadas (nativo / OCR) | 3.95 / 3.75 |
+| PDFs reales escaneados únicos | 23 (26 filas − 3 duplicados) |
+| Rescatados | 21/23 (91.3%) |
+| Pasaron de parseabilidad 0 | 21/23 |
+| Errores de OCR | 0 |
+| Parseabilidad media antes → después | 0.87 → 93.33 (mediana 0 → 100) |
+| Tiempo mediano nativo / OCR | 10.8 ms / 4003.6 ms |
+| Tiempo medio nativo / OCR | 34.1 ms / 5602.1 ms |
+
+Detalle completo, peores casos sintéticos, PDFs no rescatados, límites del
+método y comandos de reproducción en
+[`docs/informe/entregable-b-ocr.md`](docs/informe/entregable-b-ocr.md). La suite
+completa queda en **137 passed** y Docker se probó con `/health`, `/docs`,
+`/demo/` y un POST real de OCR (`cv (1038).pdf`: HTTP 200, parseabilidad 100,
+`fuente_texto="ocr_fallback"`).
 
 ### Resultados de la validación cruzada de entrenamiento
 

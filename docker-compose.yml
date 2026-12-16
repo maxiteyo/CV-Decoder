@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cv-decoder:local
+    ports:
+      - "8000:8000"
+    environment:
+      TESSERACT_CMD: /usr/bin/tesseract
+    volumes:
+      # Se montan porque los modelos y los datos reales no se versionan en Git.
+      # El directorio de modelos queda escribible para guardar reportes de evaluación.
+      - ./models:/app/models
+      - ./data:/app/data:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3

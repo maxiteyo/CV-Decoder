@@ -25,6 +25,12 @@ pdfminer.six==20260107
 fpdf2==2.8.9
 pillow==12.3.0
 
+# --- OCR fallback (Entregable B) ---
+# Requiere también el binario Tesseract y los idiomas eng/spa (ver README.md).
+pypdfium2==5.15.2
+pytesseract==0.3.13
+jiwer==4.0.0
+
 # --- Detección de idioma (scripts de datos locales) ---
 lingua-language-detector==2.0.2
 

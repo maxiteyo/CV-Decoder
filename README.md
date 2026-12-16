@@ -44,10 +44,27 @@ El MVP devuelve un diagnóstico estructurado en JSON a partir de un CV en PDF y 
 ![Pantalla de resultados de la demo](docs/img/demo-dashboard.png)
 ![Requisitos, habilidades con evidencia y detalles técnicos](docs/img/demo-requisitos.png)
 
-**Para probar la demo interactiva, paso a paso:**
+**Para probar la demo interactiva con Docker (recomendado):**
 
-1. Instalá las dependencias (una sola vez):
+1. Construí y levantá el servicio (incluye frontend, API, Tesseract con inglés/español y dependencias fijadas por `uv.lock`):
    ```bash
+   docker compose up --build
+   ```
+2. Abrí <http://localhost:8000/demo/>; Swagger queda en <http://localhost:8000/docs> y el estado en <http://localhost:8000/health>.
+3. Subí `data/ejemplos/cv_ejemplo.pdf` (CV sintético, sin datos personales) y pegá el contenido de `data/ejemplos/oferta_ejemplo.txt` en el campo de la oferta. La interfaz pide al menos 50 palabras; el ejemplo tiene 134.
+4. Presioná **Analizar**. Con la versión actual deberías ver **ATS 100**, **match 100**, **5/7 requisitos obligatorios** y **0/3 deseables**. Es un par sintético del mismo perfil, pensado para verificar que el flujo funciona de punta a punta; no sirve para evaluar el modelo.
+
+Los modelos y datos locales se montan como volúmenes desde el host; si faltan, ver [Instalación](#instalación) y [Datos y modelo](#datos-y-modelo).
+
+**Para probar la demo interactiva sin Docker:**
+
+1. Instalá las dependencias (una sola vez). Para OCR local también hace falta el binario de Tesseract:
+   ```bash
+   # Debian/Ubuntu (Linux)
+   sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa
+   # macOS (Homebrew)
+   brew install tesseract tesseract-lang
+
    uv sync --extra dev
    cd frontend && npm install && cd ..
    ```
@@ -63,7 +80,9 @@ El MVP devuelve un diagnóstico estructurado en JSON a partir de un CV en PDF y 
 5. Subí `data/ejemplos/cv_ejemplo.pdf` (CV sintético, sin datos personales) y pegá el contenido de `data/ejemplos/oferta_ejemplo.txt` en el campo de la oferta. La interfaz pide al menos 50 palabras; el ejemplo tiene 134.
 6. Presioná **Analizar**. Con la versión actual deberías ver **ATS 100**, **match 100**, **5/7 requisitos obligatorios** y **0/3 deseables**. Es un par sintético del mismo perfil, pensado para verificar que el flujo funciona de punta a punta; no sirve para evaluar el modelo.
 
-Si la página carga pero el análisis falla, revisá que la API siga corriendo en el puerto 8000. Si `/demo/` devuelve 404, falta el paso 2. Los PDF escaneados (sin capa de texto) dan parseabilidad 0: el MVP no hace OCR.
+Si la página carga pero el análisis falla, revisá que la API siga corriendo en el puerto 8000. Si `/demo/` devuelve 404, falta el paso 2 (o en Docker, la build del frontend).
+
+**PDFs escaneados (fallback OCR):** si el PDF tiene menos de 30 palabras o un ratio alfanumérico menor que 0.5, la API intenta recuperarlo con OCR sobre las primeras 3 páginas a 200 DPI (`eng+spa`). Si el texto recuperado sigue siendo insuficiente, responde `422 PDF_SIN_TEXTO`. Cuando el rescate funciona, el diagnóstico sigue el pipeline normal y `dimensiones.parseabilidad` informa `fuente_texto: "ocr_fallback"`, `requirio_ocr: true` y una advertencia ATS. Detalle y medición en [`docs/informe/entregable-b-ocr.md`](docs/informe/entregable-b-ocr.md).
 
 Para desarrollo con recarga en caliente, usá dos terminales:
 ```bash
@@ -83,7 +102,7 @@ El sistema extrae texto del PDF, mide su parseabilidad, detecta secciones, recon
 
 El enfoque prioriza explicabilidad y reproducibilidad: usa TF-IDF calibrado como motor principal de similitud, spaCy para entidades y reglas explícitas para requisitos, secciones, seniority y brecha de habilidades. Los embeddings multilingües se evaluaron, pero se descartaron porque ordenaban peor los pares calificados por personas.
 
-**Estado actual:** MVP funcional con API REST. Después de la devolución se hicieron mejoras internas de scoring, evidencia de skills y reproducibilidad; están documentadas en [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md) y **no forman parte de la entrega final**. La entrega final se enfoca en otra mejora.
+**Estado actual:** MVP funcional con API REST. Después de la devolución se hicieron mejoras internas de scoring, evidencia de skills y reproducibilidad; están documentadas en [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md) y **no forman parte de la entrega final**. La entrega final en la rama `mejoras-suppia` agrega el meta-modelo supervisado (Entregable A) y el fallback OCR con Docker (Entregable B, ver [`docs/informe/entregable-b-ocr.md`](docs/informe/entregable-b-ocr.md)).
 
 ### Contexto académico
 
@@ -101,9 +120,11 @@ El enfoque prioriza explicabilidad y reproducibilidad: usa TF-IDF calibrado como
 - [spaCy](https://spacy.io/)
 - [scikit-learn](https://scikit-learn.org/)
 - [pdfminer.six](https://pdfminersix.readthedocs.io/) y [pdfplumber](https://github.com/jsvine/pdfplumber)
+- [pypdfium2](https://github.com/pypdfium2-team/pypdfium2) + [pytesseract](https://github.com/madmaze/pytesseract) + [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) (fallback OCR)
 - [pandas](https://pandas.pydata.org/) y [NumPy](https://numpy.org/)
 - [pytest](https://pytest.org/)
 - [uv](https://docs.astral.sh/uv/)
+- [Docker](https://docs.docker.com/) + Docker Compose (ejecución recomendada)
 
 **Frontend (demo interactiva):**
 - [Vue 3](https://vuejs.org/) + [Vite 6](https://vitejs.dev/)
@@ -153,11 +174,12 @@ PDF + oferta
 
 Los datasets originales vienen en JSON jerárquicos y CSV. El EDA incluyó aplanamiento con `pandas.json_normalize`, revisión de documentos vacíos o corruptos, sanitización de etiquetas HTML y caracteres no imprimibles, y deduplicación para evitar filtración de información entre entrenamiento y prueba.
 
-También se midió la calidad de los PDFs: cantidad de páginas vacías, texto no extraíble, PDFs escaneados y distribución de idiomas. Esa revisión derivó en el control de parseabilidad y en el rechazo explícito de PDFs sin capa de texto.
+También se midió la calidad de los PDFs: cantidad de páginas vacías, texto no extraíble, PDFs escaneados y distribución de idiomas. Esa revisión derivó en el control de parseabilidad y en el fallback OCR condicional para PDFs sin capa de texto.
 
 ### Preprocesamiento
 
 - Extracción de texto con `pdfminer.six` y control de páginas/imágenes con `pdfplumber`.
+- Fallback OCR condicional si el texto extraído tiene <30 palabras o ratio alfanumérico <0.5: se renderizan hasta 3 páginas a 200 DPI con `pypdfium2` y se leen con `pytesseract` (`eng+spa`). Si sigue sin alcanzar el umbral, la API responde `422 PDF_SIN_TEXTO`; si se recupera, el diagnóstico continúa y se marca `fuente_texto="ocr_fallback"`.
 - Limpieza de texto, normalización de espacios y eliminación de caracteres problemáticos.
 - Separación de secciones mediante encabezados y heurísticas.
 - Normalización de habilidades y sinónimos para comparar términos equivalentes.
@@ -205,6 +227,16 @@ un calificador externo independiente. Las notas 1–10 se normalizaron a 0–100
 Resultado: **Spearman 0.4931** [IC 95%: 0.128–0.747], MAE **19.58**, 2 falsos
 positivos > 30. No se usó para recalibrar ni se tocó el test congelado. Se
 reporta como validación complementaria y limitación, no como el número principal.
+
+**Entregable B — evaluación del OCR (2026-12-16).** Sobre 20 CVs sintéticos
+(`simple` nativo vs. `escaneado` como imagen): CER medio **0.1407** (mediana
+0.0602), WER medio **0.3298** (mediana 0.2772), variación de `puntaje_match`
+MAE **1.325** y **16/20** conservan las 4 secciones. Sobre los 23 PDFs reales
+escaneados únicos: **21/23 (91.3%)** rescatados con 0 errores de OCR; la
+parseabilidad media pasa de **0.87** a **93.33** (mediana 0 → 100). La latencia
+mediana de extracción es **4004 ms con OCR** frente a **10.8 ms nativa**
+(mediana de los 21 rescatados: 4154 ms). Detalle, límites y reproducción en
+[`docs/informe/entregable-b-ocr.md`](docs/informe/entregable-b-ocr.md).
 
 ![Resultados de la evaluación](docs/img/resultados.png)
 
@@ -280,10 +312,20 @@ La ablación muestra que apagar el NER baja el ATS medio **8,12 puntos** en el t
 - Git
 - Python 3.12
 - [Node.js](https://nodejs.org/) 18 o superior — **solo para la demo interactiva**; el núcleo, los tests y la API funcionan sin Node.
+- Tesseract OCR con idiomas `eng` y `spa` para el fallback OCR local (Docker ya lo incluye).
+- [Docker](https://docs.docker.com/) con Compose (opcional, recomendado para ejecutar todo sin instalar Node ni Tesseract).
 
 ### Pasos
 
-La forma rápida, desde un clon limpio:
+**Docker (recomendado).** Construye el frontend y levanta API + landing + demo + Tesseract en un contenedor con dependencias fijadas por `uv.lock`:
+
+```bash
+docker compose up --build
+```
+
+Luego abrí <http://localhost:8000/demo/>, <http://localhost:8000/docs> y <http://localhost:8000/health>. El contenedor monta `./models` y `./data` desde el host; los modelos deben existir antes de iniciar.
+
+**Instalación local.** La forma rápida, desde un clon limpio:
 
 ```bash
 git clone https://github.com/maxiteyo/CV-Decoder.git
@@ -451,7 +493,7 @@ La guía general, los errores frecuentes y los detalles de cada endpoint están 
 - [x] Interfaz web interactiva (Vue 3 + PrimeVue) servida junto a la API en local.
 - [ ] NER específico para español y mejor cobertura multilingüe.
 - [ ] Modelo de scoring entrenado con un set de pares más grande.
-- [ ] OCR para PDFs escaneados.
+- [x] OCR para PDFs escaneados (fallback con Tesseract y evaluación CER/WER).
 - [ ] Más familias de puestos y taxonomía de roles.
 
 ---

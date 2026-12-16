@@ -54,7 +54,12 @@ EJEMPLO_RESPUESTA = {
         "tiempo_ms": 512,
     },
     "dimensiones": {
-        "parseabilidad": {"puntaje": 100.0},
+        "parseabilidad": {
+            "puntaje": 100.0,
+            "fuente_texto": "pdf_texto",
+            "requirio_ocr": False,
+            "advertencia_ats": None,
+        },
         "secciones": {
             "puntaje": 75.0,
             "detalle": {
@@ -93,6 +98,18 @@ class ParseabilidadOut(BaseModel):
     """Dimensión 1: ¿se puede extraer texto usable del PDF?"""
 
     puntaje: float = Field(ge=0, le=100, description="0 = ilegible, 100 = texto limpio")
+    fuente_texto: Literal["pdf_texto", "ocr_fallback"] = Field(
+        default="pdf_texto",
+        description="Origen del texto analizado: capa de texto del PDF u OCR de respaldo",
+    )
+    requirio_ocr: bool = Field(
+        default=False,
+        description="True si el PDF no tenía texto usable y se recuperó con OCR",
+    )
+    advertencia_ats: str | None = Field(
+        default=None,
+        description="Aviso para el usuario cuando el texto provino de OCR",
+    )
 
 
 class SeccionesOut(BaseModel):

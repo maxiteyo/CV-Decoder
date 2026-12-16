@@ -52,6 +52,15 @@ def is_parseable(
     return q["palabras"] >= min_palabras and q["ratio_alfanumerico"] >= min_ratio
 
 
+def necesita_ocr(
+    text: str,
+    min_palabras: int = MIN_PALABRAS,
+    min_ratio: float = MIN_RATIO_ALFANUMERICO,
+) -> bool:
+    """True si el texto no alcanza el umbral y corresponde intentar OCR."""
+    return not is_parseable(text, min_palabras=min_palabras, min_ratio=min_ratio)
+
+
 def word_set(text: str) -> set[str]:
     """Palabras normalizadas (minúsculas, solo letras/números) de un texto."""
     return {token.lower() for token in _TOKEN.findall(text)}

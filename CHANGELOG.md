@@ -4,14 +4,44 @@ Todas las fechas están en formato `AAAA-MM-DD`. El proyecto sigue una versión
 simplificada de [SemVer](https://semver.org/lang/es/): mientras sea MVP, los
 cambios incompatibles suben el número del medio.
 
-> **Alcance:** los cambios de `[Sin publicar]` son mejoras internas del MVP
-> posteriores a la devolución. **No forman parte de la entrega final**; quedan
-> como base para seguir mejorando el producto. Ver
-> [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md).
+> **Alcance:** el historial incluye mejoras internas del MVP posteriores a la
+> devolución (no forman parte de la entrega final) y, marcados como Entregable A
+> y Entregable B, los aportes de la entrega final en la rama `mejoras-suppia`.
+> Ver [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md) y
+> [`docs/informe/entregable-b-ocr.md`](docs/informe/entregable-b-ocr.md).
 
 ## [Sin publicar]
 
 ### Agregado
+
+#### Entregable A — meta-modelo supervisado (prioridad 1)
+
+- Features tabulares `src/models/learned_scorer.py`, entrenamiento Ridge y árbol
+  con `GroupKFold` (`scripts/train_meta_scorer.py`) y evaluación contra
+  `test_final.csv` (`scripts/eval_meta_scorer.py`; pendiente de datos).
+- Parámetro `scorer: "heuristico" | "ridge"` en `POST /api/v1/analyze-cv` y
+  documentación del protocolo de bloqueo de datos.
+
+#### Entregable B — OCR fallback y Docker (prioridad 2)
+
+- Fallback OCR condicional en `src/parsing/ocr.py` (`pypdfium2` a 200 DPI,
+  máximo 3 páginas, `pytesseract` con `eng+spa`) integrado en
+  `src/parsing/quality.py` y `src/api/main.py`; rechazo `422 PDF_SIN_TEXTO` si
+  el texto recuperado sigue siendo insuficiente.
+- Campos `fuente_texto`, `requirio_ocr` y `advertencia_ats` en
+  `dimensiones.parseabilidad` (`src/api/schemas.py`).
+- Evaluador `scripts/eval_ocr.py` con CER/WER (`jiwer`), variación de
+  `puntaje_match`, secciones, tasa de rescate y latencias; reporte local
+  `models/ocr_eval_report.json`.
+- `Dockerfile` multi-stage (Node 22 + Python 3.12 slim con Tesseract
+  `tesseract-ocr`, `tesseract-ocr-eng`, `tesseract-ocr-spa` y dependencias
+  fijadas por `uv.lock`), `docker-compose.yml` y `.dockerignore`.
+- Pruebas `tests/test_ocr.py`, `tests/test_eval_ocr.py` y cobertura OCR en
+  `tests/test_api.py`; suite completa en **137 passed**.
+- Documentación en `docs/informe/entregable-b-ocr.md`, `README.md`,
+  `README-EJECUCION.md` y `README-MEJORAS-SUPPIA.md`.
+
+#### Mejoras internas del MVP
 
 - Campo `evidencia_skills` en la respuesta de la API: separa las habilidades por
   sección y marca cuáles tienen respaldo real.

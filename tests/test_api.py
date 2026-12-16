@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw
 from src.api.main import MAX_CARACTERES_OFERTA, MAX_PDF_BYTES, app
 from src.core.diagnostico import PESOS_POR_DEFECTO, analizar, nivel_match
 from src.models.learned_scorer import get_meta_modelo_ridge, predecir_meta
+from src.parsing.ocr import ADVERTENCIA_ATS_OCR
 from src.parsing.pdf_reader import read_pdf
 
 URL = "/api/v1/analyze-cv"
@@ -160,6 +161,9 @@ def test_diagnostico_completo(client, tmp_path):
 
     dimensiones = cuerpo["dimensiones"]
     assert dimensiones["parseabilidad"]["puntaje"] == 100.0
+    assert dimensiones["parseabilidad"]["fuente_texto"] == "pdf_texto"
+    assert dimensiones["parseabilidad"]["requirio_ocr"] is False
+    assert dimensiones["parseabilidad"]["advertencia_ats"] is None
 
     secciones = dimensiones["secciones"]
     assert secciones["puntaje"] == 100.0
@@ -318,6 +322,62 @@ def test_rechaza_pdf_escaneado(client, tmp_path):
         )
     assert respuesta.status_code == 422
     assert _error(respuesta)["codigo"] == "PDF_SIN_TEXTO"
+
+
+def test_ocr_fallback_recupera_escaneado(client, tmp_path, monkeypatch):
+    def ocr_falso(ruta, **kwargs):
+        return {
+            "texto": CV_TEXTO,
+            "paginas_procesadas": 1,
+            "dpi": 200,
+            "idioma": "eng+spa",
+            "error": None,
+        }
+
+    monkeypatch.setattr("src.api.main.ocr_pdf", ocr_falso)
+    pdf = _pdf_escaneado(tmp_path / "escaneado.pdf")
+    with open(pdf, "rb") as archivo:
+        respuesta = client.post(
+            URL,
+            files={"cv": ("escaneado.pdf", archivo, "application/pdf")},
+            data={"oferta": OFERTA, "scorer": "heuristico"},
+        )
+
+    assert respuesta.status_code == 200, respuesta.text
+    cuerpo = respuesta.json()
+    parseabilidad = cuerpo["dimensiones"]["parseabilidad"]
+    assert parseabilidad["fuente_texto"] == "ocr_fallback"
+    assert parseabilidad["requirio_ocr"] is True
+    assert parseabilidad["advertencia_ats"] == ADVERTENCIA_ATS_OCR
+    assert cuerpo["metadatos"]["palabras"] == len(CV_TEXTO.split())
+    assert cuerpo["metadatos"]["paginas"] >= 1
+    assert cuerpo["puntaje_match"] == cuerpo["puntaje_global"]
+
+
+def test_ocr_fallback_sin_texto_suficiente_sigue_rechazando(
+    client, tmp_path, monkeypatch
+):
+    def ocr_falso(ruta, **kwargs):
+        return {
+            "texto": "Curriculum escaneado",
+            "paginas_procesadas": 1,
+            "dpi": 200,
+            "idioma": "eng+spa",
+            "error": None,
+        }
+
+    monkeypatch.setattr("src.api.main.ocr_pdf", ocr_falso)
+    pdf = _pdf_escaneado(tmp_path / "escaneado.pdf")
+    with open(pdf, "rb") as archivo:
+        respuesta = client.post(
+            URL,
+            files={"cv": ("escaneado.pdf", archivo, "application/pdf")},
+            data={"oferta": OFERTA},
+        )
+    assert respuesta.status_code == 422
+    error = _error(respuesta)
+    assert error["codigo"] == "PDF_SIN_TEXTO"
+    assert "OCR" in error["mensaje"]
 
 
 def test_rechaza_oferta_muy_corta(client, tmp_path):

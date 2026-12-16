@@ -1,9 +1,10 @@
-# Ejecución y prueba de la prioridad 1 (Entregable A)
+# Ejecución y prueba de los entregables A y B
 
 Guía práctica para entrenar, levantar la API, correr los tests y probar el
-meta-modelo supervisado. El plan completo y las decisiones están en
-`README-MEJORAS-SUPPIA.md`; la parte que depende de datos humanos está en
-`INSTRUCCIONES-BLOQUEO-DATOS.md`.
+meta-modelo supervisado y el fallback OCR. El plan completo y las decisiones
+están en `README-MEJORAS-SUPPIA.md`; la parte que depende de datos humanos está
+en `INSTRUCCIONES-BLOQUEO-DATOS.md` y el informe del OCR en
+`docs/informe/entregable-b-ocr.md`.
 
 Todos los comandos se corren desde la raíz del repositorio (`CV-Decoder`).
 
@@ -14,6 +15,16 @@ Todos los comandos se corren desde la raíz del repositorio (`CV-Decoder`).
 
 ```bash
 uv sync --extra dev
+```
+
+- Para el fallback OCR local, el binario Tesseract con inglés y español
+  (Docker ya lo incluye):
+
+```bash
+# Debian/Ubuntu
+sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa
+# macOS (Homebrew)
+brew install tesseract tesseract-lang
 ```
 
 - Modelo NER descargado (el proyecto ya lo distribuye como release):
@@ -116,9 +127,11 @@ Qué mirar en la respuesta JSON:
   diagnóstico heurístico para explicar el resultado.
 - `metadatos.tiempo_ms`: tiempo total de lectura del PDF + diagnóstico.
 
-Si el PDF es un escaneo sin capa de texto, la API sigue devolviendo `422
-PDF_SIN_TEXTO`; el fallback de OCR es parte del Entregable B (prioridad 2) y
-todavía no está implementado.
+Si el PDF es un escaneo sin capa de texto, la API activa el fallback OCR
+(Entregable B): intenta leer hasta 3 páginas a 200 DPI con `eng+spa`. Si lo
+recuperado sigue teniendo <30 palabras devuelve `422 PDF_SIN_TEXTO`; si se
+rescata, responde normalmente con `dimensiones.parseabilidad.fuente_texto="ocr_fallback"`,
+`requirio_ocr=true` y `advertencia_ats`.
 
 ## 3. Correr los tests
 
@@ -128,19 +141,21 @@ Suite completa:
 uv run pytest -q
 ```
 
-Resultado esperado en esta rama: **120 passed**.
+Resultado esperado en esta rama: **137 passed**.
 
-Pruebas específicas de la prioridad 1:
+Pruebas específicas de la prioridad 1 y OCR/API:
 
 ```bash
 uv run pytest \
   tests/test_learned_scorer.py \
   tests/test_train_meta_scorer.py \
   tests/test_eval_meta_scorer.py \
+  tests/test_ocr.py \
+  tests/test_eval_ocr.py \
   tests/test_api.py -q
 ```
 
-Resultado esperado: **34 passed**. Cubren:
+Resultado esperado: **51 passed**. Cubren:
 
 - extracción de las 8 features y caso de keyword stuffing
   (`test_learned_scorer.py`);
@@ -148,8 +163,10 @@ Resultado esperado: **34 passed**. Cubren:
   (`test_train_meta_scorer.py`);
 - validación del test final, métricas y delta de manipulación
   (`test_eval_meta_scorer.py`);
-- API con scorer por defecto Ridge, `scorer=heuristico` y scorer inválido
-  (`test_api.py`).
+- OCR fallback, renderizado y disponibilidad (`test_ocr.py`);
+- CER/WER, secciones, rescate y tiempos (`test_eval_ocr.py`);
+- API con scorer por defecto Ridge, `scorer=heuristico`, scorer inválido y
+  metadatos OCR (`test_api.py`).
 
 ## 4. Evaluación final (A4): bloqueada hasta tener `test_final.csv`
 
@@ -177,10 +194,65 @@ del test final y no se sobrescribe sin `--forzar`.
 `--parcial` permite pruebas técnicas con pocos pares, pero invalida los
 mínimos del protocolo y no debe usarse para la entrega.
 
-## 5. Resumen del estado actual
+## 5. Ejecutar y evaluar OCR (Entregable B)
 
-- A2, A3, A4 y la integración en la API están implementados.
-- La suite completa pasa: **120 passed**.
-- A1 está documentado y el evaluador tiene `--solo-validar`; falta armar,
-  etiquetar a ciegas y congelar `test_final.csv`.
-- Entregable B (OCR fallback + Docker) queda para la prioridad 2.
+### Docker (recomendado)
+
+```bash
+docker compose build api
+docker compose up -d api
+curl -fsS http://127.0.0.1:8000/health
+# Abrir: http://127.0.0.1:8000/demo/ y http://127.0.0.1:8000/docs
+docker compose logs -f api
+```
+
+El contenedor usa `uv sync --frozen --no-dev` sobre `uv.lock`, sirve la build
+de `frontend/` en `/demo/`, e instala `tesseract-ocr`, `tesseract-ocr-eng` y
+`tesseract-ocr-spa`. Monta `./models` y `./data` desde el host.
+
+### Evaluación OCR
+
+```bash
+docker compose run --rm --user "$(id -u):$(id -g)" api python scripts/eval_ocr.py
+```
+
+Genera `models/ocr_eval_report.json` (ignorado por Git) y resume CER/WER,
+variación de `puntaje_match`, secciones conservadas, tasa de rescate y tiempos
+en los 23 PDFs reales escaneados únicos. Resultados de la última corrida:
+
+- 20 CVs sintéticos: CER medio 0.1407 / mediana 0.0602; WER medio 0.3298 /
+  mediana 0.2772; variación de puntaje MAE 1.325; 16/20 conservan las 4
+  secciones.
+- 23 PDFs reales escaneados: 21 rescatados (91.3%); 21 pasan de parseabilidad
+  0; 0 errores OCR; parseabilidad media 0.87 → 93.33 (mediana 0 → 100); tiempo
+  mediano nativo 10.8 ms vs. OCR 4003.6 ms.
+
+Alternativa local con Tesseract instalado:
+
+```bash
+uv run python scripts/eval_ocr.py
+```
+
+Endpoint de prueba con PDF escaneado real (ejemplo):
+
+```bash
+curl -sS -X POST http://127.0.0.1:8000/api/v1/analyze-cv \
+  -F "cv=@data/benchmarks/pdfs_reales/cv (1038).pdf;type=application/pdf" \
+  -F "oferta=<data/ejemplos/oferta_ejemplo.txt" \
+  -F "scorer=heuristico"
+```
+
+Debe devolver HTTP 200 con `dimensiones.parseabilidad.fuente_texto` igual a
+`ocr_fallback`, `requirio_ocr: true` y `advertencia_ats`; `metadatos.paginas`
+muestra las páginas procesadas. El rango de referencia para un CV de 3 páginas
+en este equipo fue ~14 s.
+
+## 6. Resumen del estado actual
+
+- A2, A3 y la integración del scorer en la API están implementados; A4 queda
+  bloqueado hasta congelar `test_final.csv`.
+- B1 (OCR fallback + metadatos), B2 (`scripts/eval_ocr.py`) y B3 (Docker
+  reproducible) están implementados y medidos.
+- La suite completa pasa: **137 passed**.
+- Docker construido y probado con `/health`, `/docs`, `/demo/` y un POST OCR
+  real; Tesseract 5.5.0 con idiomas `eng`, `spa` y `osd`.

@@ -40,8 +40,9 @@ from src.models.learned_scorer import (
     predecir_meta,
 )
 from src.models.similarity import get_similarity_model
+from src.parsing.ocr import ADVERTENCIA_ATS_OCR, ocr_pdf
 from src.parsing.pdf_reader import read_pdf
-from src.parsing.quality import is_parseable, text_quality
+from src.parsing.quality import is_parseable, necesita_ocr, text_quality
 
 VERSION = "0.1.0"
 MAX_PDF_MB = 5
@@ -189,18 +190,34 @@ def _procesar_pdf(ruta: Path, oferta: str, motor: str, scorer: str) -> tuple[dic
             "Abrilo en un lector de PDF y volvé a guardarlo. Si tiene contraseña, quitásela.",
         )
 
-    if not is_parseable(leido["texto"]):
-        calidad = text_quality(leido["texto"])
-        raise ErrorAPI(
-            422,
-            "PDF_SIN_TEXTO",
-            (
-                "El PDF no tiene texto usable "
-                f"({calidad['palabras']} palabras y {leido['imagenes']} imágenes detectadas)."
-            ),
-            "Es un escaneo o una foto. Subí un PDF con capa de texto (no una imagen) "
-            "o pasalo primero por un OCR.",
-        )
+    requirio_ocr = False
+    if necesita_ocr(leido["texto"]):
+        recuperado = ocr_pdf(ruta)
+        if is_parseable(recuperado["texto"]):
+            leido["texto"] = recuperado["texto"]
+            leido["paginas_ocr"] = recuperado["paginas_procesadas"]
+            requirio_ocr = True
+            logger.info(
+                "OCR fallback recuperó %s palabras de %s páginas",
+                len(leido["texto"].split()),
+                recuperado["paginas_procesadas"],
+            )
+        else:
+            calidad = text_quality(recuperado["texto"] or leido["texto"])
+            detalle = recuperado["error"] or (
+                f"el OCR recuperó {calidad['palabras']} palabras"
+            )
+            raise ErrorAPI(
+                422,
+                "PDF_SIN_TEXTO",
+                (
+                    "El PDF no tiene texto usable y el OCR no recuperó texto "
+                    f"suficiente ({detalle}; {calidad['palabras']} palabras)."
+                ),
+                "Es un escaneo o una foto. Verificá que Tesseract esté instalado "
+                "(o usá la imagen Docker); si el escaneo es de muy baja calidad, "
+                "volvé a escanearlo con más resolución.",
+            )
 
     resultado = analizar(leido["texto"], oferta, motor_similitud=motor)
     if scorer == "ridge":
@@ -213,6 +230,13 @@ def _procesar_pdf(ruta: Path, oferta: str, motor: str, scorer: str) -> tuple[dic
         resultado["puntaje_match"] = puntaje_meta
         resultado["puntaje_global"] = puntaje_meta
         resultado["nivel_match"] = nivel_match(puntaje_meta)
+    resultado["dimensiones"]["parseabilidad"].update(
+        {
+            "fuente_texto": "ocr_fallback" if requirio_ocr else "pdf_texto",
+            "requirio_ocr": requirio_ocr,
+            "advertencia_ats": ADVERTENCIA_ATS_OCR if requirio_ocr else None,
+        }
+    )
     return leido, resultado
 
 
@@ -320,7 +344,7 @@ async def analyze_cv(
         "alertas": resultado["alertas"],
         "metadatos": {
             "archivo": nombre,
-            "paginas": len(leido["paginas"]),
+            "paginas": len(leido["paginas"]) or leido.get("paginas_ocr", 0),
             "palabras": len(leido["texto"].split()),
             "motor_similitud": resultado["dimensiones"]["similitud"]["motor"],
             "scorer": scorer,

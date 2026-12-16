@@ -32,6 +32,9 @@ dependencies = [
     "uvicorn[standard]>=0.30",
     "python-multipart>=0.0.9",
     "pydantic>=2.7",
+    "pypdfium2>=5",
+    "pytesseract>=0.3.13",
+    "jiwer>=4",
 ]
 
 [project.optional-dependencies]
