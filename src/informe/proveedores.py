@@ -145,6 +145,7 @@ class OpenAICompatibleProveedor:
                 },
             ],
             "temperature": 0,
+            "max_tokens": 4096,
             "response_format": {"type": "json_object"},
         }
         datos = _post_json(
