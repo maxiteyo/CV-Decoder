@@ -41,6 +41,8 @@ Generador de informe (src/informe/generador.py)
 
 ### Endpoint agregado (solo en `feat/informe-llm`)
 
+![Panel del informe explicativo en la demo web](../img/demo-informe-llm.png)
+
 - `POST /api/v1/informe`: recibe el mismo multipart que `POST /api/v1/analyze-cv` (`cv` PDF + `oferta` texto) más `modo` (`llm` o `plantilla`). Devuelve `diagnostico` (idéntico al endpoint base), `informe` y `validacion`.
 - Verificado por tests automáticos ([tests/test_api_informe.py](file:///home/maximo/Escritorio/CV-Decoder/tests/test_api_informe.py)) que garantizan que el puntaje no cambia y que el endpoint responde `200 OK` degradando a plantilla si el proveedor está caído.
 

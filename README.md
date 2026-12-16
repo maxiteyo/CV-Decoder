@@ -491,6 +491,8 @@ Este proyecto está bajo la licencia [MIT](LICENSE). Los datasets conservan sus 
 
 Esta rama agrega un **informe explicativo con citas literales verificables** sobre el diagnóstico del motor determinista, **sin modificar el scoring**. El informe completo de diseño, métricas y robustez está en [`docs/informe/mejora-llm.md`](docs/informe/mejora-llm.md).
 
+![Panel del informe explicativo con citas verificables](docs/img/demo-informe-llm.png)
+
 ### Reproducir desde cero
 
 ```bash
