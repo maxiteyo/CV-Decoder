@@ -205,3 +205,38 @@ def proveedor_desde_entorno() -> ProveedorInforme:
             timeout=timeout,
         )
     raise ErrorProveedor("proveedor_desconocido", tipo)
+
+
+def proveedor_por_nombre(nombre: str) -> ProveedorInforme:
+    """Devuelve un proveedor explícito ('ollama', 'groq', 'gemini' o 'default')."""
+    _cargar_env_local()
+    clave = (nombre or "default").strip().lower()
+    if clave == "default":
+        return proveedor_desde_entorno()
+    if clave == "ollama":
+        return OllamaProveedor(
+            modelo=os.getenv("OLLAMA_MODELO", MODELO_POR_DEFECTO),
+            base_url=os.getenv("OLLAMA_BASE_URL", BASE_URL_POR_DEFECTO),
+            timeout=float(os.getenv("INFORME_TIMEOUT", str(TIMEOUT_POR_DEFECTO))),
+        )
+    if clave == "groq":
+        api_key = os.getenv("GROQ_API_KEY", "").strip()
+        if not api_key:
+            raise ErrorProveedor("falta_api_key", "GROQ_API_KEY no está definida")
+        return OpenAICompatibleProveedor(
+            modelo=os.getenv("GROQ_MODELO", "openai/gpt-oss-20b"),
+            base_url="https://api.groq.com/openai/v1",
+            api_key=api_key,
+            timeout=60.0,
+        )
+    if clave == "gemini":
+        api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            raise ErrorProveedor("falta_api_key", "GEMINI_API_KEY no está definida")
+        return OpenAICompatibleProveedor(
+            modelo=os.getenv("GEMINI_MODELO", "gemini-2.5-flash"),
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+            api_key=api_key,
+            timeout=60.0,
+        )
+    raise ErrorProveedor("proveedor_desconocido", clave)

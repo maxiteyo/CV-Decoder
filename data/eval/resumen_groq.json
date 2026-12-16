@@ -1,0 +1,41 @@
+{
+ "modo": "llm",
+ "pares": 15,
+ "citas": 169,
+ "citas_validas": 169,
+ "afirmaciones": 156,
+ "afirmaciones_respaldadas": 156,
+ "faltantes_totales": 81,
+ "faltantes_mencionados": 72,
+ "skills_inventadas": 0,
+ "recomendaciones_invalidas": 0,
+ "contradicciones_puntaje": 1,
+ "caracteres_texto_promedio": 1055.1,
+ "degradados": 9,
+ "por_etiqueta": {
+  "bueno": {
+   "pares": 5,
+   "citas_validas_pct": 100.0,
+   "respaldadas_pct": 100.0,
+   "cobertura_faltantes_pct": 94.3,
+   "skills_inventadas": 0
+  },
+  "parcial": {
+   "pares": 5,
+   "citas_validas_pct": 100.0,
+   "respaldadas_pct": 100.0,
+   "cobertura_faltantes_pct": 92.5,
+   "skills_inventadas": 0
+  },
+  "malo": {
+   "pares": 5,
+   "citas_validas_pct": 100.0,
+   "respaldadas_pct": 100.0,
+   "cobertura_faltantes_pct": 84.7,
+   "skills_inventadas": 0
+  }
+ },
+ "citas_validas_pct": 100.0,
+ "afirmaciones_respaldadas_pct": 100.0,
+ "cobertura_faltantes_pct": 88.9
+}

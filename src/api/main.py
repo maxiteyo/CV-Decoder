@@ -324,9 +324,14 @@ async def generar_informe_api(
         Literal["llm", "plantilla"],
         Form(description="'llm' usa el proveedor configurado (con fallback); 'plantilla' sin LLM"),
     ] = "llm",
+    proveedor: Annotated[
+        Literal["default", "groq", "gemini", "ollama"],
+        Form(description="Proveedor LLM a usar ('default', 'groq', 'gemini' u 'ollama')"),
+    ] = "default",
 ) -> InformeRespuestaOut:
     from src.informe.generador import generar_informe
     from src.informe.plantilla import generar_plantilla
+    from src.informe.proveedores import ErrorProveedor, proveedor_por_nombre
     from src.informe.validador import evaluar_informe
 
     inicio = time.perf_counter()
@@ -411,7 +416,19 @@ async def generar_informe_api(
         informe = generar_plantilla(resultado, leido["texto"], oferta)
         validacion = evaluar_informe(informe, leido["texto"], oferta, resultado)
     else:
-        generado = await run_in_threadpool(generar_informe, resultado, leido["texto"], oferta)
+        prov_obj = None
+        if proveedor != "default":
+            try:
+                prov_obj = proveedor_por_nombre(proveedor)
+            except ErrorProveedor:
+                prov_obj = None
+        generado = await run_in_threadpool(
+            generar_informe,
+            resultado,
+            leido["texto"],
+            oferta,
+            proveedor=prov_obj,
+        )
         informe = generado.informe
         validacion = generado.validacion
 

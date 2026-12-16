@@ -83,6 +83,12 @@ def main() -> int:
         default="plantilla",
         help="plantilla = sin LLM (línea base); llm = proveedor configurado",
     )
+    parser.add_argument(
+        "--pausa",
+        type=float,
+        default=0.0,
+        help="Segundos de pausa entre pares (útil para no exceder rate limits de APIs free tier)",
+    )
     args = parser.parse_args()
 
     manifest = list(csv.DictReader((EVAL / "manifest.csv").open(encoding="utf-8")))
@@ -91,7 +97,9 @@ def main() -> int:
     salidas.mkdir(parents=True, exist_ok=True)
 
     filas: list[dict] = []
-    for par in manifest:
+    for idx, par in enumerate(manifest):
+        if idx > 0 and args.pausa > 0:
+            time.sleep(args.pausa)
         par_id = par["par_id"]
         cv = _leer_texto(EVAL / "cvs" / f"{par_id}.txt")
         oferta = _leer_texto(EVAL / "ofertas" / par["oferta_archivo"])

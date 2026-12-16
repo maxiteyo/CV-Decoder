@@ -55,30 +55,31 @@ Generador de informe (src/informe/generador.py)
 - **Independencia:** ninguno de los CVs ni ofertas pertenece al benchmark de 50 pares usado para calibrar el motor. Similitud máxima por shingles de 8 palabras = **0,00**.
 - **Privacidad:** los textos de CV no se versionan (`.gitignore`); las salidas crudas quedan en `data/eval/salidas/` (ignorado) y al repositorio solo se suben las métricas agregadas.
 
-### 3.2 Comparación: Plantilla (sin LLM) vs. LLM local (`qwen2.5:3b-instruct`)
+### 3.2 Comparación: Plantilla vs. LLM local (Ollama 3B) vs. LLM remoto anonimizado (Groq 20B)
 
-| Métrica | Plantilla (sin LLM) | LLM (`qwen2.5:3b-instruct`, `informe-v3`) |
-|---|---:|---:|
-| Citas válidas (%) | 100,0 % (193/193) | **57,6 %** (117/203) |
-| Afirmaciones respaldadas (%) | 100,0 % (182/182) | **54,4 %** (87/160) |
-| Skills inventadas (n) | 0 | **26** |
-| Cobertura de faltantes explicada (%) | 100,0 % (81/81) | **39,5 %** (32/81) |
-| Recomendaciones inválidas (n) | 0 | **8** |
-| Contradicciones de puntaje (n) | 0 | **1** |
-| Informes degradados a plantilla (n) | 0/15 | **2/15** (timeout 240 s) |
-| Caracteres de texto promedio | 1174,7 | **1083,1** |
-| Latencia mediana (s) | ~0,0 s | **200,5 s** (CPU) |
+| Métrica | Plantilla (sin LLM) | Ollama local (`qwen2.5:3b-instruct`) | Groq remoto anonimizado (`openai/gpt-oss-20b`)\* |
+|---|---:|---:|---:|
+| Citas válidas (%) | 100,0 % (193/193) | **57,6 %** (117/203) | **100,0 %** (50/50 sin degradar; 169/169 total) |
+| Afirmaciones respaldadas (%) | 100,0 % (182/182) | **54,4 %** (87/160) | **100,0 %** (45/45 sin degradar) |
+| Skills inventadas (n) | 0 | **26** | **0** |
+| Cobertura de faltantes explicada (%) | 100,0 % (81/81) | **39,5 %** (32/81) | **73,5 %** (25/34 sin degradar; 88,9 % total) |
+| Recomendaciones inválidas (n) | 0 | **8** | **0** |
+| Contradicciones de puntaje (n) | 0 | **1** | **1** |
+| Informes degradados a plantilla (n) | 0/15 | **2/15** (timeout 240 s) | **9/15** (rate limit free tier) |
+| Latencia mediana (s) | ~0,0 s | **200,5 s** (CPU) | **2,9 s** (API remota) |
 
-**Desglose por categoría (LLM):**
+*\*En la corrida con Groq free tier (`--pausa 22`), 6 pares completaron con el modelo 20B y 9 degradaron automáticamente a la plantilla por límite de tokens por minuto (HTTP 429). En los 6 pares generados por el modelo 20B, el 100 % de las citas fueron literales y válidas, con 0 skills inventadas y ~2,9 s de latencia.*
+
+**Desglose por categoría (Ollama 3B local):**
 - **Buenos (5 pares):** 70,0 % citas válidas, 66,9 % respaldadas, 14 skills inventadas.
 - **Parciales (5 pares):** 46,8 % citas válidas, 47,3 % respaldadas, 2 skills inventadas.
 - **Malos (5 pares):** 49,2 % citas válidas, 44,4 % respaldadas, 10 skills inventadas.
 
 **Hallazgos clave de la medición:**
 1. **Impacto del diseño del prompt:** al pasar de `informe-v2` a `informe-v3` (eliminando ejemplos concretos que el modelo 3B copiaba como citas falsas), `par_01_software_bueno` subió de 23,1 % (3/13) a **93,3 % (14/15)** de citas válidas.
-2. **Límite medido de un modelo 3B local en CPU:** aunque logra redactar resúmenes coherentes (y en `par_13` alcanzó 25/25 citas válidas), en el conjunto completo cae a 57,6 % de citas válidas, introduce 26 skills fuera del diagnóstico y tarda ~3,3 min por par.
-3. **Valor del validador y del fallback:** el validador detecta automáticamente cada cita inventada o skill fuera del diagnóstico, y el fallback degradó limpiamente a la plantilla en los 2 pares que superaron el timeout de 240 s sin interrumpir el análisis.
-4. **Conclusión honesta:** con un modelo 3B en CPU, la plantilla determinista sigue siendo superior en fidelidad y velocidad; el LLM solo conviene como capa explicativa opcional (o con un modelo más grande) siempre protegido por validación de citas y fallback.
+2. **Trade-off medido (local 3B vs. remoto 20B):** el modelo 3B local en CPU garantiza 100 % privacidad offline y sin límites de cuota, pero cae a 57,6 % de citas válidas, inventa 26 skills y tarda ~3,3 min/par. El modelo remoto 20B (con anonimización obligatoria de PII) sube a **100 % de citas válidas**, **0 skills inventadas** y **2,9 s de latencia**, pero depende de internet y de cuotas por minuto del plan gratuito.
+3. **Valor del validador y del fallback:** en ambos modos, el validador detecta automáticamente cada cita o skill no respaldada, y el fallback degradó limpiamente a la plantilla ante timeouts (Ollama) y rate limits (Groq) sin interrumpir nunca el análisis.
+4. **Selector multi-proveedor:** la demo web permite elegir en vivo entre **Groq**, **Gemini**, **Ollama local** y **Plantilla**, conservando cada informe en su propia pestaña para compararlos lado a lado.
 
 > **Nota sobre el techo de la métrica:** la plantilla determinista alcanza 100 % en citas válidas por construcción (solo emite frases con citas extraídas por código). Por eso, la comparación se complementa con una **rúbrica de utilidad** (claridad, explicación del porqué, accionabilidad y fidelidad) para evaluar si el LLM aporta valor real de redacción sin perder respaldo.
 

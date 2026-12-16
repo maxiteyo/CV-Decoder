@@ -18,19 +18,29 @@ const props = defineProps({
 
 const INFORME_URL = import.meta.env.VITE_INFORME_URL || '/api/v1/informe'
 
+const PROVEEDORES = [
+  { id: 'groq', label: 'Groq (remoto rápido · anonimizado)', modo: 'llm', proveedor: 'groq' },
+  { id: 'gemini', label: 'Gemini (remoto · anonimizado)', modo: 'llm', proveedor: 'gemini' },
+  { id: 'ollama', label: 'Ollama (local · 100 % offline)', modo: 'llm', proveedor: 'ollama' },
+  { id: 'plantilla', label: 'Plantilla (sin LLM · instantáneo)', modo: 'plantilla', proveedor: 'default' }
+]
+
+const proveedorElegido = ref('groq')
 const cargando = ref(false)
-const modoCargando = ref(null)
+const proveedorCargando = ref(null)
 const segundos = ref(0)
 const error = ref(null)
 
-// Caché por pestaña para no perder un informe ya generado al cambiar de vista
+// Caché por pestaña para comparar proveedores sin volver a generar
 const cache = ref({
-  llm: null,
+  groq: null,
+  gemini: null,
+  ollama: null,
   plantilla: null,
   ejemplo_llm: {
     informe: ejemploPregenerado.llm.informe,
     validacion: ejemploPregenerado.llm.validacion,
-    etiqueta: 'Ejemplo pre-generado (LLM)'
+    etiqueta: 'Ejemplo pre-generado (Ollama local)'
   },
   ejemplo_plantilla: {
     informe: ejemploPregenerado.plantilla.informe,
@@ -45,9 +55,11 @@ let timerId = null
 watch(
   () => [props.archivo, props.oferta],
   () => {
-    cache.value.llm = null
+    cache.value.groq = null
+    cache.value.gemini = null
+    cache.value.ollama = null
     cache.value.plantilla = null
-    if (vistaActiva.value === 'llm' || vistaActiva.value === 'plantilla') {
+    if (['groq', 'gemini', 'ollama', 'plantilla'].includes(vistaActiva.value)) {
       vistaActiva.value = null
     }
   }
@@ -87,8 +99,10 @@ const textoMotivoDegradacion = computed(() => {
   const m = meta.value?.motivo_degradacion
   if (!m) return ''
   const mapa = {
-    timeout: 'el LLM superó el tiempo límite (7 min en CPU)',
-    sin_conexion: 'Ollama no estaba iniciado en localhost:11434',
+    timeout: 'el LLM superó el tiempo límite',
+    sin_conexion: 'no se pudo conectar con el proveedor configurado',
+    error_http: 'el proveedor remoto devolvió un error HTTP o límite de cuota',
+    falta_api_key: 'falta configurar la API key en .env',
     json_invalido: 'el modelo devolvió un JSON incompleto',
     esquema_invalido: 'la salida del modelo no cumplió el esquema esperado'
   }
@@ -97,20 +111,23 @@ const textoMotivoDegradacion = computed(() => {
 
 const pestanasDisponibles = computed(() => {
   const lista = []
-  if (cache.value.llm) lista.push({ id: 'llm', label: 'Tu CV · LLM local' })
+  if (cache.value.groq) lista.push({ id: 'groq', label: 'Tu CV · Groq' })
+  if (cache.value.gemini) lista.push({ id: 'gemini', label: 'Tu CV · Gemini' })
+  if (cache.value.ollama) lista.push({ id: 'ollama', label: 'Tu CV · Ollama' })
   if (cache.value.plantilla) lista.push({ id: 'plantilla', label: 'Tu CV · Plantilla' })
   lista.push({ id: 'ejemplo_llm', label: 'Ejemplo pre-generado (LLM)' })
   lista.push({ id: 'ejemplo_plantilla', label: 'Ejemplo pre-generado (Plantilla)' })
   return lista
 })
 
-async function generarEnVivo(modo) {
+async function generarEnVivo() {
   if (!props.archivo || !props.oferta) {
     error.value = 'No hay un CV y oferta cargados para generar el informe en vivo.'
     return
   }
+  const opcion = PROVEEDORES.find(p => p.id === proveedorElegido.value) || PROVEEDORES[0]
   cargando.value = true
-  modoCargando.value = modo
+  proveedorCargando.value = opcion
   error.value = null
   iniciarTimer()
 
@@ -118,7 +135,8 @@ async function generarEnVivo(modo) {
     const formData = new FormData()
     formData.append('cv', props.archivo)
     formData.append('oferta', props.oferta)
-    formData.append('modo', modo)
+    formData.append('modo', opcion.modo)
+    formData.append('proveedor', opcion.proveedor)
 
     const resp = await fetch(INFORME_URL, {
       method: 'POST',
@@ -128,18 +146,18 @@ async function generarEnVivo(modo) {
     if (!resp.ok) {
       throw new Error(data?.error?.mensaje || data?.detail || `Error ${resp.status}`)
     }
-    cache.value[modo] = {
+    cache.value[opcion.id] = {
       informe: data.informe,
       validacion: data.validacion,
-      etiqueta: modo === 'llm' ? 'Tu CV · LLM local' : 'Tu CV · Plantilla sin LLM'
+      etiqueta: `Tu CV · ${opcion.label}`
     }
-    vistaActiva.value = modo
+    vistaActiva.value = opcion.id
   } catch (err) {
     error.value = err.message
   } finally {
     detenerTimer()
     cargando.value = false
-    modoCargando.value = null
+    proveedorCargando.value = null
   }
 }
 </script>
@@ -158,19 +176,26 @@ async function generarEnVivo(modo) {
       </div>
 
       <div class="informe-actions">
+        <select
+          v-model="proveedorElegido"
+          class="informe-select"
+          :disabled="cargando"
+          aria-label="Seleccionar motor del informe"
+        >
+          <option
+            v-for="p in PROVEEDORES"
+            :key="p.id"
+            :value="p.id"
+          >
+            {{ p.label }}
+          </option>
+        </select>
         <AppButton
           variant="primary"
           :disabled="cargando || !archivo"
-          @click="generarEnVivo('llm')"
+          @click="generarEnVivo"
         >
-          {{ cache.llm ? 'Regenerar con LLM' : 'Generar con LLM (Ollama)' }}
-        </AppButton>
-        <AppButton
-          variant="secondary"
-          :disabled="cargando || !archivo"
-          @click="generarEnVivo('plantilla')"
-        >
-          {{ cache.plantilla ? 'Regenerar Plantilla' : 'Generar con Plantilla (instantáneo)' }}
+          {{ cache[proveedorElegido] ? 'Regenerar informe' : 'Generar informe' }}
         </AppButton>
       </div>
     </div>
@@ -187,16 +212,13 @@ async function generarEnVivo(modo) {
       />
       <div>
         <p class="loading-title">
-          {{ modoCargando === 'llm'
-            ? 'Generando informe con Ollama local...'
-            : 'Generando informe determinista...' }}
+          Generando informe con {{ proveedorCargando?.label }}...
           <span class="loading-timer">{{ tiempoFormateado }}</span>
         </p>
-        <p
-          v-if="modoCargando === 'llm'"
-          class="loading-hint"
-        >
-          En CPU puede tardar entre 2 y 7 minutos según el largo del CV. Si supera el límite, se muestra la plantilla automáticamente.
+        <p class="loading-hint">
+          {{ proveedorCargando?.id === 'ollama'
+            ? 'En CPU local puede tardar varios minutos. Si supera el límite, se muestra la plantilla automáticamente.'
+            : 'Los proveedores remotos anonimizan los datos personales (PII) antes de enviar el texto.' }}
         </p>
       </div>
     </div>
@@ -366,7 +388,7 @@ async function generarEnVivo(modo) {
       v-else-if="!cargando"
       class="informe-empty"
     >
-      Elegí una pestaña de arriba para ver un ejemplo pre-generado al instante, o generá el informe en vivo para el CV que acabás de analizar.
+      Elegí un motor arriba y tocá «Generar informe», o abrí un ejemplo pre-generado en las pestañas.
     </p>
   </AppCard>
 </template>
@@ -385,7 +407,7 @@ async function generarEnVivo(modo) {
 }
 
 .informe-heading {
-  max-width: 560px;
+  max-width: 540px;
 }
 
 .informe-eyebrow {
@@ -416,6 +438,15 @@ async function generarEnVivo(modo) {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+
+.informe-select {
+  padding: 9px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-input-border);
+  background: var(--color-surface-input);
+  color: var(--color-text);
+  font-size: 0.875rem;
 }
 
 .informe-loading {
