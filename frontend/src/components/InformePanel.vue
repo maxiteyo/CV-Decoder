@@ -20,7 +20,6 @@ const INFORME_URL = import.meta.env.VITE_INFORME_URL || '/api/v1/informe'
 
 const PROVEEDORES = [
   { id: 'groq', label: 'Groq (remoto rápido · anonimizado)', modo: 'llm', proveedor: 'groq' },
-  { id: 'gemini', label: 'Gemini (remoto · anonimizado)', modo: 'llm', proveedor: 'gemini' },
   { id: 'ollama', label: 'Ollama (local · 100 % offline)', modo: 'llm', proveedor: 'ollama' },
   { id: 'plantilla', label: 'Plantilla (sin LLM · instantáneo)', modo: 'plantilla', proveedor: 'default' }
 ]
@@ -51,6 +50,7 @@ const cache = ref({
 
 const vistaActiva = ref(null)
 let timerId = null
+let abortController = null
 
 watch(
   () => [props.archivo, props.oferta],
@@ -66,8 +66,16 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  cancelarGeneracion()
   detenerTimer()
 })
+
+function cancelarGeneracion() {
+  if (abortController) {
+    abortController.abort()
+    abortController = null
+  }
+}
 
 function iniciarTimer() {
   detenerTimer()
@@ -132,6 +140,7 @@ async function generarEnVivo() {
   iniciarTimer()
 
   try {
+    abortController = new AbortController()
     const formData = new FormData()
     formData.append('cv', props.archivo)
     formData.append('oferta', props.oferta)
@@ -140,7 +149,8 @@ async function generarEnVivo() {
 
     const resp = await fetch(INFORME_URL, {
       method: 'POST',
-      body: formData
+      body: formData,
+      signal: abortController.signal
     })
     const data = await resp.json()
     if (!resp.ok) {
@@ -153,8 +163,11 @@ async function generarEnVivo() {
     }
     vistaActiva.value = opcion.id
   } catch (err) {
-    error.value = err.message
+    if (err.name !== 'AbortError') {
+      error.value = err.message
+    }
   } finally {
+    abortController = null
     detenerTimer()
     cargando.value = false
     proveedorCargando.value = null
@@ -210,17 +223,23 @@ async function generarEnVivo() {
         class="spinner"
         aria-hidden="true"
       />
-      <div>
+      <div class="loading-content">
         <p class="loading-title">
           Generando informe con {{ proveedorCargando?.label }}...
           <span class="loading-timer">{{ tiempoFormateado }}</span>
         </p>
         <p class="loading-hint">
           {{ proveedorCargando?.id === 'ollama'
-            ? 'En CPU local puede tardar varios minutos. Si supera el límite, se muestra la plantilla automáticamente.'
+            ? 'En CPU local puede tardar varios minutos. Podés cancelar en cualquier momento.'
             : 'Los proveedores remotos anonimizan los datos personales (PII) antes de enviar el texto.' }}
         </p>
       </div>
+      <AppButton
+        variant="secondary"
+        @click="cancelarGeneracion"
+      >
+        Cancelar
+      </AppButton>
     </div>
 
     <p
@@ -475,6 +494,10 @@ async function generarEnVivo() {
   to {
     transform: rotate(360deg);
   }
+}
+
+.loading-content {
+  flex: 1;
 }
 
 .loading-title {

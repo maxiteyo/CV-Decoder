@@ -218,7 +218,7 @@ def proveedor_por_nombre(nombre: str) -> ProveedorInforme:
         return OllamaProveedor(
             modelo=os.getenv("OLLAMA_MODELO", MODELO_POR_DEFECTO),
             base_url=os.getenv("OLLAMA_BASE_URL", BASE_URL_POR_DEFECTO),
-            timeout=float(os.getenv("INFORME_TIMEOUT", str(TIMEOUT_POR_DEFECTO))),
+            timeout=float(os.getenv("OLLAMA_TIMEOUT", str(TIMEOUT_POR_DEFECTO))),
         )
     if clave == "groq":
         api_key = os.getenv("GROQ_API_KEY", "").strip()
