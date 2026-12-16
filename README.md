@@ -15,8 +15,16 @@
 
 ---
 
+> **Mejora individual — Informe explicativo con citas verificables (`feat/informe-llm`):**
+> Esta rama agrega sobre el MVP un informe en lenguaje natural con citas literales del CV y la oferta (**sin modificar el scoring determinista**), evaluado sobre 15 pares congelados y 4 casos adversariales.
+> - **Informe técnico y resultados (3 columnas: Plantilla vs. Ollama 3B vs. Groq 20B):** [`docs/informe/mejora-llm.md`](docs/informe/mejora-llm.md)
+> - **Cómo levantar y reproducir paso a paso:** [ver sección Mejora con LLM](#mejora-informe-explicativo-con-llm-rama-feat-informe-llm)
+
+---
+
 ## Tabla de contenidos
 
+- [Mejora: informe explicativo con LLM](#mejora-informe-explicativo-con-llm-rama-feat-informe-llm)
 - [Demo](#demo)
 - [Sobre el proyecto](#sobre-el-proyecto)
   - [Contexto académico](#contexto-académico)
@@ -505,8 +513,10 @@ uv run python scripts/eval_informe.py --modo llm
 uv run python scripts/eval_robustez.py --modo plantilla
 uv run python scripts/eval_robustez.py --modo llm
 
-# 6. Probar el endpoint en local (Swagger: http://localhost:8000/docs -> POST /api/v1/informe)
+# 6. Probar la demo web y el endpoint en local
+#    - Demo web (con selector Groq / Ollama / Plantilla y ejemplo pre-generado): http://localhost:8000/demo/
+#    - Swagger (POST /api/v1/informe): http://localhost:8000/docs
 uv run python scripts/serve_demo.py --no-reload
 ```
 
-> Si Ollama no está disponible o falla el esquema JSON, `POST /api/v1/informe` degrada automáticamente a la plantilla determinista (`degradado: true`) y devuelve el diagnóstico intacto.
+> **Proveedores soportados:** por defecto usa **Ollama local** (100 % offline y privado). También soporta proveedores remotos compatibles con OpenAI (**Groq** / **Gemini**) configurando `GROQ_API_KEY` o `INFORME_API_KEY` en `.env` (ignorado por Git), con **anonimización automática de PII** (`src/informe/privacidad.py`). Si el proveedor falla o vence el timeout, `POST /api/v1/informe` degrada automáticamente a la plantilla determinista (`degradado: true`) y devuelve el diagnóstico intacto.
