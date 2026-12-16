@@ -13,6 +13,7 @@ import socket
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Protocol
 
 from src.informe.prompt import Prompt
@@ -52,7 +53,11 @@ def _post_json(url: str, cuerpo: dict, cabeceras: dict, timeout: float) -> dict:
     pedido = urllib.request.Request(
         url,
         data=datos,
-        headers={"Content-Type": "application/json", **cabeceras},
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "cv-decoder/0.1",
+            **cabeceras,
+        },
         method="POST",
     )
     try:
@@ -160,8 +165,27 @@ class OpenAICompatibleProveedor:
         )
 
 
+def _cargar_env_local() -> None:
+    """Carga variables de `.env` en la raíz del repo sin pisar el entorno actual."""
+    if "PYTEST_CURRENT_TEST" in os.environ:
+        return
+    ruta = Path(__file__).resolve().parents[2] / ".env"
+    if not ruta.is_file():
+        return
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        limpia = linea.strip()
+        if not limpia or limpia.startswith("#") or "=" not in limpia:
+            continue
+        clave, valor = limpia.split("=", 1)
+        clave = clave.strip()
+        valor = valor.strip().strip('"').strip("'")
+        if clave:
+            os.environ.setdefault(clave, valor)
+
+
 def proveedor_desde_entorno() -> ProveedorInforme:
     """Lee la configuración de variables de entorno (ver `.env.example`)."""
+    _cargar_env_local()
     tipo = os.getenv("INFORME_PROVEEDOR", "ollama").strip().lower()
     timeout = float(os.getenv("INFORME_TIMEOUT", str(TIMEOUT_POR_DEFECTO)))
     if tipo == "ollama":
