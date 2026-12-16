@@ -11,6 +11,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 MotorSimilitud = Literal["tfidf", "embeddings", "embeddings_fragmentos"]
+Scorer = Literal["heuristico", "ridge"]
 
 EJEMPLO_RESPUESTA = {
     "puntaje_global": 25.0,
@@ -49,6 +50,7 @@ EJEMPLO_RESPUESTA = {
         "paginas": 1,
         "palabras": 418,
         "motor_similitud": "tfidf",
+        "scorer": "ridge",
         "tiempo_ms": 512,
     },
     "dimensiones": {
@@ -173,6 +175,10 @@ class MetadatosOut(BaseModel):
     paginas: int = Field(ge=0, description="Páginas con estructura legible")
     palabras: int = Field(ge=0, description="Palabras extraídas del PDF")
     motor_similitud: str = Field(description="Motor que se usó finalmente")
+    scorer: Scorer = Field(
+        default="ridge",
+        description="Puntaje de match usado: ridge (meta-modelo) o heuristico",
+    )
     tiempo_ms: int = Field(ge=0, description="Lectura del PDF + diagnóstico, en milisegundos")
 
 

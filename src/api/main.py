@@ -30,9 +30,15 @@ from src.api.schemas import (
     ErrorOut,
     MotorSimilitud,
     SaludOut,
+    Scorer,
 )
-from src.core.diagnostico import analizar
+from src.core.diagnostico import analizar, nivel_match
 from src.core.nlp_engine import MODELO_ENTIDADES, get_nlp, get_skill_matcher
+from src.models.learned_scorer import (
+    RUTA_MODELO_RIDGE,
+    get_meta_modelo_ridge,
+    predecir_meta,
+)
 from src.models.similarity import get_similarity_model
 from src.parsing.pdf_reader import read_pdf
 from src.parsing.quality import is_parseable, text_quality
@@ -87,10 +93,16 @@ async def lifespan(app: FastAPI):
             f"No se encontró el modelo de entidades en {ruta_modelo}. "
             "Entrenalo con: .venv/bin/python scripts/train_ner.py (ver README)."
         )
+    if not RUTA_MODELO_RIDGE.exists():
+        raise RuntimeError(
+            f"No se encontró el meta-modelo Ridge en {RUTA_MODELO_RIDGE}. "
+            "Entrenalo con: uv run python scripts/train_meta_scorer.py."
+        )
 
     get_nlp()
     get_skill_matcher()
     modelo = get_similarity_model("tfidf")
+    get_meta_modelo_ridge()
     # Primeras llamadas "en frío": spaCy compila y scikit-learn se importa
     # (varios segundos). Se hacen acá para que la primera consulta real no las pague.
     get_nlp()("warm up")
@@ -160,7 +172,7 @@ async def manejar_error_inesperado(request: Request, exc: Exception) -> JSONResp
     )
 
 
-def _procesar_pdf(ruta: Path, oferta: str, motor: str) -> tuple[dict, dict]:
+def _procesar_pdf(ruta: Path, oferta: str, motor: str, scorer: str) -> tuple[dict, dict]:
     """Parte pesada (bloqueante) del endpoint: leer el PDF y diagnosticarlo.
 
     Se ejecuta en un hilo aparte para no bloquear el bucle de la API mientras
@@ -191,6 +203,16 @@ def _procesar_pdf(ruta: Path, oferta: str, motor: str) -> tuple[dict, dict]:
         )
 
     resultado = analizar(leido["texto"], oferta, motor_similitud=motor)
+    if scorer == "ridge":
+        puntaje_meta = predecir_meta(
+            get_meta_modelo_ridge(),
+            leido["texto"],
+            oferta,
+            diagnostico=resultado,
+        )
+        resultado["puntaje_match"] = puntaje_meta
+        resultado["puntaje_global"] = puntaje_meta
+        resultado["nivel_match"] = nivel_match(puntaje_meta)
     return leido, resultado
 
 
@@ -204,7 +226,9 @@ def _procesar_pdf(ruta: Path, oferta: str, motor: str) -> tuple[dict, dict]:
         "Recibe el PDF del CV y el texto de la oferta (multipart/form-data). "
         "El PDF no se guarda: se procesa en un archivo temporal y se borra.\n\n"
         "El motor oficial es `tfidf`. Los otros dos (`embeddings` y "
-        "`embeddings_fragmentos`) se ofrecen para comparar y tardan más."
+        "`embeddings_fragmentos`) se ofrecen para comparar y tardan más.\n\n"
+        "El scorer por defecto es `ridge` (meta-modelo supervisado de 8 features "
+        "TF-IDF); con `heuristico` se usa el puntaje_match de reglas y calibración."
     ),
 )
 async def analyze_cv(
@@ -214,6 +238,13 @@ async def analyze_cv(
         MotorSimilitud,
         Form(description="Motor de similitud; el oficial y más rápido es 'tfidf'"),
     ] = "tfidf",
+    scorer: Annotated[
+        Scorer,
+        Form(description=(
+            "Puntaje de match: 'ridge' (meta-modelo supervisado, por defecto) "
+            "o 'heuristico' (reglas y calibración actuales)"
+        )),
+    ] = "ridge",
 ) -> DiagnosticoOut:
     inicio = time.perf_counter()
     # Algunos clientes mandan la ruta completa; se guarda solo el nombre.
@@ -274,7 +305,7 @@ async def analyze_cv(
     try:
         with temporal:
             temporal.write(contenido)
-        leido, resultado = await run_in_threadpool(_procesar_pdf, ruta, oferta, motor)
+        leido, resultado = await run_in_threadpool(_procesar_pdf, ruta, oferta, motor, scorer)
     finally:
         ruta.unlink(missing_ok=True)
 
@@ -292,6 +323,7 @@ async def analyze_cv(
             "paginas": len(leido["paginas"]),
             "palabras": len(leido["texto"].split()),
             "motor_similitud": resultado["dimensiones"]["similitud"]["motor"],
+            "scorer": scorer,
             "tiempo_ms": int((time.perf_counter() - inicio) * 1000),
         },
         "dimensiones": resultado["dimensiones"],

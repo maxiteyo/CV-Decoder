@@ -21,7 +21,9 @@ from fpdf import FPDF
 from PIL import Image, ImageDraw
 
 from src.api.main import MAX_CARACTERES_OFERTA, MAX_PDF_BYTES, app
-from src.core.diagnostico import PESOS_POR_DEFECTO
+from src.core.diagnostico import PESOS_POR_DEFECTO, analizar, nivel_match
+from src.models.learned_scorer import get_meta_modelo_ridge, predecir_meta
+from src.parsing.pdf_reader import read_pdf
 
 URL = "/api/v1/analyze-cv"
 
@@ -119,7 +121,7 @@ def test_diagnostico_completo(client, tmp_path):
         respuesta = client.post(
             URL,
             files={"cv": ("cv.pdf", archivo, "application/pdf")},
-            data={"oferta": OFERTA},
+            data={"oferta": OFERTA, "scorer": "heuristico"},
         )
 
     assert respuesta.status_code == 200, respuesta.text
@@ -145,6 +147,7 @@ def test_diagnostico_completo(client, tmp_path):
     assert cuerpo["metadatos"]["paginas"] >= 1
     assert cuerpo["metadatos"]["palabras"] >= 20
     assert cuerpo["metadatos"]["motor_similitud"] == "tfidf"
+    assert cuerpo["metadatos"]["scorer"] == "heuristico"
     assert cuerpo["metadatos"]["tiempo_ms"] >= 0
     assert set(cuerpo["seniority"]) == {
         "anos_cv",
@@ -192,6 +195,44 @@ def test_diagnostico_completo(client, tmp_path):
     if cap is not None:
         esperado = min(esperado, cap)
     assert cuerpo["puntaje_global"] == pytest.approx(esperado, abs=0.11)
+
+
+def test_diagnostico_por_defecto_usa_ridge(client, tmp_path):
+    pdf = _pdf_con_texto(tmp_path / "cv.pdf")
+    with open(pdf, "rb") as archivo:
+        respuesta = client.post(
+            URL,
+            files={"cv": ("cv.pdf", archivo, "application/pdf")},
+            data={"oferta": OFERTA},
+        )
+
+    assert respuesta.status_code == 200, respuesta.text
+    cuerpo = respuesta.json()
+    assert cuerpo["metadatos"]["scorer"] == "ridge"
+    assert cuerpo["puntaje_global"] == cuerpo["puntaje_match"]
+    assert cuerpo["nivel_match"] == nivel_match(cuerpo["puntaje_match"])
+
+    leido = read_pdf(pdf)
+    diagnostico = analizar(leido["texto"], OFERTA)
+    esperado = predecir_meta(
+        get_meta_modelo_ridge(),
+        leido["texto"],
+        OFERTA,
+        diagnostico=diagnostico,
+    )
+    assert cuerpo["puntaje_match"] == esperado
+
+
+def test_scorer_invalido(client, tmp_path):
+    pdf = _pdf_con_texto(tmp_path / "cv.pdf")
+    with open(pdf, "rb") as archivo:
+        respuesta = client.post(
+            URL,
+            files={"cv": ("cv.pdf", archivo, "application/pdf")},
+            data={"oferta": OFERTA, "scorer": "inventado"},
+        )
+    assert respuesta.status_code == 422
+    assert _error(respuesta)["codigo"] == "VALIDACION"
 
 
 def test_no_deja_archivos_temporales(client, tmp_path):
