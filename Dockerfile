@@ -49,6 +49,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8000/health >/dev/null || exit 1
 
-# Los modelos (NER + meta-modelo Ridge) y los datos no se versionan: se montan
-# como volúmenes desde el host (ver docker-compose.yml y README.md).
+# El NER (~12 MB), los datos reales y los reportes no se versionan. El
+# meta-modelo Ridge/árbol sí se versiona en `models/`; el NER se descarga con
+# `scripts/download_model.py` y ambos se montan desde el host (ver compose).
 CMD ["python", "scripts/serve_demo.py", "--host", "0.0.0.0", "--port", "8000"]

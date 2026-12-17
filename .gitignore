@@ -15,9 +15,14 @@ data/benchmarks/*
 !data/benchmarks/.gitkeep
 
 # --- Modelos entrenados y artefactos ---
+# El NER (~12 MB), los reportes y los modelos de entrenamiento pesados no se
+# versionan. El meta-modelo Ridge y el árbol son chicos y se versionan para que
+# la API/Docker arranque en un clon limpio sin depender de los datos locales.
 models/*
 !models/.gitkeep
 !models/README.md
+!models/meta_scorer_ridge.joblib
+!models/meta_scorer_arbol.joblib
 
 # --- Entornos virtuales ---
 .venv/

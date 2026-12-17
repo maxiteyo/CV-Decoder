@@ -305,7 +305,7 @@ La ablación muestra que apagar el NER baja el ATS medio **8,12 puntos** en el t
 │   ├── processed/           # Datos procesados (no versionados)
 │   ├── benchmarks/          # PDFs y planillas reales (no versionados)
 │   └── benchmarks_sample/   # Set sintético versionado (sin PII)
-├── models/                  # Modelos entrenados (no versionados; ver README)
+├── models/                  # NER no versionado; meta-modelo versionado (ver README)
 └── docs/
     ├── index.html           # Demo estática para GitHub Pages
     ├── assets/style.css
@@ -334,7 +334,11 @@ La ablación muestra que apagar el NER baja el ATS medio **8,12 puntos** en el t
 docker compose up --build
 ```
 
-Luego abrí <http://localhost:8000/demo/>, <http://localhost:8000/docs> y <http://localhost:8000/health>. El contenedor monta `./models` y `./data` desde el host; los modelos deben existir antes de iniciar.
+Luego abrí <http://localhost:8000/demo/>, <http://localhost:8000/docs> y <http://localhost:8000/health>. El contenedor monta `./models` y `./data` desde el host. En un clon limpio, el meta-modelo ya viene versionado, pero antes de iniciar hay que descargar el NER:
+
+```bash
+uv run python scripts/download_model.py
+```
 
 **Instalación local.** La forma rápida, desde un clon limpio:
 

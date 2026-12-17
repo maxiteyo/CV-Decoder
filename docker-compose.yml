@@ -9,8 +9,8 @@ services:
     environment:
       TESSERACT_CMD: /usr/bin/tesseract
     volumes:
-      # Se montan porque los modelos y los datos reales no se versionan en Git.
-      # El directorio de modelos queda escribible para guardar reportes de evaluación.
+      # El meta-modelo se versiona; el NER descargado y los datos reales quedan
+      # en el host. Se montan para incluirlos y guardar reportes de evaluación.
       - ./models:/app/models
       - ./data:/app/data:ro
     healthcheck:

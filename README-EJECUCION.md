@@ -71,14 +71,14 @@ Ridge alpha=10.0
 
 Archivos generados:
 
-- `models/meta_scorer_ridge.joblib`
-- `models/meta_scorer_arbol.joblib`
-- `models/meta_scorer_train_report.json`
-- `data/processed/meta_scorer_train_features.csv`
+- `models/meta_scorer_ridge.joblib` (versionado)
+- `models/meta_scorer_arbol.joblib` (versionado)
+- `models/meta_scorer_train_report.json` (local, ignorado)
 
 Estas métricas son de **validación cruzada sobre entrenamiento**, no del test
-final. El `.joblib` no se versiona: se regenera con este comando. No reentrenes
-después de correr la evaluación final, porque cambiaría el modelo evaluado.
+final. Los dos `.joblib` se versionan para que la API/Docker arranque en un clon
+limpio; el reporte de entrenamiento queda local. No reentrenes después de correr
+la evaluación final, porque cambiaría el modelo evaluado.
 
 ## 2. Levantar la API y probar `scorer`
 

@@ -4,6 +4,10 @@
 **Rama:** `mejoras-suppia`
 **Estado:** A1–A4 cerrados; evaluación final ejecutada una sola vez.
 **Reporte local:** `models/meta_scorer_eval_report.json` (ignorado por Git).
+**Modelos versionados:** `models/meta_scorer_ridge.joblib` (SHA-256
+`cdc5159117f03e0c61c847f28c524e0b03664fa763a575bcaed83201eb000a8d`) y
+`models/meta_scorer_arbol.joblib` (SHA-256
+`5afc20f710370e860217a650e57939693a542bcc04c7ed218ca5fad7e8d685db`).
 **Test final:** `data/benchmarks/test_final.csv` (ignorado por Git por contener CVs reales).
 **SHA-256 del test final:** `5ac74911b663110e86f692d15e87d615a585359fbef9c83894303a5860c43fa5`
 

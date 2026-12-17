@@ -22,6 +22,10 @@ cambios incompatibles suben el número del medio.
   `test_final.csv` (`scripts/eval_meta_scorer.py`).
 - Parámetro `scorer: "heuristico" | "ridge"` en `POST /api/v1/analyze-cv` y
   documentación del protocolo de bloqueo de datos.
+- Artefactos `models/meta_scorer_ridge.joblib` y
+  `models/meta_scorer_arbol.joblib` versionados para que la API/Docker arranque
+  en un clon limpio; el NER sigue descargándose del release y los reportes
+  quedan locales.
 - Test final congelado: 27 pares (20 limpios + 7 adversarios), 12 CVs y 4
   ofertas, con calificación ciega; SHA-256
   `5ac74911b663110e86f692d15e87d615a585359fbef9c83894303a5860c43fa5`.
