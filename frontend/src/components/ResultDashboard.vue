@@ -23,6 +23,15 @@ const puntaje = computed(() => Number(d.value?.puntaje_match) || 0)
 const tono = computed(() => (puntaje.value >= 70 ? 'success' : puntaje.value >= 40 ? 'warning' : 'danger'))
 const nivelVisual = computed(() => (puntaje.value >= 70 ? 'alto' : puntaje.value >= 40 ? 'medio' : 'bajo'))
 const badgeLabel = computed(() => `Match ${nivelVisual.value}`)
+const scorer = computed(() => d.value?.metadatos?.scorer || 'no informado')
+const capMatch = computed(() => d.value?.requisitos?.cap_match)
+const alertas = computed(() => d.value?.alertas || [])
+const tieneKeywordStuffing = computed(() => alertas.value.includes('POSIBLE_KEYWORD_STUFFING'))
+const superaCap = computed(() => (
+  capMatch.value !== null &&
+  capMatch.value !== undefined &&
+  puntaje.value > Number(capMatch.value) + 0.05
+))
 
 const faltantesObligatorios = computed(() => d.value?.requisitos?.obligatorios_faltantes || [])
 const faltantesDeseables = computed(() => d.value?.requisitos?.deseables_faltantes || [])
@@ -238,6 +247,27 @@ onBeforeUnmount(() => document.removeEventListener('click', cerrarMenuFuera))
               {{ causa }}
             </p>
 
+            <p class="score-meta">
+              Scorer: <strong>{{ scorer }}</strong>
+            </p>
+
+            <div
+              v-if="tieneKeywordStuffing || superaCap"
+              class="score-warning"
+              role="status"
+            >
+              <strong>Advertencia</strong>
+              <p v-if="superaCap">
+                El puntaje ({{ puntaje }}) supera el tope por requisitos
+                faltantes ({{ capMatch }}). El diagnóstico no es consistente;
+                revisá los requisitos o usá el scorer heurístico.
+              </p>
+              <p v-if="tieneKeywordStuffing">
+                Se detectaron habilidades de la oferta solo en la lista de
+                skills, sin evidencia en experiencia o proyectos.
+              </p>
+            </div>
+
             <div class="next-step">
               <span class="next-step-label">Qué hacer ahora</span>
               <p>{{ accion }}</p>
@@ -366,6 +396,40 @@ onBeforeUnmount(() => document.removeEventListener('click', cerrarMenuFuera))
   color: var(--color-text-soft);
   font-size: 15px;
   line-height: 1.6;
+}
+
+.score-meta {
+  margin: 10px 0 0;
+  color: var(--color-text-soft);
+  font-size: 13px;
+}
+
+.score-meta strong {
+  color: var(--color-text);
+}
+
+.score-warning {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-warning);
+  border-radius: 12px;
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.score-warning strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.score-warning p {
+  margin: 0;
+}
+
+.score-warning p + p {
+  margin-top: 6px;
 }
 
 .next-step {

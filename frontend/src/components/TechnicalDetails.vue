@@ -63,6 +63,7 @@ const metadatosItems = computed(() => [
   item('Páginas', metadatos.value.paginas),
   item('Palabras', metadatos.value.palabras),
   item('Motor de similitud', metadatos.value.motor_similitud),
+  item('Scorer', metadatos.value.scorer),
   item('Tiempo de procesamiento', metadatos.value.tiempo_ms, metadatos.value.tiempo_ms != null ? `${metadatos.value.tiempo_ms} ms` : null),
   item('Secciones detectadas', requisitos.value.secciones_detectadas)
 ])

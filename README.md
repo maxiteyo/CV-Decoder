@@ -52,7 +52,7 @@ El MVP devuelve un diagnóstico estructurado en JSON a partir de un CV en PDF y 
    ```
 2. Abrí <http://localhost:8000/demo/>; Swagger queda en <http://localhost:8000/docs> y el estado en <http://localhost:8000/health>.
 3. Subí `data/ejemplos/cv_ejemplo.pdf` (CV sintético, sin datos personales) y pegá el contenido de `data/ejemplos/oferta_ejemplo.txt` en el campo de la oferta. La interfaz pide al menos 50 palabras; el ejemplo tiene 134.
-4. Presioná **Analizar**. Con la versión actual deberías ver **ATS 100**, **match 100**, **5/7 requisitos obligatorios** y **0/3 deseables**. Es un par sintético del mismo perfil, pensado para verificar que el flujo funciona de punta a punta; no sirve para evaluar el modelo.
+4. Presioná **Analizar**. Deberías ver **ATS 100**, **match 100** con el scorer por defecto (`heuristico`), **5/7 requisitos obligatorios** y **0/3 deseables**. Es un par sintético del mismo perfil, pensado para verificar que el flujo funciona de punta a punta; no sirve para evaluar el modelo. En la API, `scorer=ridge` da match 59.9 (opción experimental).
 
 Los modelos y datos locales se montan como volúmenes desde el host; si faltan, ver [Instalación](#instalación) y [Datos y modelo](#datos-y-modelo).
 
@@ -78,7 +78,7 @@ Los modelos y datos locales se montan como volúmenes desde el host; si faltan, 
    ```
 4. Abrí <http://localhost:8000/demo/> en el navegador.
 5. Subí `data/ejemplos/cv_ejemplo.pdf` (CV sintético, sin datos personales) y pegá el contenido de `data/ejemplos/oferta_ejemplo.txt` en el campo de la oferta. La interfaz pide al menos 50 palabras; el ejemplo tiene 134.
-6. Presioná **Analizar**. Con la versión actual deberías ver **ATS 100**, **match 100**, **5/7 requisitos obligatorios** y **0/3 deseables**. Es un par sintético del mismo perfil, pensado para verificar que el flujo funciona de punta a punta; no sirve para evaluar el modelo.
+6. Presioná **Analizar**. Deberías ver **ATS 100**, **match 100** con el scorer por defecto (`heuristico`), **5/7 requisitos obligatorios** y **0/3 deseables**. Es un par sintético del mismo perfil, pensado para verificar que el flujo funciona de punta a punta; no sirve para evaluar el modelo. En la API, `scorer=ridge` da match 59.9 (opción experimental).
 
 Si la página carga pero el análisis falla, revisá que la API siga corriendo en el puerto 8000. Si `/demo/` devuelve 404, falta el paso 2 (o en Docker, la build del frontend).
 

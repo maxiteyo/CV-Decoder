@@ -121,8 +121,9 @@ comparando Heurística actual vs. Ridge vs. Árbol/Random Forest:
   original sin palabras inyectadas.
 - Explicabilidad: exportar la tabla de coeficientes aprendidos por Ridge.
 - Integración en API: parámetro opcional
-  `scorer: Literal["heuristico", "ridge"] = "ridge"` en
-  `POST /api/v1/analyze-cv`.
+  `scorer: Literal["heuristico", "ridge"] = "heuristico"` en
+  `POST /api/v1/analyze-cv` (el default se ajustó tras A4 para que el cap por
+  requisitos faltantes aplique siempre).
 
 ### Entregable B: Pipeline de OCR como fallback + Docker (Prioridad 2)
 
@@ -202,10 +203,14 @@ Crear `src/parsing/ocr.py` e integrarlo en `src/parsing/quality.py`:
 ### Integración en la API
 
 `POST /api/v1/analyze-cv` acepta el campo de formulario opcional
-`scorer: "heuristico" | "ridge"`. El valor por defecto es `ridge`, que devuelve
-en `puntaje_match` y `puntaje_global` la predicción del meta-modelo y recalcula
-`nivel_match`. La respuesta conserva las dimensiones, requisitos y evidencia del
-diagnóstico heurístico, e informa el scorer usado en `metadatos.scorer`.
+`scorer: "heuristico" | "ridge"`. El valor por defecto es `heuristico`, que
+aplica reglas, calibración y el cap por requisitos faltantes. Con `ridge`
+(experimental), `puntaje_match` y `puntaje_global` toman la predicción del
+meta-modelo y se recalcula `nivel_match`, sin aplicar `cap_match`. La respuesta
+conserva las dimensiones, requisitos, evidencia y alertas del diagnóstico
+heurístico, e informa el scorer usado en `metadatos.scorer`. El frontend usa
+`heuristico` por defecto y muestra el scorer y las advertencias por keyword
+stuffing o por superar el cap.
 
 Para levantar la API hace falta el modelo entrenado
 (`models/meta_scorer_ridge.joblib`), generado por
@@ -230,8 +235,11 @@ limpios pero mejor robustez ante keyword stuffing (delta medio 10.34, mediana
 0). El resultado negativo de Ridge es válido y está documentado con sus
 coeficientes, importancias y límites en
 [`docs/informe/entregable-a-meta-modelo.md`](docs/informe/entregable-a-meta-modelo.md).
-El valor por defecto de la API sigue siendo `ridge`; revisar esa decisión queda
-como trabajo futuro para no cambiar el modelo después de la evaluación única.
+Tras A4 se cambió el valor por defecto de la API a `heuristico` para que el cap
+por requisitos faltantes aplique siempre; Ridge queda seleccionable como opción
+experimental. El caso que motivó el cambio está documentado en
+[`docs/informe/caso-limitacion-ridge.md`](docs/informe/caso-limitacion-ridge.md).
+No se reentrenó el modelo ni se repitió la evaluación.
 
 ### Entregable B
 

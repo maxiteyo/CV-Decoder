@@ -50,7 +50,7 @@ EJEMPLO_RESPUESTA = {
         "paginas": 1,
         "palabras": 418,
         "motor_similitud": "tfidf",
-        "scorer": "ridge",
+        "scorer": "heuristico",
         "tiempo_ms": 512,
     },
     "dimensiones": {
@@ -193,8 +193,8 @@ class MetadatosOut(BaseModel):
     palabras: int = Field(ge=0, description="Palabras extraídas del PDF")
     motor_similitud: str = Field(description="Motor que se usó finalmente")
     scorer: Scorer = Field(
-        default="ridge",
-        description="Puntaje de match usado: ridge (meta-modelo) o heuristico",
+        default="heuristico",
+        description="Puntaje de match usado: heuristico (default) o ridge (experimental)",
     )
     tiempo_ms: int = Field(ge=0, description="Lectura del PDF + diagnóstico, en milisegundos")
 

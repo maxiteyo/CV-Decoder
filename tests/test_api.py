@@ -116,13 +116,13 @@ def test_openapi_disponible(client):
 # --- Camino feliz ----------------------------------------------------------
 
 
-def test_diagnostico_completo(client, tmp_path):
+def test_diagnostico_completo_por_defecto(client, tmp_path):
     pdf = _pdf_con_texto(tmp_path / "cv.pdf")
     with open(pdf, "rb") as archivo:
         respuesta = client.post(
             URL,
             files={"cv": ("cv.pdf", archivo, "application/pdf")},
-            data={"oferta": OFERTA, "scorer": "heuristico"},
+            data={"oferta": OFERTA},
         )
 
     assert respuesta.status_code == 200, respuesta.text
@@ -201,13 +201,13 @@ def test_diagnostico_completo(client, tmp_path):
     assert cuerpo["puntaje_global"] == pytest.approx(esperado, abs=0.11)
 
 
-def test_diagnostico_por_defecto_usa_ridge(client, tmp_path):
+def test_scorer_ridge_opcional(client, tmp_path):
     pdf = _pdf_con_texto(tmp_path / "cv.pdf")
     with open(pdf, "rb") as archivo:
         respuesta = client.post(
             URL,
             files={"cv": ("cv.pdf", archivo, "application/pdf")},
-            data={"oferta": OFERTA},
+            data={"oferta": OFERTA, "scorer": "ridge"},
         )
 
     assert respuesta.status_code == 200, respuesta.text

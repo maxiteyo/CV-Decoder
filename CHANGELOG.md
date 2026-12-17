@@ -21,7 +21,12 @@ cambios incompatibles suben el número del medio.
   con `GroupKFold` (`scripts/train_meta_scorer.py`) y evaluación contra
   `test_final.csv` (`scripts/eval_meta_scorer.py`).
 - Parámetro `scorer: "heuristico" | "ridge"` en `POST /api/v1/analyze-cv` y
-  documentación del protocolo de bloqueo de datos.
+  documentación del protocolo de bloqueo de datos. Tras A4, el default quedó
+  en `heuristico` (con cap por requisitos faltantes) y Ridge como opción
+  experimental; el frontend muestra scorer, alertas y advertencia si el puntaje
+  supera `cap_match`.
+- Caso ilustrativo anonimizado de extrapolación de Ridge en
+  `docs/informe/caso-limitacion-ridge.md` y resumen en el informe A.
 - Artefactos `models/meta_scorer_ridge.joblib` y
   `models/meta_scorer_arbol.joblib` versionados para que la API/Docker arranque
   en un clon limpio; el NER sigue descargándose del release y los reportes

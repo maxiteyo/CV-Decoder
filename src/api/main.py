@@ -251,8 +251,9 @@ def _procesar_pdf(ruta: Path, oferta: str, motor: str, scorer: str) -> tuple[dic
         "El PDF no se guarda: se procesa en un archivo temporal y se borra.\n\n"
         "El motor oficial es `tfidf`. Los otros dos (`embeddings` y "
         "`embeddings_fragmentos`) se ofrecen para comparar y tardan más.\n\n"
-        "El scorer por defecto es `ridge` (meta-modelo supervisado de 8 features "
-        "TF-IDF); con `heuristico` se usa el puntaje_match de reglas y calibración."
+        "El scorer por defecto es `heuristico` (reglas y calibración, con cap "
+        "por requisitos faltantes); con `ridge` se usa el meta-modelo supervisado "
+        "de 8 features TF-IDF, que queda disponible para comparación."
     ),
 )
 async def analyze_cv(
@@ -265,10 +266,10 @@ async def analyze_cv(
     scorer: Annotated[
         Scorer,
         Form(description=(
-            "Puntaje de match: 'ridge' (meta-modelo supervisado, por defecto) "
-            "o 'heuristico' (reglas y calibración actuales)"
+            "Puntaje de match: 'heuristico' (reglas, calibración y cap; por "
+            "defecto) o 'ridge' (meta-modelo supervisado experimental)"
         )),
-    ] = "ridge",
+    ] = "heuristico",
 ) -> DiagnosticoOut:
     inicio = time.perf_counter()
     # Algunos clientes mandan la ruta completa; se guarda solo el nombre.

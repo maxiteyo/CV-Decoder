@@ -1,11 +1,12 @@
 # Ejecución y prueba de los entregables A y B
 
 Guía práctica para entrenar, levantar la API, correr los tests y probar el
-meta-modelo supervisado y el fallback OCR. El plan completo y las decisiones
-están en `README-MEJORAS-SUPPIA.md`; la parte que depende de datos humanos está
-en `INSTRUCCIONES-BLOQUEO-DATOS.md`, el informe del meta-modelo en
-`docs/informe/entregable-a-meta-modelo.md` y el del OCR en
-`docs/informe/entregable-b-ocr.md`.
+meta-modelo supervisado y el fallback OCR. Para ejecutar todo desde cero y ver
+el frontend paso a paso, ver [`GUIA-PRUEBA-COMPLETA.md`](GUIA-PRUEBA-COMPLETA.md).
+El plan completo y las decisiones están en `README-MEJORAS-SUPPIA.md`; la parte
+que depende de datos humanos está en `INSTRUCCIONES-BLOQUEO-DATOS.md`, el
+informe del meta-modelo en `docs/informe/entregable-a-meta-modelo.md` y el del
+OCR en `docs/informe/entregable-b-ocr.md`.
 
 Todos los comandos se corren desde la raíz del repositorio (`CV-Decoder`).
 
@@ -100,29 +101,29 @@ En Swagger, `POST /api/v1/analyze-cv` acepta:
 - `cv`: PDF del CV.
 - `oferta`: texto completo de la oferta (mínimo 20 palabras).
 - `motor`: `tfidf` (por defecto), `embeddings` o `embeddings_fragmentos`.
-- `scorer`: `ridge` (por defecto) o `heuristico`.
+- `scorer`: `heuristico` (por defecto) o `ridge` (experimental).
 
-Ejemplo con `curl` usando `scorer=ridge` (por defecto):
+Ejemplo con `curl` usando `scorer=heuristico` (por defecto):
 
 ```bash
 curl -X POST "http://127.0.0.1:8000/api/v1/analyze-cv" \
   -F "cv=@/ruta/a/tu/cv.pdf;type=application/pdf" \
   -F "oferta=We are looking for a Data Analyst with strong Python and SQL skills to build dashboards and work with stakeholders. Experience with Excel is required and Docker is a plus." \
-  -F "scorer=ridge"
+  -F "scorer=heuristico"
 ```
 
-Para comparar con la heurística actual, repetí el pedido cambiando el último
-campo:
+Para comparar con el meta-modelo Ridge (opción experimental), repetí el pedido cambiando el último campo:
 
 ```bash
-  -F "scorer=heuristico"
+  -F "scorer=ridge"
 ```
 
 Qué mirar en la respuesta JSON:
 
-- `metadatos.scorer`: debe decir `ridge` o `heuristico` según lo pedido.
-- `puntaje_match` y `puntaje_global`: son iguales; con `ridge` salen del
-  meta-modelo, con `heuristico` de las reglas y calibración actuales.
+- `metadatos.scorer`: debe decir `heuristico` o `ridge` según lo pedido.
+- `puntaje_match` y `puntaje_global`: son iguales; con `heuristico` salen de
+  las reglas, calibración y cap por requisitos faltantes, con `ridge` del
+  meta-modelo supervisado.
 - `nivel_match`: se recalcula con el puntaje devuelto.
 - `dimensiones`, `requisitos`, `evidencia_skills` y `alertas`: se mantienen del
   diagnóstico heurístico para explicar el resultado.
@@ -166,8 +167,8 @@ Resultado esperado: **51 passed**. Cubren:
   (`test_eval_meta_scorer.py`);
 - OCR fallback, renderizado y disponibilidad (`test_ocr.py`);
 - CER/WER, secciones, rescate y tiempos (`test_eval_ocr.py`);
-- API con scorer por defecto Ridge, `scorer=heuristico`, scorer inválido y
-  metadatos OCR (`test_api.py`).
+- API con scorer por defecto heurístico, `scorer=ridge` opcional, scorer
+  inválido y metadatos OCR (`test_api.py`).
 
 ## 4. Evaluación final (A4): completada
 
@@ -196,9 +197,11 @@ Resultados (27 pares):
 | Árbol | **0.4439** | 21.6296 | 0.8269 | 17.9850 | 23.4429 |
 
 Ridge es el mejor en pares limpios, pero sube el puntaje en los 7 adversarios y
-pierde en el global. La heurística es más robusta ante keyword stuffing. El
-valor por defecto de la API sigue siendo `ridge`; revisar esa decisión queda
-como trabajo futuro para no cambiar el modelo después de la evaluación única.
+pierde en el global. La heurística es más robusta ante keyword stuffing. Tras
+ver ese resultado, la entrega cambió el default de producto a `heuristico` y
+dejó `ridge` como opción experimental; no se reentrenó el modelo ni se repitió
+A4, y el test final sigue congelado. El caso ilustrativo está en
+`docs/informe/caso-limitacion-ridge.md`.
 
 Esto genera `models/meta_scorer_eval_report.json` con Spearman, Pearson, MAE,
 RMSE, `Delta_manipulacion` (adversario menos base), coeficientes de Ridge,

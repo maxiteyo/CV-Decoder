@@ -2,7 +2,9 @@
 
 **Fecha de evaluación:** 2026-12-16
 **Rama:** `mejoras-suppia`
-**Estado:** A1–A4 cerrados; evaluación final ejecutada una sola vez.
+**Estado:** A1–A4 cerrados; evaluación final ejecutada una sola vez. Después de
+A4 se cambió el default de producto a `heuristico` (Ridge queda como opción
+experimental) sin reentrenar ni reevaluar.
 **Reporte local:** `models/meta_scorer_eval_report.json` (ignorado por Git).
 **Modelos versionados:** `models/meta_scorer_ridge.joblib` (SHA-256
 `cdc5159117f03e0c61c847f28c524e0b03664fa763a575bcaed83201eb000a8d`) y
@@ -99,7 +101,8 @@ Conclusión principal: **Ridge es el mejor modelo en pares limpios, pero el más
 vulnerable al keyword stuffing en este test**. La heurística tiene peor ajuste
 en limpios pero mejor robustez global. El resultado es válido incluso si no le
 gana a la heurística: el docente indicó explícitamente que un resultado negativo
-bien medido también cuenta.
+bien medido también cuenta. Por ese motivo, el default de la API/frontend quedó
+en `heuristico` y Ridge sigue disponible como opción experimental.
 
 ---
 
@@ -141,17 +144,45 @@ Importancias del árbol (las tres principales): `similitud_tfidf_global`
   texto, etc.).
 - **La heurística también falló en un adversario** (`tf_adv_04`, delta 42.6);
   no es perfectamente robusta.
-- **El valor por defecto de la API sigue siendo `ridge`.** Estos resultados
-  muestran que conviene revisar esa decisión o al menos advertir la
-  vulnerabilidad; no se cambió después de la evaluación para no mezclar el
-  resultado medido con una decisión nueva.
+- **Default de producto corregido después de A4:** el valor por defecto de la
+  API y del frontend pasó de `ridge` a `heuristico` para que siempre aplique el
+  cap por requisitos faltantes; Ridge queda seleccionable como opción
+  experimental y el frontend muestra el scorer, las alertas y una advertencia si
+  el puntaje supera `cap_match`. Es un cambio de integración/UI, no de modelo ni
+  de test: no se reentrenó, no se reajustaron hiperparámetros y no se repitió la
+  evaluación. El caso que motivó la corrección está en la sección 6.
 - **No se reentrenó ni se ajustaron hiperparámetros** después de ver el test.
   El reporte conserva el hash del archivo y la evaluación no debe repetirse con
   `--forzar`.
 
 ---
 
-## 6. Reproducción
+## 6. Caso ilustrativo anonimizado: Ridge y el cap
+
+Se analizó un CV anonimizado de perfil Android con más de 5 años de experiencia
+contra una oferta técnica. El diagnóstico heurístico encontró 4 de 11 requisitos
+obligatorios cubiertos (36.4%) y 7 faltantes (`aws`, `azure`, `c#`, `c++`,
+`java`, `javascript`, `kotlin`), todos presentes solo en la lista de habilidades
+y sin evidencia en experiencia, resumen o educación. Por eso el cap era 75.0 y
+se activó `POSIBLE_KEYWORD_STUFFING`.
+
+Con `scorer=ridge`, en cambio, la API devolvió `puntaje_match=100.0` (predicción
+cruda 100.204463 recortada a 100), contradiciendo el cap de 75.0 y los 7
+requisitos faltantes que la misma respuesta informaba. Ridge no aplica
+`cap_match`; además extrapoló porque varias features quedaron a más de 7 desvíos
+de la media de entrenamiento y el coeficiente de `skills_solo_lista` es positivo
+(+0.133622). Con `scorer=heuristico`, el resultado coherente es 75.0. El
+frontend anterior no mostraba `alertas` ni el scorer usado, por lo que la
+contradicción pasaba desapercibida.
+
+El caso completo (features, estandarización, contribuciones, causa de los
+requisitos faltantes y corrección aplicada) está en
+[`caso-limitacion-ridge.md`](caso-limitacion-ridge.md). No se incluyen nombre,
+email ni el PDF original.
+
+---
+
+## 7. Reproducción
 
 Con el test congelado y el reporte ausente:
 

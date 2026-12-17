@@ -15,6 +15,7 @@ const API_URL = import.meta.env.VITE_API_URL || '/api/v1/analyze-cv'
 const HEALTH_URL = import.meta.env.VITE_HEALTH_URL || '/health'
 const MAX_PDF_SIZE = 5 * 1024 * 1024
 const MOTORES_DISPONIBLES = ['tfidf']
+const SCORER_DEFAULT = 'heuristico'
 
 async function procesarCV(archivo, oferta, motor = 'tfidf') {
   estado.value = 'procesando'
@@ -26,6 +27,7 @@ async function procesarCV(archivo, oferta, motor = 'tfidf') {
     formData.append('cv', archivo)
     formData.append('oferta', oferta)
     formData.append('motor', motor)
+    formData.append('scorer', SCORER_DEFAULT)
 
     const response = await fetch(API_URL, {
       method: 'POST',
