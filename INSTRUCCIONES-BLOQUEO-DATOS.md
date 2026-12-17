@@ -1,11 +1,16 @@
-# Bloqueo por datos: cómo preparar y congelar `test_final.csv`
+# Preparación y congelamiento de `test_final.csv` (completado)
 
-Esta es la única parte de la prioridad 1 que no se puede resolver solo con
-código. El modelo ya está entrenado y la API ya lo usa, pero la evaluación final
-no se puede correr hasta que exista un `test_final.csv` nuevo, etiquetado a
-ciegas y congelado.
+> **Estado (2026-12-16): completado.** El test final se congeló y evaluó una
+> única vez; SHA-256
+> `5ac74911b663110e86f692d15e87d615a585359fbef9c83894303a5860c43fa5`.
+> Resultados en `docs/informe/entregable-a-meta-modelo.md`. Este documento se
+> conserva como registro del protocolo; no repetir la evaluación.
 
-## 1. Por qué está bloqueado
+Esta era la única parte de la prioridad 1 que no se podía resolver solo con
+código. El modelo ya está entrenado y la API ya lo usa; la evaluación final se
+corrió cuando existió un `test_final.csv` nuevo, etiquetado a ciegas y congelado.
+
+## 1. Por qué estaba bloqueado
 
 El docente pidió que el test final sea independiente de todo lo usado antes:
 
@@ -19,8 +24,8 @@ El docente pidió que el test final sea independiente de todo lo usado antes:
   evaluar, se corrige lo que haga falta y recién cuando está congelado se corre
   el evaluador.
 
-Mientras el archivo no exista, se pueden probar todas las demás piezas
-(entrenamiento, tests y API) y se puede validar el borrador del test final con
+Antes de que el archivo existiera, se podían probar todas las demás piezas
+(entrenamiento, tests y API) y validar el borrador del test final con
 `--solo-validar`, sin obtener ni mirar resultados.
 
 ## 2. Composición obligatoria del test final

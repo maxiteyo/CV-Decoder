@@ -17,6 +17,8 @@ Documentos de apoyo:
   paso para armar, etiquetar a ciegas y congelar `test_final.csv`.
 - [`docs/informe/entregable-b-ocr.md`](docs/informe/entregable-b-ocr.md):
   implementación, evaluación y limitaciones del fallback OCR.
+- [`docs/informe/entregable-a-meta-modelo.md`](docs/informe/entregable-a-meta-modelo.md):
+  protocolo, test final y resultados del meta-modelo.
 
 Quedan descartados, por indicación del docente:
 
@@ -168,9 +170,9 @@ Crear `src/parsing/ocr.py` e integrarlo en `src/parsing/quality.py`:
 
 ## Checklist previo a la entrega (48 horas antes)
 
-- [ ] `test_final.csv` congelado, documentado (origen, cantidad de pares
+- [x] `test_final.csv` congelado, documentado (origen, cantidad de pares
       limpios/adversarios, criterio de puntuación) y evaluado una única vez.
-- [ ] Tabla comparativa en el informe/README: Heurística vs. Ridge vs. Árbol
+- [x] Tabla comparativa en el informe/README: Heurística vs. Ridge vs. Árbol
       (Spearman, MAE y resistencia a keyword stuffing).
 - [x] Reporte de evaluación de OCR: CER/WER, variación de `puntaje_match`
       (nativo vs. escaneado), tasa de rescate y latencia en los 23 PDFs reales.
@@ -185,15 +187,17 @@ Crear `src/parsing/ocr.py` e integrarlo en `src/parsing/quality.py`:
 
 ### Entregable A
 
-- [ ] A1: documentar el protocolo de datos, el esquema de `test_final.csv` y
-      congelar el archivo cuando esté etiquetado. (Protocolo documentado abajo;
-      falta seleccionar CVs, etiquetar y congelar el archivo.)
+- [x] A1: documentar el protocolo de datos, el esquema de `test_final.csv` y
+      congelar el archivo cuando esté etiquetado. Test final congelado con 27
+      pares (20 limpios + 7 adversarios), 12 CVs y 4 ofertas; SHA-256
+      `5ac74911b663110e86f692d15e87d615a585359fbef9c83894303a5860c43fa5`.
 - [x] A2: implementar `src/models/learned_scorer.py` y sus tests.
 - [x] A3: implementar la carga de los 80 pares de entrenamiento y
       `scripts/train_meta_scorer.py` (Ridge + árbol, `GroupKFold`).
 - [x] A4: implementar `scripts/eval_meta_scorer.py` y exportar coeficientes.
 - [x] Integrar `scorer="heuristico" | "ridge"` en la API y documentar en Swagger.
-- [ ] Evaluar una única vez sobre `test_final.csv` y registrar resultados.
+- [x] Evaluar una única vez sobre `test_final.csv` y registrar resultados
+      (ver tabla abajo y `docs/informe/entregable-a-meta-modelo.md`).
 
 ### Integración en la API
 
@@ -207,6 +211,27 @@ Para levantar la API hace falta el modelo entrenado
 (`models/meta_scorer_ridge.joblib`), generado por
 `scripts/train_meta_scorer.py`. Si falta, el arranque falla con un mensaje que
 indica el comando a correr.
+
+### Resultados del Entregable A (test final)
+
+Evaluación única sobre 27 pares (20 limpios + 7 adversarios), 12 CVs y 4
+ofertas, con calificación ciega de `CL`. Test congelado con SHA-256
+`5ac74911b663110e86f692d15e87d615a585359fbef9c83894303a5860c43fa5`.
+
+| Método | Spearman global | MAE global | Spearman limpios | MAE limpios | Delta manipulación |
+|---|---:|---:|---:|---:|---:|
+| Heurística | 0.4278 | 18.1000 | 0.6752 | 16.9850 | **10.3429** |
+| Ridge | 0.3819 | 21.2444 | **0.8686** | **16.3350** | 24.2571 |
+| Árbol | **0.4439** | 21.6296 | 0.8269 | 17.9850 | 23.4429 |
+
+Ridge ordena mejor los pares limpios, pero sube el puntaje en los 7 adversarios
+(delta medio 24.26) y pierde en el global. La heurística tiene peor ajuste en
+limpios pero mejor robustez ante keyword stuffing (delta medio 10.34, mediana
+0). El resultado negativo de Ridge es válido y está documentado con sus
+coeficientes, importancias y límites en
+[`docs/informe/entregable-a-meta-modelo.md`](docs/informe/entregable-a-meta-modelo.md).
+El valor por defecto de la API sigue siendo `ridge`; revisar esa decisión queda
+como trabajo futuro para no cambiar el modelo después de la evaluación única.
 
 ### Entregable B
 
@@ -261,6 +286,11 @@ El reporte completo y los coeficientes están en
 `models/meta_scorer_train_report.json` (artefacto local ignorado por Git).
 
 ### Protocolo A1: datos y esquema de `test_final.csv`
+
+**Aplicado (2026-12-16):** 13 CVs nuevos disponibles; 12 usados en pares
+limpios y 1 reservado; 4 ofertas; 20 pares limpios y 7 adversarios; calificador
+ciego `CL`. Hash del archivo congelado:
+`5ac74911b663110e86f692d15e87d615a585359fbef9c83894303a5860c43fa5`.
 
 El test final se construye una sola vez y no se modifica después de ver
 resultados. `scripts/eval_meta_scorer.py` valida estas reglas antes de evaluar:

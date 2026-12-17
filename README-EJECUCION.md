@@ -3,7 +3,8 @@
 Guía práctica para entrenar, levantar la API, correr los tests y probar el
 meta-modelo supervisado y el fallback OCR. El plan completo y las decisiones
 están en `README-MEJORAS-SUPPIA.md`; la parte que depende de datos humanos está
-en `INSTRUCCIONES-BLOQUEO-DATOS.md` y el informe del OCR en
+en `INSTRUCCIONES-BLOQUEO-DATOS.md`, el informe del meta-modelo en
+`docs/informe/entregable-a-meta-modelo.md` y el del OCR en
 `docs/informe/entregable-b-ocr.md`.
 
 Todos los comandos se corren desde la raíz del repositorio (`CV-Decoder`).
@@ -168,28 +169,42 @@ Resultado esperado: **51 passed**. Cubren:
 - API con scorer por defecto Ridge, `scorer=heuristico`, scorer inválido y
   metadatos OCR (`test_api.py`).
 
-## 4. Evaluación final (A4): bloqueada hasta tener `test_final.csv`
+## 4. Evaluación final (A4): completada
 
-El test final está documentado en `INSTRUCCIONES-BLOQUEO-DATOS.md`. Hasta que
-exista `data/benchmarks/test_final.csv` con las notas humanas ciegas, no se
-puede ejecutar la evaluación definitiva.
+El test final está congelado con 27 pares (20 limpios + 7 adversarios), 12 CVs y
+4 ofertas, con calificación ciega de `CL`. SHA-256:
+`5ac74911b663110e86f692d15e87d615a585359fbef9c83894303a5860c43fa5`.
 
-Validar un borrador sin evaluar ni escribir reporte:
-
-```bash
-uv run python scripts/eval_meta_scorer.py --solo-validar
-```
-
-Cuando esté congelado, correr **una sola vez**:
+La validación se ejecutó antes de la evaluación:
 
 ```bash
-uv run python scripts/eval_meta_scorer.py
+uv run python scripts/eval_meta_scorer.py --test-final data/benchmarks/test_final.csv --solo-validar
 ```
+
+Con el reporte ausente, la corrida única fue:
+
+```bash
+uv run python scripts/eval_meta_scorer.py --test-final data/benchmarks/test_final.csv
+```
+
+Resultados (27 pares):
+
+| Método | Spearman global | MAE global | Spearman limpios | MAE limpios | Delta manipulación |
+|---|---:|---:|---:|---:|---:|
+| Heurística | 0.4278 | 18.1000 | 0.6752 | 16.9850 | **10.3429** |
+| Ridge | 0.3819 | 21.2444 | **0.8686** | **16.3350** | 24.2571 |
+| Árbol | **0.4439** | 21.6296 | 0.8269 | 17.9850 | 23.4429 |
+
+Ridge es el mejor en pares limpios, pero sube el puntaje en los 7 adversarios y
+pierde en el global. La heurística es más robusta ante keyword stuffing. El
+valor por defecto de la API sigue siendo `ridge`; revisar esa decisión queda
+como trabajo futuro para no cambiar el modelo después de la evaluación única.
 
 Esto genera `models/meta_scorer_eval_report.json` con Spearman, Pearson, MAE,
 RMSE, `Delta_manipulacion` (adversario menos base), coeficientes de Ridge,
 importancias del árbol y el detalle por par. El reporte incluye el hash SHA-256
-del test final y no se sobrescribe sin `--forzar`.
+del test final y no se sobrescribe sin `--forzar`. No volver a correrlo sobre el
+mismo test para elegir features o hiperparámetros.
 
 `--parcial` permite pruebas técnicas con pocos pares, pero invalida los
 mínimos del protocolo y no debe usarse para la entrega.
@@ -249,8 +264,9 @@ en este equipo fue ~14 s.
 
 ## 6. Resumen del estado actual
 
-- A2, A3 y la integración del scorer en la API están implementados; A4 queda
-  bloqueado hasta congelar `test_final.csv`.
+- A1–A4 están cerrados: test final congelado y evaluado una única vez. Ridge
+  ganó en pares limpios pero fue más vulnerable al keyword stuffing; heurística
+  y árbol quedaron como alternativas más robustas.
 - B1 (OCR fallback + metadatos), B2 (`scripts/eval_ocr.py`) y B3 (Docker
   reproducible) están implementados y medidos.
 - La suite completa pasa: **137 passed**.

@@ -7,8 +7,9 @@ cambios incompatibles suben el número del medio.
 > **Alcance:** el historial incluye mejoras internas del MVP posteriores a la
 > devolución (no forman parte de la entrega final) y, marcados como Entregable A
 > y Entregable B, los aportes de la entrega final en la rama `mejoras-suppia`.
-> Ver [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md) y
-> [`docs/informe/entregable-b-ocr.md`](docs/informe/entregable-b-ocr.md).
+> Ver [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md),
+> [`docs/informe/entregable-a-meta-modelo.md`](docs/informe/entregable-a-meta-modelo.md)
+> y [`docs/informe/entregable-b-ocr.md`](docs/informe/entregable-b-ocr.md).
 
 ## [Sin publicar]
 
@@ -18,9 +19,18 @@ cambios incompatibles suben el número del medio.
 
 - Features tabulares `src/models/learned_scorer.py`, entrenamiento Ridge y árbol
   con `GroupKFold` (`scripts/train_meta_scorer.py`) y evaluación contra
-  `test_final.csv` (`scripts/eval_meta_scorer.py`; pendiente de datos).
+  `test_final.csv` (`scripts/eval_meta_scorer.py`).
 - Parámetro `scorer: "heuristico" | "ridge"` en `POST /api/v1/analyze-cv` y
   documentación del protocolo de bloqueo de datos.
+- Test final congelado: 27 pares (20 limpios + 7 adversarios), 12 CVs y 4
+  ofertas, con calificación ciega; SHA-256
+  `5ac74911b663110e86f692d15e87d615a585359fbef9c83894303a5860c43fa5`.
+- Evaluación única (2026-12-16): Ridge Spearman global 0.3819 / MAE 21.2444,
+  heurística 0.4278 / 18.1000 y árbol 0.4439 / 21.6296. Ridge fue mejor en
+  limpios (Spearman 0.8686) pero más vulnerable al keyword stuffing (delta medio
+  24.26 vs. 10.34 de la heurística). Reporte local
+  `models/meta_scorer_eval_report.json`; interpretación en
+  `docs/informe/entregable-a-meta-modelo.md`.
 
 #### Entregable B — OCR fallback y Docker (prioridad 2)
 

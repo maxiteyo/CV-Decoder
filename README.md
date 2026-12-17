@@ -102,7 +102,7 @@ El sistema extrae texto del PDF, mide su parseabilidad, detecta secciones, recon
 
 El enfoque prioriza explicabilidad y reproducibilidad: usa TF-IDF calibrado como motor principal de similitud, spaCy para entidades y reglas explícitas para requisitos, secciones, seniority y brecha de habilidades. Los embeddings multilingües se evaluaron, pero se descartaron porque ordenaban peor los pares calificados por personas.
 
-**Estado actual:** MVP funcional con API REST. Después de la devolución se hicieron mejoras internas de scoring, evidencia de skills y reproducibilidad; están documentadas en [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md) y **no forman parte de la entrega final**. La entrega final en la rama `mejoras-suppia` agrega el meta-modelo supervisado (Entregable A) y el fallback OCR con Docker (Entregable B, ver [`docs/informe/entregable-b-ocr.md`](docs/informe/entregable-b-ocr.md)).
+**Estado actual:** MVP funcional con API REST. Después de la devolución se hicieron mejoras internas de scoring, evidencia de skills y reproducibilidad; están documentadas en [`docs/informe/mejoras-mvp.md`](docs/informe/mejoras-mvp.md) y **no forman parte de la entrega final**. La entrega final en la rama `mejoras-suppia` agrega el meta-modelo supervisado (Entregable A, ver [`docs/informe/entregable-a-meta-modelo.md`](docs/informe/entregable-a-meta-modelo.md)) y el fallback OCR con Docker (Entregable B, ver [`docs/informe/entregable-b-ocr.md`](docs/informe/entregable-b-ocr.md)).
 
 ### Contexto académico
 
@@ -227,6 +227,17 @@ un calificador externo independiente. Las notas 1–10 se normalizaron a 0–100
 Resultado: **Spearman 0.4931** [IC 95%: 0.128–0.747], MAE **19.58**, 2 falsos
 positivos > 30. No se usó para recalibrar ni se tocó el test congelado. Se
 reporta como validación complementaria y limitación, no como el número principal.
+
+**Entregable A — evaluación final del meta-modelo (2026-12-16).** Sobre 27 pares
+ciegos (20 limpios + 7 adversarios), 12 CVs y 4 ofertas. Ridge ordenó mejor los
+pares limpios (Spearman **0.8686**, MAE **16.335**), pero empeoró al incluir
+keyword stuffing (Spearman global **0.3819**, delta de manipulación medio
+**24.26**). La heurística fue más robusta (delta **10.34**, mediana 0) y tuvo
+mejor MAE global (**18.10**); el árbol tuvo el mejor Spearman global (**0.4439**)
+pero MAE **21.63**. Test congelado con SHA-256
+`5ac74911b663110e86f692d15e87d615a585359fbef9c83894303a5860c43fa5`. Detalle,
+coeficientes y límites en
+[`docs/informe/entregable-a-meta-modelo.md`](docs/informe/entregable-a-meta-modelo.md).
 
 **Entregable B — evaluación del OCR (2026-12-16).** Sobre 20 CVs sintéticos
 (`simple` nativo vs. `escaneado` como imagen): CER medio **0.1407** (mediana
